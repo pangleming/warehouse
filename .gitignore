@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# 虚拟环境
+.venv/
+venv/
+
+# 原始数据与派生产物：体积大，不纳入版本库
+data/raw/
+data/raw_htmls/
+data/full/out/
+data/full/product/
+data/full/warehouse/
+data/full/review/
+data/debug/
