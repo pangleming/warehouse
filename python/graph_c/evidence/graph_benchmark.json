@@ -1,0 +1,205 @@
+{
+  "method": "Warm cache, alternating query order, same parameters; timing includes Bolt and fetch.",
+  "year_index": {
+    "baseline": {
+      "median_ms": 44.211,
+      "db_hits": 94993,
+      "plan": {
+        "operator": "ProduceResults@neo4j",
+        "db_hits": 0,
+        "rows": 500,
+        "children": [
+          {
+            "operator": "Top@neo4j",
+            "db_hits": 0,
+            "rows": 500,
+            "children": [
+              {
+                "operator": "Projection@neo4j",
+                "db_hits": 0,
+                "rows": 1979,
+                "children": [
+                  {
+                    "operator": "CacheProperties@neo4j",
+                    "db_hits": 3958,
+                    "rows": 1979,
+                    "children": [
+                      {
+                        "operator": "Filter@neo4j",
+                        "db_hits": 45517,
+                        "rows": 1979,
+                        "children": [
+                          {
+                            "operator": "NodeByLabelScan@neo4j",
+                            "db_hits": 45518,
+                            "rows": 45517,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "runs": 15,
+      "row_count": 500
+    },
+    "optimized": {
+      "median_ms": 23.986,
+      "db_hits": 5938,
+      "plan": {
+        "operator": "ProduceResults@neo4j",
+        "db_hits": 0,
+        "rows": 500,
+        "children": [
+          {
+            "operator": "Top@neo4j",
+            "db_hits": 0,
+            "rows": 500,
+            "children": [
+              {
+                "operator": "Projection@neo4j",
+                "db_hits": 0,
+                "rows": 1979,
+                "children": [
+                  {
+                    "operator": "CacheProperties@neo4j",
+                    "db_hits": 3958,
+                    "rows": 1979,
+                    "children": [
+                      {
+                        "operator": "NodeIndexSeek@neo4j",
+                        "db_hits": 1980,
+                        "rows": 1979,
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "runs": 15,
+      "row_count": 500
+    },
+    "identical_results": true,
+    "parameters": {
+      "year": 2008,
+      "limit": 500
+    }
+  },
+  "genre_relationship": {
+    "baseline": {
+      "median_ms": 62.528,
+      "db_hits": 104539,
+      "plan": {
+        "operator": "ProduceResults@neo4j",
+        "db_hits": 0,
+        "rows": 500,
+        "children": [
+          {
+            "operator": "Top@neo4j",
+            "db_hits": 0,
+            "rows": 500,
+            "children": [
+              {
+                "operator": "Projection@neo4j",
+                "db_hits": 0,
+                "rows": 6752,
+                "children": [
+                  {
+                    "operator": "CacheProperties@neo4j",
+                    "db_hits": 13504,
+                    "rows": 6752,
+                    "children": [
+                      {
+                        "operator": "Filter@neo4j",
+                        "db_hits": 45517,
+                        "rows": 6752,
+                        "children": [
+                          {
+                            "operator": "NodeByLabelScan@neo4j",
+                            "db_hits": 45518,
+                            "rows": 45517,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "runs": 15,
+      "row_count": 500
+    },
+    "optimized": {
+      "median_ms": 31.427,
+      "db_hits": 27012,
+      "plan": {
+        "operator": "ProduceResults@neo4j",
+        "db_hits": 0,
+        "rows": 500,
+        "children": [
+          {
+            "operator": "Top@neo4j",
+            "db_hits": 0,
+            "rows": 500,
+            "children": [
+              {
+                "operator": "Projection@neo4j",
+                "db_hits": 0,
+                "rows": 6752,
+                "children": [
+                  {
+                    "operator": "CacheProperties@neo4j",
+                    "db_hits": 13504,
+                    "rows": 6752,
+                    "children": [
+                      {
+                        "operator": "Filter@neo4j",
+                        "db_hits": 6752,
+                        "rows": 6752,
+                        "children": [
+                          {
+                            "operator": "Expand(All)@neo4j",
+                            "db_hits": 6754,
+                            "rows": 6752,
+                            "children": [
+                              {
+                                "operator": "NodeUniqueIndexSeek@neo4j",
+                                "db_hits": 2,
+                                "rows": 1,
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "runs": 15,
+      "row_count": 500
+    },
+    "identical_results": true,
+    "parameters": {
+      "genre": "Action",
+      "limit": 500
+    }
+  }
+}

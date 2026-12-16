@@ -1,0 +1,131 @@
+{
+  "warehouse": "warehouse",
+  "nodes": {
+    "movie": {
+      "input": 45517,
+      "matched": 45517,
+      "missing_endpoints": 0
+    },
+    "product": {
+      "input": 173120,
+      "matched": 173120,
+      "missing_endpoints": 0
+    },
+    "person": {
+      "input": 280594,
+      "matched": 280594,
+      "missing_endpoints": 0
+    },
+    "reviewer": {
+      "input": 18092,
+      "matched": 18092,
+      "missing_endpoints": 0
+    },
+    "review": {
+      "input": 22152,
+      "matched": 22152,
+      "missing_endpoints": 0
+    },
+    "source_record": {
+      "input": 22657,
+      "matched": 22657,
+      "missing_endpoints": 0
+    },
+    "field_assertion": {
+      "input": 320336,
+      "matched": 320336,
+      "missing_endpoints": 0
+    },
+    "field_selection": {
+      "input": 181476,
+      "matched": 181476,
+      "missing_endpoints": 0
+    },
+    "merge_decision": {
+      "input": 126979,
+      "matched": 126979,
+      "missing_endpoints": 0
+    },
+    "review_mapping": {
+      "input": 22152,
+      "matched": 22152,
+      "missing_endpoints": 0
+    },
+    "person_alias": {
+      "input": 281088,
+      "matched": 281088,
+      "missing_endpoints": 0
+    }
+  },
+  "edges": {
+    "01_product_movie": {
+      "input": 90092,
+      "matched": 90092,
+      "missing_endpoints": 0
+    },
+    "02_movie_person": {
+      "input": 781252,
+      "matched": 781252,
+      "missing_endpoints": 0
+    },
+    "03_person_alias": {
+      "input": 281088,
+      "matched": 281088,
+      "missing_endpoints": 0
+    },
+    "04_review": {
+      "input": 22152,
+      "matched": 22152,
+      "missing_endpoints": 0
+    },
+    "05_review": {
+      "input": 22152,
+      "matched": 22152,
+      "missing_endpoints": 0
+    },
+    "06_review_mapping": {
+      "input": 22152,
+      "matched": 22152,
+      "missing_endpoints": 0
+    },
+    "07_product": {
+      "input": 173120,
+      "matched": 500,
+      "missing_endpoints": 172620
+    },
+    "08_field_assertion": {
+      "input": 320336,
+      "matched": 320336,
+      "missing_endpoints": 0
+    },
+    "09_field_assertion": {
+      "input": 320336,
+      "matched": 180315,
+      "missing_endpoints": 140021
+    },
+    "10_field_selection": {
+      "input": 181476,
+      "matched": 181476,
+      "missing_endpoints": 0
+    },
+    "11_field_selection": {
+      "input": 181476,
+      "matched": 181476,
+      "missing_endpoints": 0
+    },
+    "12_merge_decision": {
+      "input": 126979,
+      "matched": 126979,
+      "missing_endpoints": 0
+    },
+    "13_merge_decision": {
+      "input": 126979,
+      "matched": 95296,
+      "missing_endpoints": 31683
+    }
+  },
+  "placeholder_products": 79,
+  "graph_nodes": 1494270,
+  "graph_relationships": 2400975,
+  "neo4j_version": "2025.10.1"
+}

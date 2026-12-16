@@ -1,0 +1,252 @@
+{
+  "reviewed_movies": [
+    {
+      "reviews": 12822,
+      "movies": 283
+    }
+  ],
+  "origins": [
+    {
+      "type": "amazon_html",
+      "records": 500
+    },
+    {
+      "type": "amazon_review",
+      "records": 22152
+    },
+    {
+      "type": "amazon_review_file",
+      "records": 1
+    },
+    {
+      "type": "imdb_tsv",
+      "records": 4
+    }
+  ],
+  "decisions": [
+    {
+      "status": "accept",
+      "total": 90092,
+      "linked": 90092
+    },
+    {
+      "status": "ambiguous",
+      "total": 11877,
+      "linked": 5204
+    },
+    {
+      "status": "reject",
+      "total": 25010,
+      "linked": 0
+    }
+  ],
+  "constraints": [
+    {
+      "name": "graph_c_alias"
+    },
+    {
+      "name": "graph_c_assertion"
+    },
+    {
+      "name": "graph_c_decision"
+    },
+    {
+      "name": "graph_c_genre"
+    },
+    {
+      "name": "graph_c_movie"
+    },
+    {
+      "name": "graph_c_person"
+    },
+    {
+      "name": "graph_c_product"
+    },
+    {
+      "name": "graph_c_review"
+    },
+    {
+      "name": "graph_c_reviewer"
+    },
+    {
+      "name": "graph_c_revieworigin"
+    },
+    {
+      "name": "graph_c_selection"
+    },
+    {
+      "name": "graph_c_sourcerecord"
+    }
+  ],
+  "indexes": [
+    {
+      "name": "graph_c_alias",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_assertion",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_decision",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_genre",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_movie",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_movie_title",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_movie_year",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_person",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_person_name",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_product",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_review",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_reviewer",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_revieworigin",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_selection",
+      "state": "ONLINE"
+    },
+    {
+      "name": "graph_c_sourcerecord",
+      "state": "ONLINE"
+    },
+    {
+      "name": "index_1b9dcc97",
+      "state": "ONLINE"
+    },
+    {
+      "name": "index_460996c0",
+      "state": "ONLINE"
+    }
+  ],
+  "series": [
+    {
+      "id": "tt0295297",
+      "title": "Harry Potter and the Chamber of Secrets",
+      "products": 10,
+      "pages": 0
+    },
+    {
+      "id": "tt0926084",
+      "title": "Harry Potter and the Deathly Hallows: Part 1",
+      "products": 3,
+      "pages": 0
+    },
+    {
+      "id": "tt1201607",
+      "title": "Harry Potter and the Deathly Hallows: Part 2",
+      "products": 4,
+      "pages": 0
+    },
+    {
+      "id": "tt0330373",
+      "title": "Harry Potter and the Goblet of Fire",
+      "products": 6,
+      "pages": 0
+    },
+    {
+      "id": "tt0417741",
+      "title": "Harry Potter and the Half-Blood Prince",
+      "products": 9,
+      "pages": 0
+    },
+    {
+      "id": "tt0373889",
+      "title": "Harry Potter and the Order of the Phoenix",
+      "products": 4,
+      "pages": 0
+    },
+    {
+      "id": "tt0304141",
+      "title": "Harry Potter and the Prisoner of Azkaban",
+      "products": 7,
+      "pages": 0
+    },
+    {
+      "id": "tt0241527",
+      "title": "Harry Potter and the Sorcerer's Stone",
+      "products": 4,
+      "pages": 0
+    },
+    {
+      "id": "tt0301380",
+      "title": "Harry Potter: Witchcraft Repackaged",
+      "products": 1,
+      "pages": 0
+    }
+  ],
+  "input_rows": {
+    "field_assertion": 320336,
+    "field_selection": 181476,
+    "merge_decision": 126979,
+    "movie": 45517,
+    "movie_person": 781252,
+    "person": 280594,
+    "person_alias": 281088,
+    "product": 173120,
+    "product_movie": 90092,
+    "review": 22152,
+    "reviewer": 18092,
+    "review_mapping": 22152,
+    "source_record": 22657
+  },
+  "graph_counts": {
+    "movie": 45517,
+    "product": 173120,
+    "person": 280594,
+    "reviewer": 18092,
+    "review": 22152,
+    "source_record": 22657,
+    "field_assertion": 320336,
+    "field_selection": 181476,
+    "merge_decision": 126979,
+    "review_mapping": 22152,
+    "person_alias": 281088,
+    "movie_person": 781252,
+    "product_movie": 90092
+  },
+  "relationships": {
+    "EDITION_OF": 90092,
+    "CREDIT": 781252,
+    "HAS_ALIAS": 281088,
+    "WROTE": 22152,
+    "REVIEWS": 22152,
+    "HAS_ORIGIN": 22152,
+    "FROM_SOURCE": 180815,
+    "HAS_ASSERTION": 320336,
+    "HAS_SELECTION": 181476,
+    "CHOOSES": 181476,
+    "HAS_DECISION": 126979,
+    "TARGETS": 95296,
+    "IN_GENRE": 95709
+  }
+}
