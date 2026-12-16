@@ -1,0 +1,28 @@
+{
+  "health": "ok",
+  "query_rows": {
+    "movies_by_year": 1,
+    "movie_editions": 1,
+    "movie_count_by_year": 1,
+    "movie_count_by_genre": 1,
+    "series_editions": 1,
+    "director_movies": 1,
+    "actor_movies": 1,
+    "director_actor_collaboration": 10,
+    "movies_by_genre": 30,
+    "movies_by_review_score": 30,
+    "actor_pairs": 30,
+    "actor_triples": 30,
+    "movies_search": 30,
+    "unmatched_products": 30,
+    "classification_counts": 1,
+    "field_lineage": 2,
+    "review_lineage": 1
+  },
+  "verified_counts": {
+    "1903": 1,
+    "Family": 2753
+  },
+  "invalid_parameter": 400,
+  "unknown_query": 404
+}
