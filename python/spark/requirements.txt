@@ -1,0 +1,4 @@
+pyspark>=3.5
+vaderSentiment>=3.3.2
+pandas>=1.5
+pyarrow>=10.0

@@ -1,0 +1,671 @@
+{
+  "meta": {
+    "label": "baseline",
+    "mode": "baseline",
+    "started_at": "2026-12-18T10:29:16+00:00",
+    "runs_per_query": 3,
+    "machine": {
+      "os": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.9.6",
+      "cpu_count": 12,
+      "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+    },
+    "spark": {
+      "version": "4.0.5",
+      "master": "local[*]",
+      "driver_memory": "8g",
+      "default_parallelism": 12,
+      "shuffle_partitions": "64"
+    },
+    "git_commit": "9ee52df",
+    "warehouse_dir": "/Users/admin/Desktop/CZ/warehouse/data/full/warehouse",
+    "parquet_build_params": {
+      "review_max_lines": 200000,
+      "source_html_limit": 500
+    },
+    "table_rows": {
+      "movie": 45517,
+      "product": 173120,
+      "product_movie": 90092,
+      "person": 280594,
+      "movie_person": 781252,
+      "merge_decision": 126979,
+      "source_record": 22657,
+      "field_assertion": 320336,
+      "field_selection": 181476,
+      "review_mapping": 22152,
+      "review": 22152
+    },
+    "optimized_table_rows": null,
+    "finished_at": "2026-12-18T10:29:57+00:00"
+  },
+  "results": [
+    {
+      "name": "movies_by_year",
+      "kind": "query",
+      "category": "time",
+      "mode": "baseline",
+      "params": {
+        "year": 2000
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "eda8e2e6818d51a5",
+      "runs_ms": [
+        369.5,
+        45.5,
+        44.7
+      ],
+      "first_ms": 369.5,
+      "min_ms": 44.7,
+      "median_ms": 45.5,
+      "mean_ms": 153.2,
+      "stdev_ms": 187.3
+    },
+    {
+      "name": "releases_by_month",
+      "kind": "query",
+      "category": "time",
+      "mode": "baseline",
+      "params": {
+        "year": 2000
+      },
+      "status": "ok",
+      "rows": 12,
+      "result_hash": "5af4708e59ca10b0",
+      "runs_ms": [
+        975.1,
+        464.5,
+        285.1
+      ],
+      "first_ms": 975.1,
+      "min_ms": 285.1,
+      "median_ms": 464.5,
+      "mean_ms": 574.9,
+      "stdev_ms": 358.0
+    },
+    {
+      "name": "releases_by_quarter",
+      "kind": "query",
+      "category": "time",
+      "mode": "baseline",
+      "params": {
+        "year": 2000
+      },
+      "status": "ok",
+      "rows": 4,
+      "result_hash": "4bb1fdc6157268c9",
+      "runs_ms": [
+        308.4,
+        266.0,
+        269.6
+      ],
+      "first_ms": 308.4,
+      "min_ms": 266.0,
+      "median_ms": 269.6,
+      "mean_ms": 281.3,
+      "stdev_ms": 23.5
+    },
+    {
+      "name": "releases_by_weekday",
+      "kind": "query",
+      "category": "time",
+      "mode": "baseline",
+      "params": {
+        "weekday": "Tuesday"
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "83a26f417dd017f3",
+      "runs_ms": [
+        271.6,
+        232.8,
+        242.7
+      ],
+      "first_ms": 271.6,
+      "min_ms": 232.8,
+      "median_ms": 242.7,
+      "mean_ms": 249.0,
+      "stdev_ms": 20.2
+    },
+    {
+      "name": "versions_by_title",
+      "kind": "query",
+      "category": "title",
+      "mode": "baseline",
+      "params": {
+        "title": "Harry Potter"
+      },
+      "status": "ok",
+      "rows": 11,
+      "result_hash": "834b1e6ab43c4e5b",
+      "runs_ms": [
+        683.9,
+        187.9,
+        188.0
+      ],
+      "first_ms": 683.9,
+      "min_ms": 187.9,
+      "median_ms": 188.0,
+      "mean_ms": 353.3,
+      "stdev_ms": 286.3
+    },
+    {
+      "name": "movies_by_director",
+      "kind": "query",
+      "category": "director",
+      "mode": "baseline",
+      "params": {
+        "director": "Steven Spielberg"
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "13bfbb03db6139c6",
+      "runs_ms": [
+        293.9,
+        165.2,
+        166.1
+      ],
+      "first_ms": 293.9,
+      "min_ms": 165.2,
+      "median_ms": 166.1,
+      "mean_ms": 208.4,
+      "stdev_ms": 74.0
+    },
+    {
+      "name": "movies_by_actor",
+      "kind": "query",
+      "category": "actor",
+      "mode": "baseline",
+      "params": {
+        "actor": "Tom Hanks"
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "c5b554ea6d0cfa09",
+      "runs_ms": [
+        222.0,
+        171.0,
+        175.7
+      ],
+      "first_ms": 222.0,
+      "min_ms": 171.0,
+      "median_ms": 175.7,
+      "mean_ms": 189.6,
+      "stdev_ms": 28.2
+    },
+    {
+      "name": "movies_participated",
+      "kind": "query",
+      "category": "actor",
+      "mode": "baseline",
+      "params": {
+        "actor": "Tom Hanks"
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "a5d23807aafb0bdf",
+      "runs_ms": [
+        230.6,
+        200.2,
+        176.7
+      ],
+      "first_ms": 230.6,
+      "min_ms": 176.7,
+      "median_ms": 200.2,
+      "mean_ms": 202.5,
+      "stdev_ms": 27.0
+    },
+    {
+      "name": "top_actor_pairs",
+      "kind": "query",
+      "category": "collaboration",
+      "mode": "baseline",
+      "params": {},
+      "status": "ok",
+      "rows": 20,
+      "result_hash": "fc2ab2b21483b36d",
+      "runs_ms": [
+        2118.0,
+        1149.3,
+        1099.4
+      ],
+      "first_ms": 2118.0,
+      "min_ms": 1099.4,
+      "median_ms": 1149.3,
+      "mean_ms": 1455.6,
+      "stdev_ms": 574.2
+    },
+    {
+      "name": "top_director_actor",
+      "kind": "query",
+      "category": "collaboration",
+      "mode": "baseline",
+      "params": {},
+      "status": "ok",
+      "rows": 20,
+      "result_hash": "b1171b01cc46e3d3",
+      "runs_ms": [
+        1143.2,
+        806.0,
+        764.3
+      ],
+      "first_ms": 1143.2,
+      "min_ms": 764.3,
+      "median_ms": 806.0,
+      "mean_ms": 904.5,
+      "stdev_ms": 207.8
+    },
+    {
+      "name": "genre_top_pair",
+      "kind": "query",
+      "category": "collaboration",
+      "mode": "baseline",
+      "params": {
+        "genre": "Action"
+      },
+      "status": "ok",
+      "rows": 10,
+      "result_hash": "bc388e9d3132c3e7",
+      "runs_ms": [
+        1367.2,
+        1284.9,
+        911.7
+      ],
+      "first_ms": 1367.2,
+      "min_ms": 911.7,
+      "median_ms": 1284.9,
+      "mean_ms": 1187.9,
+      "stdev_ms": 242.7
+    },
+    {
+      "name": "genre_top_trio",
+      "kind": "query",
+      "category": "collaboration",
+      "mode": "baseline",
+      "params": {
+        "genre": "Action"
+      },
+      "status": "ok",
+      "rows": 10,
+      "result_hash": "0aae253d58e89c85",
+      "runs_ms": [
+        1529.4,
+        1258.4,
+        1177.1
+      ],
+      "first_ms": 1529.4,
+      "min_ms": 1177.1,
+      "median_ms": 1258.4,
+      "mean_ms": 1321.6,
+      "stdev_ms": 184.5
+    },
+    {
+      "name": "movies_by_genre",
+      "kind": "query",
+      "category": "genre",
+      "mode": "baseline",
+      "params": {
+        "genre": "Action"
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "ef2d4bd07ba96d9e",
+      "runs_ms": [
+        50.7,
+        36.1,
+        31.8
+      ],
+      "first_ms": 50.7,
+      "min_ms": 31.8,
+      "median_ms": 36.1,
+      "mean_ms": 39.5,
+      "stdev_ms": 9.9
+    },
+    {
+      "name": "genre_distribution",
+      "kind": "query",
+      "category": "genre",
+      "mode": "baseline",
+      "params": {},
+      "status": "ok",
+      "rows": 28,
+      "result_hash": "f06f1cdf5e46a384",
+      "runs_ms": [
+        94.3,
+        66.3,
+        63.7
+      ],
+      "first_ms": 94.3,
+      "min_ms": 63.7,
+      "median_ms": 66.3,
+      "mean_ms": 74.8,
+      "stdev_ms": 17.0
+    },
+    {
+      "name": "movies_rated_above",
+      "kind": "query",
+      "category": "reviews",
+      "mode": "baseline",
+      "params": {
+        "score": 3.0
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "81e6ebbbadd92376",
+      "runs_ms": [
+        483.2,
+        362.8,
+        348.6
+      ],
+      "first_ms": 483.2,
+      "min_ms": 348.6,
+      "median_ms": 362.8,
+      "mean_ms": 398.2,
+      "stdev_ms": 74.0
+    },
+    {
+      "name": "movies_positive_reviews",
+      "kind": "query",
+      "category": "reviews",
+      "mode": "baseline",
+      "params": {
+        "ratio": 0.5
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "ff2f0c07a1d87fb6",
+      "runs_ms": [
+        3448.4,
+        2662.3,
+        2627.4
+      ],
+      "first_ms": 3448.4,
+      "min_ms": 2627.4,
+      "median_ms": 2662.3,
+      "mean_ms": 2912.7,
+      "stdev_ms": 464.3
+    },
+    {
+      "name": "genre_year_score",
+      "kind": "query",
+      "category": "combined",
+      "mode": "baseline",
+      "params": {
+        "year": 2000,
+        "genre": "Action",
+        "score": 3.0
+      },
+      "status": "ok",
+      "rows": 21,
+      "result_hash": "8e02c15b3f544b16",
+      "runs_ms": [
+        469.7,
+        350.0,
+        348.9
+      ],
+      "first_ms": 469.7,
+      "min_ms": 348.9,
+      "median_ms": 350.0,
+      "mean_ms": 389.5,
+      "stdev_ms": 69.4
+    },
+    {
+      "name": "review_funnel",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "ok",
+      "rows": 7,
+      "result_hash": "cd19b8afa59ad756",
+      "runs_ms": [
+        606.1,
+        419.7,
+        397.5
+      ],
+      "first_ms": 606.1,
+      "min_ms": 397.5,
+      "median_ms": 419.7,
+      "mean_ms": 474.4,
+      "stdev_ms": 114.6
+    },
+    {
+      "name": "non_movie_asins",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "1bf588e35eaa9210",
+      "runs_ms": [
+        199.4,
+        151.1,
+        148.9
+      ],
+      "first_ms": 199.4,
+      "min_ms": 148.9,
+      "median_ms": 151.1,
+      "mean_ms": 166.5,
+      "stdev_ms": 28.5
+    },
+    {
+      "name": "page_decisions",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "ok",
+      "rows": 3,
+      "result_hash": "5d7a22bd9ee129de",
+      "runs_ms": [
+        88.8,
+        49.5,
+        45.7
+      ],
+      "first_ms": 88.8,
+      "min_ms": 45.7,
+      "median_ms": 49.5,
+      "mean_ms": 61.3,
+      "stdev_ms": 23.9
+    },
+    {
+      "name": "rejection_reasons",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "ok",
+      "rows": 20,
+      "result_hash": "1caa47ab8354608c",
+      "runs_ms": [
+        79.9,
+        65.0,
+        69.2
+      ],
+      "first_ms": 79.9,
+      "min_ms": 65.0,
+      "median_ms": 69.2,
+      "mean_ms": 71.4,
+      "stdev_ms": 7.7
+    },
+    {
+      "name": "non_movie_classified",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "skipped",
+      "reason": "needs classification.csv (/Users/admin/Desktop/CZ/warehouse/data/full/out/classification.csv)"
+    },
+    {
+      "name": "non_movie_reasons",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "skipped",
+      "reason": "needs classification.csv (/Users/admin/Desktop/CZ/warehouse/data/full/out/classification.csv)"
+    },
+    {
+      "name": "reviews_by_origin",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "skipped",
+      "reason": "needs classification.csv (/Users/admin/Desktop/CZ/warehouse/data/full/out/classification.csv)"
+    },
+    {
+      "name": "franchise_summary",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {
+        "franchise": "Harry Potter"
+      },
+      "status": "ok",
+      "rows": 1,
+      "result_hash": "32373124087c8dc0",
+      "runs_ms": [
+        223.5,
+        145.0,
+        129.0
+      ],
+      "first_ms": 223.5,
+      "min_ms": 129.0,
+      "median_ms": 145.0,
+      "mean_ms": 165.8,
+      "stdev_ms": 50.6
+    },
+    {
+      "name": "franchise_movies",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {
+        "franchise": "Harry Potter"
+      },
+      "status": "ok",
+      "rows": 8,
+      "result_hash": "4ae410652273ae33",
+      "runs_ms": [
+        364.4,
+        319.0,
+        301.5
+      ],
+      "first_ms": 364.4,
+      "min_ms": 301.5,
+      "median_ms": 319.0,
+      "mean_ms": 328.3,
+      "stdev_ms": 32.5
+    },
+    {
+      "name": "franchise_first_movie_pages",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {
+        "franchise": "Harry Potter"
+      },
+      "status": "ok",
+      "rows": 4,
+      "result_hash": "52e873e75b4b716d",
+      "runs_ms": [
+        299.8,
+        231.0,
+        242.7
+      ],
+      "first_ms": 299.8,
+      "min_ms": 231.0,
+      "median_ms": 242.7,
+      "mean_ms": 257.8,
+      "stdev_ms": 36.8
+    },
+    {
+      "name": "franchise_unmerged_pages",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {
+        "franchise": "Harry Potter"
+      },
+      "status": "ok",
+      "rows": 38,
+      "result_hash": "d4b181b2f6d38057",
+      "runs_ms": [
+        269.7,
+        249.9,
+        227.4
+      ],
+      "first_ms": 269.7,
+      "min_ms": 227.4,
+      "median_ms": 249.9,
+      "mean_ms": 249.0,
+      "stdev_ms": 21.2
+    },
+    {
+      "name": "field_provenance",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {
+        "franchise": "Harry Potter"
+      },
+      "status": "ok",
+      "rows": 7,
+      "result_hash": "52d0e8318c558325",
+      "runs_ms": [
+        412.8,
+        325.6,
+        332.3
+      ],
+      "first_ms": 412.8,
+      "min_ms": 325.6,
+      "median_ms": 332.3,
+      "mean_ms": 356.9,
+      "stdev_ms": 48.5
+    },
+    {
+      "name": "selection_rules",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "ok",
+      "rows": 6,
+      "result_hash": "e9aebb4098b27938",
+      "runs_ms": [
+        105.2,
+        62.8,
+        57.7
+      ],
+      "first_ms": 105.2,
+      "min_ms": 57.7,
+      "median_ms": 62.8,
+      "mean_ms": 75.2,
+      "stdev_ms": 26.1
+    },
+    {
+      "name": "field_conflicts",
+      "kind": "lineage",
+      "category": "lineage",
+      "mode": "raw tables (unchanged)",
+      "params": {},
+      "status": "ok",
+      "rows": 4,
+      "result_hash": "b02753b55bd893a0",
+      "runs_ms": [
+        558.3,
+        364.6,
+        329.9
+      ],
+      "first_ms": 558.3,
+      "min_ms": 329.9,
+      "median_ms": 364.6,
+      "mean_ms": 417.6,
+      "stdev_ms": 123.1
+    }
+  ]
+}
