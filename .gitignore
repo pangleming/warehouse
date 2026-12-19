@@ -14,3 +14,6 @@ data/full/product/
 data/full/warehouse/
 data/full/review/
 data/debug/
+
+# Visual Studio local indexes and caches
+.vs/
