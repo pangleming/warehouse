@@ -1,0 +1,25 @@
+Limit  (cost=264.88..265.33 rows=180 width=41) (actual time=6.695..6.698 rows=12 loops=1)
+  ->  Sort  (cost=264.88..265.33 rows=180 width=41) (actual time=6.694..6.695 rows=12 loops=1)
+        Sort Key: d.year, d.month
+        Sort Method: quicksort  Memory: 26kB
+        (Buffers: shared hit=2158)
+        ->  HashAggregate  (cost=256.34..258.14 rows=180 width=41) (actual time=6.675..6.681 rows=12 loops=1)
+              Group By Key: d.year, d.month
+              (Buffers: shared hit=2158)
+              ->  Hash Join  (cost=133.95..240.34 rows=1280 width=17) (actual time=2.659..5.663 rows=1418 loops=1)
+                    Hash Cond: (f.date_key = d.date_key)
+                    (Buffers: shared hit=2158)
+                    ->  Partition Iterator  (cost=0.00..88.79 rows=1280 width=13) (actual time=0.026..2.393 rows=1418 loops=1)
+                          Iterations: 1
+                          ->  Partitioned Index Scan using idx_opt_partition_date on review_partitioned f  (cost=0.00..88.79 rows=1280 width=13) (actual time=0.021..2.170 rows=1418 loops=1)
+                                Index Cond: ((partition_date_key >= 20110101) AND (partition_date_key < 20120101))
+                                Filter: (movie_id IS NOT NULL)
+                                Rows Removed by Filter: 1028
+                                (Buffers: shared hit=2128)
+                                Selected Partitions:  16
+                    ->  Hash  (cost=76.20..76.20 rows=4620 width=12) (actual time=2.189..2.189 rows=4620 loops=1)
+                           Buckets: 32768  Batches: 1  Memory Usage: 455kB
+                          (Buffers: shared hit=30)
+                          ->  Seq Scan on dim_date d  (cost=0.00..76.20 rows=4620 width=12) (actual time=0.010..1.064 rows=4620 loops=1)
+                                (Buffers: shared hit=30)
+Total runtime: 6.837 ms

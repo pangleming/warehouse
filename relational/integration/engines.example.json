@@ -1,0 +1,20 @@
+{
+  "contract_version": "1.0.0",
+  "engines": [
+    {
+      "name": "A",
+      "engine": "opengauss",
+      "url": "http://127.0.0.1:8001"
+    },
+    {
+      "name": "B",
+      "engine": "spark",
+      "url": "http://127.0.0.1:8002"
+    },
+    {
+      "name": "C",
+      "engine": "neo4j",
+      "url": "http://127.0.0.1:8003"
+    }
+  ]
+}

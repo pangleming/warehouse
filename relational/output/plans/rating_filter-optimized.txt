@@ -1,0 +1,15 @@
+Limit  (cost=1117.05..1117.05 rows=1 width=73) (actual time=7.390..7.433 rows=213 loops=1)
+  ->  Sort  (cost=1117.05..1117.05 rows=1 width=73) (actual time=7.388..7.398 rows=213 loops=1)
+        Sort Key: movie_rating.logical_review_count DESC, m.movie_id
+        Sort Method: quicksort  Memory: 58kB
+        (Buffers: shared hit=1065)
+        ->  Nested Loop  (cost=0.00..1117.04 rows=1 width=73) (actual time=0.070..7.217 rows=213 loops=1)
+              ->  Seq Scan on movie_rating  (cost=0.00..1108.76 rows=1 width=50) (actual time=0.048..5.846 rows=213 loops=1)
+                    Filter: ((average_score >= 3::double precision) AND (logical_review_count >= 1))
+                    Rows Removed by Filter: 45304
+                    (Buffers: shared hit=426)
+              ->  Index Scan using dim_movie_pkey on dim_movie m  (cost=0.00..8.27 rows=1 width=33) (actual time=1.120..1.184 rows=213 loops=213)
+                    Index Cond: (movie_id = movie_rating.movie_id)
+                    Filter: is_movie_eligible
+                    (Buffers: shared hit=639)
+Total runtime: 7.655 ms

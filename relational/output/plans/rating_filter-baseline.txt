@@ -1,0 +1,31 @@
+Limit  (cost=10861.90..10864.40 rows=1000 width=73) (actual time=207.914..207.959 rows=213 loops=1)
+  ->  Sort  (cost=10861.90..11024.46 rows=65021 width=73) (actual time=207.912..207.927 rows=213 loops=1)
+        Sort Key: (count(f.logical_review_id)) DESC, m.movie_id
+        Sort Method: quicksort  Memory: 58kB
+        (Buffers: shared hit=1748)
+        ->  Hash Join  (cost=5110.46..7296.87 rows=65021 width=73) (actual time=180.447..206.606 rows=213 loops=1)
+              Hash Cond: (m.movie_id = m.movie_id)
+              (Buffers: shared hit=1748)
+              ->  HashAggregate  (cost=3561.16..4471.49 rows=45517 width=144) (actual time=157.122..178.008 rows=213 loops=1)
+                    Group By Key: m.movie_id
+                    Filter: ((avg(CASE WHEN f.score_valid THEN f.score ELSE NULL::double precision END) >= 3::double precision) AND (count(f.logical_review_id) >= 1))
+                    Rows Removed by Filter: 45304
+                    (Buffers: shared hit=1087)
+                    ->  Hash Right Join  (cost=1685.13..2537.02 rows=45517 width=40) (actual time=24.047..47.337 rows=57411 loops=1)
+                          Hash Cond: (f.movie_id = m.movie_id)
+                          (Buffers: shared hit=1087)
+                          ->  Seq Scan on fact_review f  (cost=0.00..647.52 rows=22152 width=40) (actual time=0.010..3.693 rows=22152 loops=1)
+                                (Buffers: shared hit=426)
+                          ->  Hash  (cost=1116.17..1116.17 rows=45517 width=10) (actual time=23.233..23.233 rows=45517 loops=1)
+                                 Buckets: 65536  Batches: 1  Memory Usage: 2381kB
+                                (Buffers: shared hit=661)
+                                ->  Seq Scan on dim_movie m  (cost=0.00..1116.17 rows=45517 width=10) (actual time=0.009..9.115 rows=45517 loops=1)
+                                      (Buffers: shared hit=661)
+              ->  Hash  (cost=1116.17..1116.17 rows=34651 width=33) (actual time=22.562..22.562 rows=34714 loops=1)
+                     Buckets: 65536  Batches: 1  Memory Usage: 2714kB
+                    (Buffers: shared hit=661)
+                    ->  Seq Scan on dim_movie m  (cost=0.00..1116.17 rows=34651 width=33) (actual time=0.010..10.627 rows=34714 loops=1)
+                          Filter: is_movie_eligible
+                          Rows Removed by Filter: 10803
+                          (Buffers: shared hit=661)
+Total runtime: 210.711 ms

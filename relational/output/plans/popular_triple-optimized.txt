@@ -1,0 +1,57 @@
+Limit  (cost=30706.10..30706.10 rows=2 width=176) (actual time=970.096..970.114 rows=100 loops=1)
+  CTE credits
+    ->  Seq Scan on movie_credit  (cost=0.00..5862.72 rows=336772 width=26) (actual time=0.011..42.328 rows=336772 loops=1)
+  ->  Sort  (cost=24843.38..24843.38 rows=2 width=176) (actual time=970.094..970.100 rows=100 loops=1)
+        Sort Key: (sum(movie_rating.logical_review_count)) DESC, a.person_id, b.person_id, z.person_id
+        Sort Method: top-N heapsort  Memory: 40kB
+        (Buffers: shared hit=162710)
+        ->  HashAggregate  (cost=24843.34..24843.37 rows=2 width=176) (actual time=963.925..966.814 rows=6140 loops=1)
+              Group By Key: a.person_id, b.person_id, z.person_id
+              Filter: (sum(movie_rating.logical_review_count) >= 1::numeric)
+              (Buffers: shared hit=162710)
+              ->  Hash Join  (cost=16220.47..24743.40 rows=6663 width=104) (actual time=575.510..948.413 rows=6140 loops=1)
+                    Hash Cond: (b.movie_id = z.movie_id)
+                    Join Filter: (b.person_id < z.person_id)
+                    Rows Removed by Join Filter: 16908
+                    (Buffers: shared hit=162710)
+                    ->  Hash Join  (cost=8622.05..16865.44 rows=2374 width=156) (actual time=208.322..567.086 rows=2314 loops=1)
+                          Hash Cond: (a.movie_id = b.movie_id)
+                          Join Filter: (a.person_id < b.person_id)
+                          Rows Removed by Join Filter: 2831
+                          (Buffers: shared hit=160215)
+                          ->  Nested Loop  (cost=1023.63..9167.41 rows=846 width=92) (actual time=6.899..363.211 rows=517 loops=1)
+                                Join Filter: (a.movie_id = movie_rating.movie_id)
+                                ->  Hash Semi Join  (cost=1023.63..8620.05 rows=842 width=74) (actual time=6.683..154.171 rows=53120 loops=1)
+                                      Hash Cond: (a.movie_id = g.movie_id)
+                                      (Buffers: shared hit=645)
+                                      ->  CTE Scan on credits a  (cost=0.00..7577.37 rows=1684 width=64) (actual time=0.025..77.247 rows=298612 loops=1)
+                                            Filter: (credit_role = 'actor'::text)
+                                            Rows Removed by Filter: 38160
+                                      ->  Hash  (cost=941.04..941.04 rows=6607 width=10) (actual time=6.197..6.197 rows=6752 loops=1)
+                                             Buckets: 32768  Batches: 1  Memory Usage: 534kB
+                                            (Buffers: shared hit=645)
+                                            ->  Bitmap Heap Scan on bridge_movie_genre g  (cost=279.45..941.04 rows=6607 width=10) (actual time=1.025..3.714 rows=6752 loops=1)
+                                                  Recheck Cond: (genre = 'Action'::text)
+                                                  Heap Blocks: exact=579
+                                                  (Buffers: shared hit=645)
+                                                  ->  Bitmap Index Scan on idx_v2_genre_movie  (cost=0.00..277.80 rows=6607 width=0) (actual time=0.924..0.924 rows=6752 loops=1)
+                                                        Index Cond: (genre = 'Action'::text)
+                                                        (Buffers: shared hit=66)
+                                ->  Index Scan using movie_rating_pkey on movie_rating  (cost=0.00..0.64 rows=1 width=18) (actual time=182.813..183.009 rows=517 loops=53120)
+                                      Index Cond: (movie_id = g.movie_id)
+                                      Filter: (logical_review_count > 0)
+                                      Rows Removed by Filter: 52603
+                                      (Buffers: shared hit=159570)
+                          ->  Hash  (cost=7577.37..7577.37 rows=1684 width=64) (actual time=200.974..200.974 rows=298612 loops=1)
+                                 Buckets: 524288  Batches: 1  Memory Usage: 19264kB
+                                ->  CTE Scan on credits b  (cost=0.00..7577.37 rows=1684 width=64) (actual time=0.003..88.055 rows=298612 loops=1)
+                                      Filter: (credit_role = 'actor'::text)
+                                      Rows Removed by Filter: 38160
+                    ->  Hash  (cost=7577.37..7577.37 rows=1684 width=64) (actual time=366.810..366.810 rows=298612 loops=1)
+                           Buckets: 524288  Batches: 1  Memory Usage: 19264kB
+                          (Buffers: shared hit=2495)
+                          ->  CTE Scan on credits z  (cost=0.00..7577.37 rows=1684 width=64) (actual time=0.022..244.484 rows=298612 loops=1)
+                                Filter: (credit_role = 'actor'::text)
+                                Rows Removed by Filter: 38160
+                                (Buffers: shared hit=2495)
+Total runtime: 983.619 ms

@@ -1,0 +1,2319 @@
+{
+  "contract_version": "1.0.0",
+  "dataset_version": "warehouse-20261215",
+  "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+  "scope": "all_rows_in_provided_package",
+  "cases": [
+    {
+      "name": "movie_versions",
+      "request": {
+        "query_id": "movie_versions",
+        "params": {
+          "movie_id": "tt0438488",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "48a95b04-7613-4ea6-993e-75edc043e488",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movie_versions",
+        "rows": [
+          {
+            "product_id": "B001FB55HQ",
+            "page_title": "Terminator Salvation (WS)",
+            "edition_format": "DVD",
+            "release_date_raw": "December 1, 2009",
+            "metadata_missing": false,
+            "match_basis": "title_exact+director=1+actor=5+writer=2+contributor=6+surname=2",
+            "match_confidence": "high",
+            "supports_bundle": false
+          },
+          {
+            "product_id": "B001FB55I0",
+            "page_title": "Terminator Salvation (Two-Disc Director's Cut)",
+            "edition_format": "Blu-ray",
+            "release_date_raw": "December 1, 2009",
+            "metadata_missing": false,
+            "match_basis": "title_exact+director=1+actor=5+contributor=4+surname=2+desc=2+runtime_diff=2",
+            "match_confidence": "high",
+            "supports_bundle": false
+          },
+          {
+            "product_id": "B002LSI0N8",
+            "page_title": "Terminator: Salvation",
+            "edition_format": "Blu-ray",
+            "release_date_raw": "",
+            "metadata_missing": false,
+            "match_basis": "title_exact",
+            "match_confidence": "low",
+            "supports_bundle": false
+          },
+          {
+            "product_id": "B002OHDRF2",
+            "page_title": "Terminator Salvation (Full-Screen Edition)",
+            "edition_format": "DVD",
+            "release_date_raw": "",
+            "metadata_missing": false,
+            "match_basis": "title_exact+director=1+actor=5+writer=2+contributor=6+surname=3+desc=1+runtime_diff=0",
+            "match_confidence": "high",
+            "supports_bundle": false
+          },
+          {
+            "product_id": "B002QFYJFY",
+            "page_title": "Terminator Salvation: The Machinima Series",
+            "edition_format": "DVD",
+            "release_date_raw": "November 3, 2009",
+            "metadata_missing": false,
+            "match_basis": "title_exact+actor=1",
+            "match_confidence": "medium",
+            "supports_bundle": false
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 49.657,
+          "service_ms": 78.46
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "page_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edition_format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_date_raw": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metadata_missing": {
+            "type": "boolean"
+          },
+          "match_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "match_confidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supports_bundle": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "product_id",
+          "page_title",
+          "edition_format",
+          "release_date_raw",
+          "metadata_missing",
+          "match_basis",
+          "match_confidence",
+          "supports_bundle"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "movie_rating",
+      "request": {
+        "query_id": "movie_rating",
+        "params": {
+          "movie_id": "tt0438488",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "a4073551-c3b9-4f30-81d7-287aad422236",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movie_rating",
+        "rows": [
+          {
+            "movie_id": "tt0438488",
+            "canonical_title": "Terminator Salvation",
+            "is_movie_eligible": true,
+            "logical_review_count": 802,
+            "score_count": 802,
+            "score_sum": 2754.0,
+            "average_score": 3.43391521197007
+          }
+        ],
+        "returned_rows": 1,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": false,
+        "timing": {
+          "execute_fetch_ms": 38.931,
+          "service_ms": 48.43
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "is_movie_eligible": {
+            "type": "boolean"
+          },
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "average_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "is_movie_eligible",
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "average_score"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "movies_by_year",
+      "request": {
+        "query_id": "movies_by_year",
+        "params": {
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "488a5213-3b8b-4b13-8322-37a67cb59645",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movies_by_year",
+        "rows": [
+          {
+            "release_year": 1903,
+            "movie_count": 1
+          },
+          {
+            "release_year": 1907,
+            "movie_count": 1
+          },
+          {
+            "release_year": 1911,
+            "movie_count": 1
+          },
+          {
+            "release_year": 1912,
+            "movie_count": 5
+          },
+          {
+            "release_year": 1913,
+            "movie_count": 7
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 8.845,
+          "service_ms": 15.828
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "movie_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "release_year",
+          "movie_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "movies_by_genre",
+      "request": {
+        "query_id": "movies_by_genre",
+        "params": {
+          "genre": "Action",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "a6a16ed3-afca-4489-8c79-8c19c014b829",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movies_by_genre",
+        "rows": [
+          {
+            "movie_id": "tt0004635",
+            "canonical_title": "The Squaw Man",
+            "release_year": 1914
+          },
+          {
+            "movie_id": "tt0006206",
+            "canonical_title": "Les Vampires",
+            "release_year": 1915
+          },
+          {
+            "movie_id": "tt0006333",
+            "canonical_title": "20,000 Leagues Under the Sea",
+            "release_year": 1916
+          },
+          {
+            "movie_id": "tt0007257",
+            "canonical_title": "Reggie Mixes In",
+            "release_year": 1916
+          },
+          {
+            "movie_id": "tt0009682",
+            "canonical_title": "Tarzan of the Apes",
+            "release_year": 1918
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 18.844,
+          "service_ms": 25.607
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "person_movies",
+      "request": {
+        "query_id": "person_movies",
+        "params": {
+          "person_id": "nm0000001",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "fa56e17c-8a8a-4584-a28d-022b77e5024a",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "person_movies",
+        "rows": [
+          {
+            "movie_id": "tt0023926",
+            "canonical_title": "Dancing Lady",
+            "role": "actor",
+            "signing_order": 6.0
+          },
+          {
+            "movie_id": "tt0024025",
+            "canonical_title": "Flying Down to Rio",
+            "role": "actor",
+            "signing_order": 5.0
+          },
+          {
+            "movie_id": "tt0025164",
+            "canonical_title": "The Gay Divorcee",
+            "role": "actor",
+            "signing_order": 1.0
+          },
+          {
+            "movie_id": "tt0026942",
+            "canonical_title": "Roberta",
+            "role": "actor",
+            "signing_order": 2.0
+          },
+          {
+            "movie_id": "tt0027125",
+            "canonical_title": "Top Hat",
+            "role": "actor",
+            "signing_order": 1.0
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 29.83,
+          "service_ms": 37.886
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "signing_order": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "role",
+          "signing_order"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "genre_counts",
+      "request": {
+        "query_id": "genre_counts",
+        "params": {
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "833103ff-e325-47aa-b08b-ebaf2786eac1",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "genre_counts",
+        "rows": [
+          {
+            "genre": "Drama",
+            "movie_count": 17816
+          },
+          {
+            "genre": "Comedy",
+            "movie_count": 10092
+          },
+          {
+            "genre": "Romance",
+            "movie_count": 5536
+          },
+          {
+            "genre": "Action",
+            "movie_count": 5527
+          },
+          {
+            "genre": "Crime",
+            "movie_count": 5038
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 216.552,
+          "service_ms": 223.717
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "genre": {
+            "type": "string"
+          },
+          "movie_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "genre",
+          "movie_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "review_time_counts",
+      "request": {
+        "query_id": "review_time_counts",
+        "params": {
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "c71e3dca-6822-4173-b135-dfd9b735db8a",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "review_time_counts",
+        "rows": [
+          {
+            "year": 1998,
+            "month": 8,
+            "logical_review_count": 1
+          },
+          {
+            "year": 1998,
+            "month": 11,
+            "logical_review_count": 2
+          },
+          {
+            "year": 1998,
+            "month": 12,
+            "logical_review_count": 6
+          },
+          {
+            "year": 1999,
+            "month": 1,
+            "logical_review_count": 2
+          },
+          {
+            "year": 1999,
+            "month": 2,
+            "logical_review_count": 2
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 65.756,
+          "service_ms": 74.052
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "month": {
+            "type": "integer"
+          },
+          "logical_review_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "logical_review_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "movie_search",
+      "request": {
+        "query_id": "movie_search",
+        "params": {
+          "title": "Harry Potter",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "4c8d1b88-73df-4b86-8b88-61660a4afd46",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movie_search",
+        "rows": [
+          {
+            "movie_id": "tt0241527",
+            "canonical_title": "Harry Potter and the Sorcerer's Stone",
+            "release_year": 2001,
+            "title_type": "movie",
+            "is_movie_eligible": true
+          },
+          {
+            "movie_id": "tt0295297",
+            "canonical_title": "Harry Potter and the Chamber of Secrets",
+            "release_year": 2002,
+            "title_type": "movie",
+            "is_movie_eligible": true
+          },
+          {
+            "movie_id": "tt0301380",
+            "canonical_title": "Harry Potter: Witchcraft Repackaged",
+            "release_year": 2001,
+            "title_type": "video",
+            "is_movie_eligible": false
+          },
+          {
+            "movie_id": "tt0304141",
+            "canonical_title": "Harry Potter and the Prisoner of Azkaban",
+            "release_year": 2004,
+            "title_type": "movie",
+            "is_movie_eligible": true
+          },
+          {
+            "movie_id": "tt0330373",
+            "canonical_title": "Harry Potter and the Goblet of Fire",
+            "release_year": 2005,
+            "title_type": "movie",
+            "is_movie_eligible": true
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 32.74,
+          "service_ms": 40.206
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title_type": {
+            "type": "string"
+          },
+          "is_movie_eligible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "title_type",
+          "is_movie_eligible"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "movie_lineage",
+      "request": {
+        "query_id": "movie_lineage",
+        "params": {
+          "movie_id": "tt0438488",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "7e6dfc47-8c24-47ef-ae1b-3520f7f77032",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movie_lineage",
+        "rows": [
+          {
+            "field_name": "genres",
+            "chosen_value": "Action,Adventure,Sci-Fi",
+            "reason": "IMDb 元数据权威，优先采用",
+            "chosen_assertion_id": "fa_71468675c4645977",
+            "source_record_id": "sr_c4a9b32c57e0fc5e",
+            "extract_rule": "direct_column",
+            "source_uri": "data/raw/title.basics.tsv.gz",
+            "snapshot_hash": "",
+            "raw_locator": "title.basics.tsv.gz",
+            "lineage_status": "registered"
+          },
+          {
+            "field_name": "runtime_minutes",
+            "chosen_value": "115",
+            "reason": "IMDb 元数据权威，优先采用",
+            "chosen_assertion_id": "fa_b760ebc31f6f68b3",
+            "source_record_id": "sr_c4a9b32c57e0fc5e",
+            "extract_rule": "direct_column",
+            "source_uri": "data/raw/title.basics.tsv.gz",
+            "snapshot_hash": "",
+            "raw_locator": "title.basics.tsv.gz",
+            "lineage_status": "registered"
+          },
+          {
+            "field_name": "start_year",
+            "chosen_value": "2009",
+            "reason": "IMDb 元数据权威，优先采用",
+            "chosen_assertion_id": "fa_c9aceefef44d3db1",
+            "source_record_id": "sr_c4a9b32c57e0fc5e",
+            "extract_rule": "direct_column",
+            "source_uri": "data/raw/title.basics.tsv.gz",
+            "snapshot_hash": "",
+            "raw_locator": "title.basics.tsv.gz",
+            "lineage_status": "registered"
+          },
+          {
+            "field_name": "title",
+            "chosen_value": "Terminator Salvation",
+            "reason": "IMDb 元数据权威，优先采用",
+            "chosen_assertion_id": "fa_670965db78316efe",
+            "source_record_id": "sr_c4a9b32c57e0fc5e",
+            "extract_rule": "direct_column",
+            "source_uri": "data/raw/title.basics.tsv.gz",
+            "snapshot_hash": "",
+            "raw_locator": "title.basics.tsv.gz",
+            "lineage_status": "registered"
+          }
+        ],
+        "returned_rows": 4,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": false,
+        "timing": {
+          "execute_fetch_ms": 24.142,
+          "service_ms": 33.786
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "field_name": {
+            "type": "string"
+          },
+          "chosen_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chosen_assertion_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_record_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extract_rule": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_uri": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snapshot_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lineage_status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field_name",
+          "chosen_value",
+          "reason",
+          "chosen_assertion_id",
+          "source_record_id",
+          "extract_rule",
+          "source_uri",
+          "snapshot_hash",
+          "raw_locator",
+          "lineage_status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "movie_filters",
+      "request": {
+        "query_id": "movie_filters",
+        "params": {
+          "genre": "Action",
+          "min_reviews": 1,
+          "min_score": 3,
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "3d999a06-4f18-438a-b732-2970ea764206",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movie_filters",
+        "rows": [
+          {
+            "movie_id": "tt0438488",
+            "canonical_title": "Terminator Salvation",
+            "release_year": 2009,
+            "logical_review_count": 802,
+            "score_count": 802,
+            "score_sum": 2754.0,
+            "average_score": 3.43391521197007,
+            "positive_score_review_count": 444
+          },
+          {
+            "movie_id": "tt1650062",
+            "canonical_title": "Super 8",
+            "release_year": 2011,
+            "logical_review_count": 467,
+            "score_count": 467,
+            "score_sum": 1682.0,
+            "average_score": 3.6017130620985,
+            "positive_score_review_count": 278
+          },
+          {
+            "movie_id": "tt0120903",
+            "canonical_title": "X-Men",
+            "release_year": 2000,
+            "logical_review_count": 366,
+            "score_count": 366,
+            "score_sum": 1537.0,
+            "average_score": 4.19945355191257,
+            "positive_score_review_count": 308
+          },
+          {
+            "movie_id": "tt0181689",
+            "canonical_title": "Minority Report",
+            "release_year": 2002,
+            "logical_review_count": 365,
+            "score_count": 365,
+            "score_sum": 1510.0,
+            "average_score": 4.13698630136986,
+            "positive_score_review_count": 287
+          },
+          {
+            "movie_id": "tt0245844",
+            "canonical_title": "The Count of Monte Cristo",
+            "release_year": 2002,
+            "logical_review_count": 309,
+            "score_count": 309,
+            "score_sum": 1266.0,
+            "average_score": 4.09708737864078,
+            "positive_score_review_count": 243
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 249.636,
+          "service_ms": 256.997
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "average_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "positive_score_review_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "average_score",
+          "positive_score_review_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "actor_collaborations",
+      "request": {
+        "query_id": "actor_collaborations",
+        "params": {
+          "genre": "Action",
+          "min_works": 3,
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "ce9b62b4-097d-4971-8237-1c135b3f515c",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "actor_collaborations",
+        "rows": [
+          {
+            "person_1": "nm0156982",
+            "person_2": "nm0523711",
+            "movie_count": 14
+          },
+          {
+            "person_1": "nm0005033",
+            "person_2": "nm0950707",
+            "movie_count": 12
+          },
+          {
+            "person_1": "nm0156982",
+            "person_2": "nm0477231",
+            "movie_count": 12
+          },
+          {
+            "person_1": "nm0477231",
+            "person_2": "nm0523711",
+            "movie_count": 12
+          },
+          {
+            "person_1": "nm0482695",
+            "person_2": "nm0945189",
+            "movie_count": 11
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 2998.472,
+          "service_ms": 3006.837
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "person_1": {
+            "type": "string"
+          },
+          "person_2": {
+            "type": "string"
+          },
+          "movie_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "person_1",
+          "person_2",
+          "movie_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "director_actor_collaborations",
+      "request": {
+        "query_id": "director_actor_collaborations",
+        "params": {
+          "genre": "Action",
+          "min_works": 3,
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "f32aa9f7-3bc3-4255-828d-8e64147b53e0",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "director_actor_collaborations",
+        "rows": [
+          {
+            "person_1": "nm0151653",
+            "person_2": "nm0156982",
+            "movie_count": 14
+          },
+          {
+            "person_1": "nm0151653",
+            "person_2": "nm0477231",
+            "movie_count": 14
+          },
+          {
+            "person_1": "nm0151653",
+            "person_2": "nm0523711",
+            "movie_count": 13
+          },
+          {
+            "person_1": "nm0005033",
+            "person_2": "nm0950707",
+            "movie_count": 10
+          },
+          {
+            "person_1": "nm0151653",
+            "person_2": "nm0156955",
+            "movie_count": 10
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 1269.844,
+          "service_ms": 1277.53
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "person_1": {
+            "type": "string"
+          },
+          "person_2": {
+            "type": "string"
+          },
+          "movie_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "person_1",
+          "person_2",
+          "movie_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "actor_combinations",
+      "request": {
+        "query_id": "actor_combinations",
+        "params": {
+          "genre": "Action",
+          "combination_size": 3,
+          "min_reviews": 1,
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "ad9b5128-adad-469c-a98d-19abb3998963",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "actor_combinations",
+        "rows": [
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0000307",
+            "actor_3": "nm0000461",
+            "movie_count": 1,
+            "review_count": 802
+          },
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0000307",
+            "actor_3": "nm0000737",
+            "movie_count": 1,
+            "review_count": 802
+          },
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0000307",
+            "actor_3": "nm0397171",
+            "movie_count": 1,
+            "review_count": 802
+          },
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0000307",
+            "actor_3": "nm0941777",
+            "movie_count": 1,
+            "review_count": 802
+          },
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0000307",
+            "actor_3": "nm0947338",
+            "movie_count": 1,
+            "review_count": 802
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 2530.312,
+          "service_ms": 2538.295
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "actor_1": {
+            "type": "string"
+          },
+          "actor_2": {
+            "type": "string"
+          },
+          "movie_count": {
+            "type": "integer"
+          },
+          "review_count": {
+            "type": "integer"
+          },
+          "actor_3": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor_1",
+          "actor_2",
+          "movie_count",
+          "review_count",
+          "actor_3"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "review_window",
+      "request": {
+        "query_id": "review_window",
+        "params": {
+          "date_from": "2011-01-01",
+          "date_to": "2012-01-01",
+          "time_grain": "month",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "e1b74ff8-6f60-49e5-9440-37bd38b3152b",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "review_window",
+        "rows": [
+          {
+            "year": 2011,
+            "month": 1,
+            "logical_review_count": 98,
+            "score_count": 98,
+            "score_sum": 407.0
+          },
+          {
+            "year": 2011,
+            "month": 2,
+            "logical_review_count": 52,
+            "score_count": 52,
+            "score_sum": 222.0
+          },
+          {
+            "year": 2011,
+            "month": 3,
+            "logical_review_count": 73,
+            "score_count": 73,
+            "score_sum": 316.0
+          },
+          {
+            "year": 2011,
+            "month": 4,
+            "logical_review_count": 73,
+            "score_count": 73,
+            "score_sum": 312.0
+          },
+          {
+            "year": 2011,
+            "month": 5,
+            "logical_review_count": 63,
+            "score_count": 63,
+            "score_sum": 267.0
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 8.374,
+          "service_ms": 15.841
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "month": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "year",
+          "month"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "classification_scope",
+      "request": {
+        "query_id": "classification_scope",
+        "params": {
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "364141ae-f685-4456-beb4-26a71bb18e44",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "classification_scope",
+        "rows": [
+          {
+            "mapping_scope": "movie",
+            "logical_review_count": 12130
+          },
+          {
+            "mapping_scope": "tvMovie",
+            "logical_review_count": 586
+          },
+          {
+            "mapping_scope": "unmapped",
+            "logical_review_count": 9330
+          },
+          {
+            "mapping_scope": "video",
+            "logical_review_count": 106
+          }
+        ],
+        "returned_rows": 4,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": false,
+        "timing": {
+          "execute_fetch_ms": 530.402,
+          "service_ms": 538.52
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "mapping_scope": {
+            "type": "string"
+          },
+          "logical_review_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mapping_scope",
+          "logical_review_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "series_lineage",
+      "request": {
+        "query_id": "series_lineage",
+        "params": {
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "3434868d-253a-448d-9ac0-a0ca6edb3e6d",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "series_lineage",
+        "rows": [
+          {
+            "movie_id": "tt0241527",
+            "canonical_title": "Harry Potter and the Sorcerer's Stone",
+            "release_year": 2001,
+            "asin_versions": 4,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0295297",
+            "canonical_title": "Harry Potter and the Chamber of Secrets",
+            "release_year": 2002,
+            "asin_versions": 10,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0304141",
+            "canonical_title": "Harry Potter and the Prisoner of Azkaban",
+            "release_year": 2004,
+            "asin_versions": 7,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0330373",
+            "canonical_title": "Harry Potter and the Goblet of Fire",
+            "release_year": 2005,
+            "asin_versions": 6,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0373889",
+            "canonical_title": "Harry Potter and the Order of the Phoenix",
+            "release_year": 2007,
+            "asin_versions": 4,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 11.855,
+          "service_ms": 18.451
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "asin_versions": {
+            "type": "integer"
+          },
+          "claimed_source_ids": {
+            "type": "integer"
+          },
+          "registered_source_records": {
+            "type": "integer"
+          },
+          "registered_urls": {
+            "type": "integer"
+          },
+          "registered_snapshot_hashes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "asin_versions",
+          "claimed_source_ids",
+          "registered_source_records",
+          "registered_urls",
+          "registered_snapshot_hashes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "actor_pairs",
+      "request": {
+        "query_id": "actor_combinations",
+        "params": {
+          "genre": "Action",
+          "combination_size": 2,
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "62f7b18e-3c92-4c33-a78d-549865b874d9",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "actor_combinations",
+        "rows": [
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0000307",
+            "movie_count": 1,
+            "review_count": 802
+          },
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0000461",
+            "movie_count": 1,
+            "review_count": 802
+          },
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0000737",
+            "movie_count": 1,
+            "review_count": 802
+          },
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0397171",
+            "movie_count": 1,
+            "review_count": 802
+          },
+          {
+            "actor_1": "nm0000288",
+            "actor_2": "nm0941777",
+            "movie_count": 1,
+            "review_count": 802
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 1724.964,
+          "service_ms": 1732.211
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "actor_1": {
+            "type": "string"
+          },
+          "actor_2": {
+            "type": "string"
+          },
+          "movie_count": {
+            "type": "integer"
+          },
+          "review_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "actor_1",
+          "actor_2",
+          "movie_count",
+          "review_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "review_quarter",
+      "request": {
+        "query_id": "review_window",
+        "params": {
+          "date_from": "2011-01-01",
+          "date_to": "2012-01-01",
+          "time_grain": "quarter",
+          "limit": 100
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "ac8e63a9-b8e0-4edf-b46f-32a0bad0eee7",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "review_window",
+        "rows": [
+          {
+            "year": 2011,
+            "quarter": 1,
+            "logical_review_count": 223,
+            "score_count": 223,
+            "score_sum": 945.0
+          },
+          {
+            "year": 2011,
+            "quarter": 2,
+            "logical_review_count": 245,
+            "score_count": 245,
+            "score_sum": 1040.0
+          },
+          {
+            "year": 2011,
+            "quarter": 3,
+            "logical_review_count": 290,
+            "score_count": 290,
+            "score_sum": 1158.0
+          },
+          {
+            "year": 2011,
+            "quarter": 4,
+            "logical_review_count": 660,
+            "score_count": 660,
+            "score_sum": 2650.0
+          }
+        ],
+        "returned_rows": 4,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 100,
+        "possibly_truncated": false,
+        "timing": {
+          "execute_fetch_ms": 6.328,
+          "service_ms": 13.465
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "quarter": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "year",
+          "quarter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "review_weekday",
+      "request": {
+        "query_id": "review_window",
+        "params": {
+          "date_from": "2011-01-01",
+          "date_to": "2012-01-01",
+          "time_grain": "weekday",
+          "limit": 100
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "e0742f47-5c89-4c25-b3ab-7a784603d883",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "review_window",
+        "rows": [
+          {
+            "iso_weekday": 1,
+            "logical_review_count": 203,
+            "score_count": 203,
+            "score_sum": 799.0
+          },
+          {
+            "iso_weekday": 2,
+            "logical_review_count": 193,
+            "score_count": 193,
+            "score_sum": 821.0
+          },
+          {
+            "iso_weekday": 3,
+            "logical_review_count": 229,
+            "score_count": 229,
+            "score_sum": 922.0
+          },
+          {
+            "iso_weekday": 4,
+            "logical_review_count": 213,
+            "score_count": 213,
+            "score_sum": 881.0
+          },
+          {
+            "iso_weekday": 5,
+            "logical_review_count": 202,
+            "score_count": 202,
+            "score_sum": 861.0
+          },
+          {
+            "iso_weekday": 6,
+            "logical_review_count": 183,
+            "score_count": 183,
+            "score_sum": 723.0
+          },
+          {
+            "iso_weekday": 7,
+            "logical_review_count": 195,
+            "score_count": 195,
+            "score_sum": 786.0
+          }
+        ],
+        "returned_rows": 7,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 100,
+        "possibly_truncated": false,
+        "timing": {
+          "execute_fetch_ms": 5.984,
+          "service_ms": 13.571
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "iso_weekday": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "iso_weekday"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "empty_result",
+      "request": {
+        "query_id": "movie_search",
+        "params": {
+          "title": "__no_such_film_zz983847__",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "88e4bf7e-88c1-4df0-995a-8c240c88d656",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movie_search",
+        "rows": [],
+        "returned_rows": 0,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": false,
+        "timing": {
+          "execute_fetch_ms": 30.271,
+          "service_ms": 37.424
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title_type": {
+            "type": "string"
+          },
+          "is_movie_eligible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "title_type",
+          "is_movie_eligible"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "series_all",
+      "request": {
+        "query_id": "series_lineage",
+        "params": {
+          "limit": 100
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "92e9ef32-bbfe-4ea4-a576-0e1a9de84f77",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "series_lineage",
+        "rows": [
+          {
+            "movie_id": "tt0241527",
+            "canonical_title": "Harry Potter and the Sorcerer's Stone",
+            "release_year": 2001,
+            "asin_versions": 4,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0295297",
+            "canonical_title": "Harry Potter and the Chamber of Secrets",
+            "release_year": 2002,
+            "asin_versions": 10,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0304141",
+            "canonical_title": "Harry Potter and the Prisoner of Azkaban",
+            "release_year": 2004,
+            "asin_versions": 7,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0330373",
+            "canonical_title": "Harry Potter and the Goblet of Fire",
+            "release_year": 2005,
+            "asin_versions": 6,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0373889",
+            "canonical_title": "Harry Potter and the Order of the Phoenix",
+            "release_year": 2007,
+            "asin_versions": 4,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0417741",
+            "canonical_title": "Harry Potter and the Half-Blood Prince",
+            "release_year": 2009,
+            "asin_versions": 9,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt0926084",
+            "canonical_title": "Harry Potter and the Deathly Hallows: Part 1",
+            "release_year": 2010,
+            "asin_versions": 3,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          },
+          {
+            "movie_id": "tt1201607",
+            "canonical_title": "Harry Potter and the Deathly Hallows: Part 2",
+            "release_year": 2011,
+            "asin_versions": 4,
+            "claimed_source_ids": 1,
+            "registered_source_records": 0,
+            "registered_urls": 0,
+            "registered_snapshot_hashes": 0
+          }
+        ],
+        "returned_rows": 8,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 100,
+        "possibly_truncated": false,
+        "timing": {
+          "execute_fetch_ms": 5.079,
+          "service_ms": 11.852
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "asin_versions": {
+            "type": "integer"
+          },
+          "claimed_source_ids": {
+            "type": "integer"
+          },
+          "registered_source_records": {
+            "type": "integer"
+          },
+          "registered_urls": {
+            "type": "integer"
+          },
+          "registered_snapshot_hashes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "asin_versions",
+          "claimed_source_ids",
+          "registered_source_records",
+          "registered_urls",
+          "registered_snapshot_hashes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "zero_reviews",
+      "request": {
+        "query_id": "movie_rating",
+        "params": {
+          "movie_id": "tt0002130",
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "d2901adc-421b-438b-b4fb-e1332997801d",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movie_rating",
+        "rows": [
+          {
+            "movie_id": "tt0002130",
+            "canonical_title": "Dante's Inferno",
+            "is_movie_eligible": true,
+            "logical_review_count": 0,
+            "score_count": 0,
+            "score_sum": 0.0,
+            "average_score": null
+          }
+        ],
+        "returned_rows": 1,
+        "variant": "baseline",
+        "semantics": {},
+        "limit": 5,
+        "possibly_truncated": false,
+        "timing": {
+          "execute_fetch_ms": 3.184,
+          "service_ms": 12.259
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "is_movie_eligible": {
+            "type": "boolean"
+          },
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "average_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "is_movie_eligible",
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "average_score"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "positive_proxy",
+      "request": {
+        "query_id": "movie_filters",
+        "params": {
+          "has_positive_score": true,
+          "min_reviews": 1,
+          "limit": 5
+        },
+        "variant": "baseline"
+      },
+      "response": {
+        "contract_version": "1.0.0",
+        "request_id": "216a4681-9ae9-4d32-948e-8716961af07a",
+        "engine": "opengauss",
+        "dataset_version": "warehouse-20261215",
+        "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+        "scope": "all_rows_in_provided_package",
+        "query_id": "movie_filters",
+        "rows": [
+          {
+            "movie_id": "tt0438488",
+            "canonical_title": "Terminator Salvation",
+            "release_year": 2009,
+            "logical_review_count": 802,
+            "score_count": 802,
+            "score_sum": 2754.0,
+            "average_score": 3.43391521197007,
+            "positive_score_review_count": 444
+          },
+          {
+            "movie_id": "tt1477715",
+            "canonical_title": "This Is It",
+            "release_year": 2009,
+            "logical_review_count": 665,
+            "score_count": 665,
+            "score_sum": 3149.0,
+            "average_score": 4.73533834586466,
+            "positive_score_review_count": 620
+          },
+          {
+            "movie_id": "tt0387564",
+            "canonical_title": "Saw",
+            "release_year": 2004,
+            "logical_review_count": 493,
+            "score_count": 493,
+            "score_sum": 1816.0,
+            "average_score": 3.68356997971602,
+            "positive_score_review_count": 306
+          },
+          {
+            "movie_id": "tt1650062",
+            "canonical_title": "Super 8",
+            "release_year": 2011,
+            "logical_review_count": 467,
+            "score_count": 467,
+            "score_sum": 1682.0,
+            "average_score": 3.6017130620985,
+            "positive_score_review_count": 278
+          },
+          {
+            "movie_id": "tt0067992",
+            "canonical_title": "Willy Wonka & the Chocolate Factory",
+            "release_year": 1971,
+            "logical_review_count": 370,
+            "score_count": 370,
+            "score_sum": 1712.0,
+            "average_score": 4.62702702702703,
+            "positive_score_review_count": 343
+          }
+        ],
+        "returned_rows": 5,
+        "variant": "baseline",
+        "semantics": {
+          "positive_score": "score>=4 proxy, not text sentiment",
+          "series_scope": "explicit eight core candidates; human review pending",
+          "review_date": "UTC; date_to exclusive"
+        },
+        "limit": 5,
+        "possibly_truncated": true,
+        "timing": {
+          "execute_fetch_ms": 196.061,
+          "service_ms": 203.937
+        }
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "average_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "positive_score_review_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "average_score",
+          "positive_score_review_count"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "errors": [
+    {
+      "name": "unknown_query",
+      "request": {
+        "query_id": "raw_sql",
+        "params": {}
+      },
+      "status": 422,
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "missing_movie",
+      "request": {
+        "query_id": "movie_rating",
+        "params": {}
+      },
+      "status": 422,
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "bad_limit",
+      "request": {
+        "query_id": "movies_by_year",
+        "params": {
+          "limit": 1001
+        }
+      },
+      "status": 422,
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "unknown_movie",
+      "request": {
+        "query_id": "movie_rating",
+        "params": {
+          "movie_id": "not-in-snapshot"
+        }
+      },
+      "status": 404,
+      "code": "NOT_FOUND"
+    },
+    {
+      "name": "bad_date",
+      "request": {
+        "query_id": "review_window",
+        "params": {
+          "date_from": "2011-02-30",
+          "date_to": "2012-01-01"
+        }
+      },
+      "status": 422,
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "unrelated_filter",
+      "request": {
+        "query_id": "movies_by_year",
+        "params": {
+          "genre": "Action"
+        }
+      },
+      "status": 422,
+      "code": "INVALID_REQUEST"
+    }
+  ]
+}

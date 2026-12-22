@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "case": "rating_filter",
+      "equal_http_results": true
+    },
+    {
+      "case": "genre_rating",
+      "equal_http_results": true
+    },
+    {
+      "case": "review_window",
+      "equal_http_results": true
+    },
+    {
+      "case": "actor_pair",
+      "equal_http_results": true
+    },
+    {
+      "case": "director_actor",
+      "equal_http_results": true
+    },
+    {
+      "case": "popular_pair",
+      "equal_http_results": true
+    },
+    {
+      "case": "popular_triple",
+      "equal_http_results": true
+    }
+  ],
+  "query_count": 16,
+  "series_seed_count": 8,
+  "classification_review_counts_reconcile": true,
+  "invalid_dates_rejected": true,
+  "dashboard_and_chart_available": true
+}

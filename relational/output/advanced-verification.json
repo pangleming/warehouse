@@ -1,0 +1,55 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "query": "actor_collaborations",
+      "variant": "baseline",
+      "rows": 100,
+      "matches_python": true
+    },
+    {
+      "query": "actor_collaborations",
+      "variant": "optimized",
+      "rows": 100,
+      "matches_python": true
+    },
+    {
+      "query": "director_actor_collaborations",
+      "variant": "baseline",
+      "rows": 100,
+      "matches_python": true
+    },
+    {
+      "query": "director_actor_collaborations",
+      "variant": "optimized",
+      "rows": 100,
+      "matches_python": true
+    },
+    {
+      "query": "pair",
+      "variant": "baseline",
+      "rows": 100,
+      "matches_python": true
+    },
+    {
+      "query": "pair",
+      "variant": "optimized",
+      "rows": 100,
+      "matches_python": true
+    },
+    {
+      "query": "triple",
+      "variant": "baseline",
+      "rows": 100,
+      "matches_python": true
+    },
+    {
+      "query": "triple",
+      "variant": "optimized",
+      "rows": 100,
+      "matches_python": true
+    }
+  ],
+  "partition_row_equality": true,
+  "reference": "Python sets, combinations and counters over raw src_a_v2 rows; Action genre"
+}

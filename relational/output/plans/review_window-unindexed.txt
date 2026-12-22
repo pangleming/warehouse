@@ -1,0 +1,26 @@
+Limit  (cost=818.22..818.25 rows=15 width=41) (actual time=6.696..6.698 rows=12 loops=1)
+  ->  Sort  (cost=818.22..818.25 rows=15 width=41) (actual time=6.695..6.696 rows=12 loops=1)
+        Sort Key: d.year, d.month
+        Sort Method: quicksort  Memory: 26kB
+        (Buffers: shared hit=459)
+        ->  HashAggregate  (cost=817.77..817.92 rows=15 width=41) (actual time=6.676..6.679 rows=12 loops=1)
+              Group By Key: d.year, d.month
+              (Buffers: shared hit=459)
+              ->  Hash Join  (cost=52.22..816.40 rows=110 width=17) (actual time=0.623..5.773 rows=1418 loops=1)
+                    Hash Cond: (f.date_key = d.date_key)
+                    (Buffers: shared hit=459)
+                    ->  Seq Scan on review_unindexed f  (cost=0.00..758.28 rows=1280 width=13) (actual time=0.024..4.605 rows=1418 loops=1)
+                          Filter: ((movie_id IS NOT NULL) AND (date_key >= 20110101) AND (date_key < 20120101))
+                          Rows Removed by Filter: 20734
+                          (Buffers: shared hit=426)
+                    ->  Hash  (cost=47.59..47.59 rows=370 width=12) (actual time=0.235..0.235 rows=361 loops=1)
+                           Buckets: 32768  Batches: 1  Memory Usage: 272kB
+                          (Buffers: shared hit=33)
+                          ->  Bitmap Heap Scan on dim_date d  (cost=12.04..47.59 rows=370 width=12) (actual time=0.052..0.160 rows=361 loops=1)
+                                Recheck Cond: ((date_key >= 20110101) AND (date_key < 20120101))
+                                Heap Blocks: exact=30
+                                (Buffers: shared hit=33)
+                                ->  Bitmap Index Scan on dim_date_pkey  (cost=0.00..11.95 rows=370 width=0) (actual time=0.043..0.043 rows=361 loops=1)
+                                      Index Cond: ((date_key >= 20110101) AND (date_key < 20120101))
+                                      (Buffers: shared hit=3)
+Total runtime: 6.827 ms

@@ -1,0 +1,366 @@
+{
+  "started_at_utc": "2026-12-16T09:42:40.063803+00:00",
+  "cache": "warm; one warm-up per variant; no database or OS cache eviction",
+  "repetitions": 5,
+  "measurement": "client execute+fetchall; excludes pool acquisition and HTTP serialization",
+  "cases": [
+    {
+      "name": "rating_filter",
+      "query_id": "movie_filters",
+      "params": {
+        "min_reviews": 1,
+        "min_score": 3,
+        "limit": 1000
+      },
+      "rows": 213,
+      "result_sha256": "7543b9f2afa9fb0e04fd87f6c8d92cd4b5a9e06eb0db60600ab79ff4cfba3b8c",
+      "equal_results": true,
+      "variants": {
+        "baseline": {
+          "median_ms": 196.3316000183113,
+          "min_ms": 194.12430000375025,
+          "max_ms": 223.1988999992609,
+          "runs_ms": [
+            223.1988999992609,
+            200.08689997484908,
+            196.3316000183113,
+            194.12430000375025,
+            194.17269999394193
+          ]
+        },
+        "optimized": {
+          "median_ms": 11.2807999830693,
+          "min_ms": 10.831499996129423,
+          "max_ms": 12.677599996095523,
+          "runs_ms": [
+            11.2807999830693,
+            11.488199990708381,
+            12.677599996095523,
+            11.018900026101619,
+            10.831499996129423
+          ]
+        }
+      },
+      "speedup_baseline_over_optimized": 17.404049385945502
+    },
+    {
+      "name": "genre_rating",
+      "query_id": "movie_filters",
+      "params": {
+        "genre": "Action",
+        "year_from": 1980,
+        "year_to": 2012,
+        "min_reviews": 1,
+        "limit": 1000
+      },
+      "rows": 40,
+      "result_sha256": "e55b5eda8ccd3893e3bbddcadbc12223fa6d247adfc9397e1c8321de057a4cda",
+      "equal_results": true,
+      "variants": {
+        "baseline": {
+          "median_ms": 195.22819999838248,
+          "min_ms": 188.4476999985054,
+          "max_ms": 209.7416000033263,
+          "runs_ms": [
+            188.4476999985054,
+            209.7416000033263,
+            195.22819999838248,
+            190.93730000895448,
+            196.78339999518357
+          ]
+        },
+        "optimized": {
+          "median_ms": 16.37190001201816,
+          "min_ms": 15.83530000061728,
+          "max_ms": 17.790200014133006,
+          "runs_ms": [
+            15.83530000061728,
+            17.790200014133006,
+            16.37190001201816,
+            15.868399990722537,
+            17.249600001377985
+          ]
+        }
+      },
+      "speedup_baseline_over_optimized": 11.924590295266333
+    },
+    {
+      "name": "review_window",
+      "query_id": "review_window",
+      "params": {
+        "date_from": "2011-01-01",
+        "date_to": "2012-01-01",
+        "time_grain": "month",
+        "limit": 1000
+      },
+      "rows": 12,
+      "result_sha256": "9bbecdf784fdb1b012711e3f9ac8b19a701dd3e2940cf88a60d170caa80eee59",
+      "equal_results": true,
+      "variants": {
+        "unindexed": {
+          "median_ms": 8.936199999880046,
+          "min_ms": 7.8329000098165125,
+          "max_ms": 9.805600013351068,
+          "runs_ms": [
+            8.936199999880046,
+            9.090499981539324,
+            9.805600013351068,
+            7.937499991385266,
+            7.8329000098165125
+          ]
+        },
+        "baseline": {
+          "median_ms": 5.581500008702278,
+          "min_ms": 5.2118000166956335,
+          "max_ms": 5.8357999951113015,
+          "runs_ms": [
+            5.581500008702278,
+            5.482800013851374,
+            5.595099995844066,
+            5.8357999951113015,
+            5.2118000166956335
+          ]
+        },
+        "optimized": {
+          "median_ms": 7.086800003889948,
+          "min_ms": 6.821699993452057,
+          "max_ms": 7.616900024004281,
+          "runs_ms": [
+            6.821699993452057,
+            6.9565000012516975,
+            7.616900024004281,
+            7.086800003889948,
+            7.252000010339543
+          ]
+        }
+      },
+      "speedup_baseline_over_optimized": 0.7875910150757168
+    },
+    {
+      "name": "actor_pair",
+      "query_id": "actor_collaborations",
+      "params": {
+        "genre": "Action",
+        "min_works": 3,
+        "limit": 100
+      },
+      "rows": 100,
+      "result_sha256": "966adbfdb622143f6c1b9da3b2e9d9d633de80a38e5e850b660c11b43706e6d1",
+      "equal_results": true,
+      "variants": {
+        "baseline": {
+          "median_ms": 1835.571700008586,
+          "min_ms": 1711.3077000249177,
+          "max_ms": 2312.6686999748927,
+          "runs_ms": [
+            2312.6686999748927,
+            2304.504800005816,
+            1835.571700008586,
+            1711.3077000249177,
+            1724.8914999945555
+          ]
+        },
+        "optimized": {
+          "median_ms": 926.5141999931075,
+          "min_ms": 903.7410999881104,
+          "max_ms": 1018.0265000090003,
+          "runs_ms": [
+            1018.0265000090003,
+            943.8288999954239,
+            903.7410999881104,
+            926.5141999931075,
+            907.9189999902155
+          ]
+        }
+      },
+      "speedup_baseline_over_optimized": 1.9811587345582413
+    },
+    {
+      "name": "director_actor",
+      "query_id": "director_actor_collaborations",
+      "params": {
+        "genre": "Action",
+        "min_works": 3,
+        "limit": 100
+      },
+      "rows": 100,
+      "result_sha256": "74063678e951d640e6be4d1c84013d716d53d7caaf60224b6e95412d01dff68e",
+      "equal_results": true,
+      "variants": {
+        "baseline": {
+          "median_ms": 1345.2964999887627,
+          "min_ms": 1285.3491000132635,
+          "max_ms": 1356.049099995289,
+          "runs_ms": [
+            1345.2964999887627,
+            1346.1679000174627,
+            1285.3491000132635,
+            1356.049099995289,
+            1293.115000007674
+          ]
+        },
+        "optimized": {
+          "median_ms": 464.26869998686016,
+          "min_ms": 458.10489999712445,
+          "max_ms": 487.16330001479946,
+          "runs_ms": [
+            458.10489999712445,
+            468.52599998237565,
+            487.16330001479946,
+            464.26869998686016,
+            463.5314000188373
+          ]
+        }
+      },
+      "speedup_baseline_over_optimized": 2.897667880748449
+    },
+    {
+      "name": "popular_pair",
+      "query_id": "actor_combinations",
+      "params": {
+        "genre": "Action",
+        "combination_size": 2,
+        "min_reviews": 1,
+        "limit": 100
+      },
+      "rows": 100,
+      "result_sha256": "5093d69f2107d63ca3328a58cb580405548b326364ece8e8da3684150d0fb4ab",
+      "equal_results": true,
+      "variants": {
+        "baseline": {
+          "median_ms": 1767.7090000070166,
+          "min_ms": 1716.255099978298,
+          "max_ms": 1838.1533999927342,
+          "runs_ms": [
+            1794.7232000005897,
+            1767.7090000070166,
+            1716.255099978298,
+            1766.5399000106845,
+            1838.1533999927342
+          ]
+        },
+        "optimized": {
+          "median_ms": 624.9300999916159,
+          "min_ms": 615.9693000081461,
+          "max_ms": 628.2733000116423,
+          "runs_ms": [
+            624.9300999916159,
+            618.9951999986079,
+            615.9693000081461,
+            628.2733000116423,
+            626.6853999986779
+          ]
+        }
+      },
+      "speedup_baseline_over_optimized": 2.828650756349762
+    },
+    {
+      "name": "popular_triple",
+      "query_id": "actor_combinations",
+      "params": {
+        "genre": "Action",
+        "combination_size": 3,
+        "min_reviews": 1,
+        "limit": 100
+      },
+      "rows": 100,
+      "result_sha256": "f52ff04253a838d54054c3ddd1b0b95bf21eb57b9378996ae8a3662e0e5387c5",
+      "equal_results": true,
+      "variants": {
+        "baseline": {
+          "median_ms": 2474.060800013831,
+          "min_ms": 2456.9896000029985,
+          "max_ms": 2723.2996999809984,
+          "runs_ms": [
+            2456.9896000029985,
+            2473.3612000127323,
+            2723.2996999809984,
+            2555.011500022374,
+            2474.060800013831
+          ]
+        },
+        "optimized": {
+          "median_ms": 813.4429000201635,
+          "min_ms": 791.7669000162277,
+          "max_ms": 814.9564000195824,
+          "runs_ms": [
+            814.9564000195824,
+            791.7669000162277,
+            804.7513000201434,
+            813.4429000201635,
+            814.572400006
+          ]
+        }
+      },
+      "speedup_baseline_over_optimized": 3.041468307059419
+    }
+  ],
+  "database_version": "(openGauss 6.0.0 build aee4abd5) compiled at 2024-09-29 19:14:27 commit 0 last mr   on x86_64-unknown-linux-gnu, compiled by g++ (GCC) 10.3.0, 64-bit",
+  "dataset": {
+    "dataset_version": "warehouse-20261215",
+    "scope": "all_rows_in_provided_package",
+    "generated_at": "2026-12-15T02:20:40.991397+00:00",
+    "source_params": {
+      "review_max_lines": 200000,
+      "source_html_limit": 500
+    },
+    "review_coverage": "Source capped at 200000 raw lines; not the full SNAP corpus.",
+    "movie_policy": "title_type='movie'; tvMovie and video retained but excluded from default film analysis",
+    "rating_policy": "One source logical review; unique non-bundle product mapping to eligible movie only.",
+    "title_type_counts": {
+      "tvMovie": 5093,
+      "movie": 34714,
+      "video": 5710
+    },
+    "orphan_counts": {
+      "product_movie.product_id": 0,
+      "product_movie.movie_id": 0,
+      "movie_person.movie_id": 0,
+      "movie_person.person_id": 0,
+      "review.product_id": 2819,
+      "review.reviewer_id": 0
+    },
+    "unresolved_product_source_records": 172620,
+    "unresolved_assertion_sources": 140021,
+    "unresolved_chosen_assertions": 0,
+    "review_score_sum": 92306.0,
+    "eligible_movie_review_count": 12130,
+    "eligible_movie_score_count": 12129,
+    "eligible_movie_score_sum": 49836.0,
+    "unregistered_review_product_ids": 79,
+    "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+    "counts": {
+      "movie": 45517,
+      "product": 173120,
+      "person": 280594,
+      "reviewer": 18092,
+      "review": 22152,
+      "product_movie": 90092,
+      "movie_person": 781252,
+      "person_alias": 281088,
+      "review_mapping": 22152,
+      "source_record": 22657,
+      "field_assertion": 320336,
+      "field_selection": 181476,
+      "merge_decision": 126979
+    }
+  },
+  "settings": {
+    "shared_buffers": "256MB",
+    "max_process_memory": "3GB",
+    "work_mem": "64MB",
+    "query_dop": "1",
+    "enable_codegen": "off"
+  },
+  "status": "passed",
+  "warning": "Only 22152 source reviews and 236 reviewed eligible films. Gains/losses are specific to this snapshot and warm local run.",
+  "docker_environment": {
+    "ServerVersion": "29.4.1",
+    "OperatingSystem": "Docker Desktop",
+    "OSType": "linux",
+    "Architecture": "x86_64",
+    "NCPU": 32,
+    "MemTotal": 7948345344,
+    "KernelVersion": "6.6.87.2-microsoft-standard-WSL2"
+  }
+}

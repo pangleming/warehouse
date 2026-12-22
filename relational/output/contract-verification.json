@@ -1,0 +1,126 @@
+{
+  "status": "passed",
+  "url": "http://127.0.0.1:8001",
+  "engine": "opengauss",
+  "contract_version": "1.0.0",
+  "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+  "checks": [
+    {
+      "name": "movie_versions",
+      "status": "passed",
+      "client_roundtrip_ms": 18.475
+    },
+    {
+      "name": "movie_rating",
+      "status": "passed",
+      "client_roundtrip_ms": 18.544
+    },
+    {
+      "name": "movies_by_year",
+      "status": "passed",
+      "client_roundtrip_ms": 15.16
+    },
+    {
+      "name": "movies_by_genre",
+      "status": "passed",
+      "client_roundtrip_ms": 14.785
+    },
+    {
+      "name": "person_movies",
+      "status": "passed",
+      "client_roundtrip_ms": 16.538
+    },
+    {
+      "name": "genre_counts",
+      "status": "passed",
+      "client_roundtrip_ms": 85.32
+    },
+    {
+      "name": "review_time_counts",
+      "status": "passed",
+      "client_roundtrip_ms": 26.331
+    },
+    {
+      "name": "movie_search",
+      "status": "passed",
+      "client_roundtrip_ms": 41.206
+    },
+    {
+      "name": "movie_lineage",
+      "status": "passed",
+      "client_roundtrip_ms": 17.534
+    },
+    {
+      "name": "movie_filters",
+      "status": "passed",
+      "client_roundtrip_ms": 215.416
+    },
+    {
+      "name": "actor_collaborations",
+      "status": "passed",
+      "client_roundtrip_ms": 2085.34
+    },
+    {
+      "name": "director_actor_collaborations",
+      "status": "passed",
+      "client_roundtrip_ms": 1294.417
+    },
+    {
+      "name": "actor_combinations",
+      "status": "passed",
+      "client_roundtrip_ms": 2666.283
+    },
+    {
+      "name": "review_window",
+      "status": "passed",
+      "client_roundtrip_ms": 19.612
+    },
+    {
+      "name": "classification_scope",
+      "status": "passed",
+      "client_roundtrip_ms": 368.948
+    },
+    {
+      "name": "series_lineage",
+      "status": "passed",
+      "client_roundtrip_ms": 16.483
+    },
+    {
+      "name": "actor_pairs",
+      "status": "passed",
+      "client_roundtrip_ms": 1793.258
+    },
+    {
+      "name": "review_quarter",
+      "status": "passed",
+      "client_roundtrip_ms": 23.412
+    },
+    {
+      "name": "review_weekday",
+      "status": "passed",
+      "client_roundtrip_ms": 22.505
+    },
+    {
+      "name": "empty_result",
+      "status": "passed",
+      "client_roundtrip_ms": 46.49
+    },
+    {
+      "name": "series_all",
+      "status": "passed",
+      "client_roundtrip_ms": 17.445
+    },
+    {
+      "name": "zero_reviews",
+      "status": "passed",
+      "client_roundtrip_ms": 15.518
+    },
+    {
+      "name": "positive_proxy",
+      "status": "passed",
+      "client_roundtrip_ms": 216.285
+    }
+  ],
+  "error_cases": 6,
+  "note": "Compatibility verification only. Client times here are not controlled performance benchmarks."
+}
