@@ -5,7 +5,8 @@ __pycache__/
 # 虚拟环境
 .venv/
 venv/
-
+解析网页/
+data/
 # 原始数据与派生产物：体积大，不纳入版本库
 data/raw/
 data/raw_htmls/
