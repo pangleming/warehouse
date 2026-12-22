@@ -185,9 +185,159 @@ query("genre_year_score", "combined", ["rev"], """
       WHERE array_contains(genre_list, :genre) AND start_year >= :year AND mean_score > :score
       ORDER BY avg_score DESC, reviews DESC, movie_id LIMIT 50""")
 
+# 11. 补齐统一查询清单（T/M/D/A/G/V/C 类）新增的查询 -----------------------------------------
+# 这些查询只有 baseline 版本（optimized_sql 为空串，run() 会自动回退到 baseline SQL）。
+query("movies_by_year_all", "time", [],
+      "SELECT start_year AS year, count(*) AS movies FROM movie WHERE start_year IS NOT NULL "
+      "GROUP BY 1 ORDER BY 1 LIMIT :limit", "")
+query("movies_list_by_year", "time", [],
+      "SELECT movie_id, primary_title AS title, start_year AS year FROM movie "
+      "WHERE start_year = :year ORDER BY title, movie_id LIMIT :limit", "")
+query("rating_by_year", "time", [],
+      "SELECT start_year AS year, count(*) AS movies, round(avg(imdb_rating), 3) AS average_imdb_rating "
+      "FROM movie WHERE start_year IS NOT NULL AND imdb_rating IS NOT NULL "
+      "GROUP BY 1 ORDER BY 1 LIMIT :limit", "")
+query("review_trend", "time", ["rev"],
+      "SELECT year(from_unixtime(review_time)) AS year, count(*) AS reviews FROM rev "
+      "WHERE review_time IS NOT NULL GROUP BY 1 ORDER BY 1 LIMIT :limit", "")
+
+query("editions_by_movie", "title", [],
+      """SELECT p.product_id AS asin, p.title, p.media_format AS format, p.release_date_raw,
+             pm.match_confidence
+      FROM product_movie pm JOIN product p ON p.product_id = pm.product_id
+      WHERE pm.movie_id = :movie_id ORDER BY asin LIMIT :limit""", "")
+query("movie_rating", "title", ["rev"],
+      """SELECT m.movie_id, count(r.movie_id) AS logical_review_count,
+             count(r.score) AS score_count, round(coalesce(avg(r.score), 0), 3) AS average_score
+      FROM movie m LEFT JOIN rev r ON r.movie_id = m.movie_id
+      WHERE m.movie_id = :movie_id GROUP BY 1 LIMIT :limit""", "")
+query("movie_profile", "title", [],
+      """SELECT m.movie_id, m.primary_title AS title, m.original_title, m.start_year AS year,
+             m.runtime_minutes, m.title_type, m.imdb_rating, m.genres,
+             count(DISTINCT pm.product_id) AS version_count
+      FROM movie m LEFT JOIN product_movie pm ON pm.movie_id = m.movie_id
+      WHERE m.movie_id = :movie_id
+      GROUP BY m.movie_id, m.primary_title, m.original_title, m.start_year, m.runtime_minutes,
+               m.title_type, m.imdb_rating, m.genres LIMIT :limit""", "")
+query("movie_people", "title", [],
+      """SELECT p.person_id, p.canonical_name AS name, m.role, m.signing_order
+      FROM movie_person m JOIN person p ON p.person_id = m.person_id
+      WHERE m.movie_id = :movie_id AND m.role IN ('director', 'actor', 'actress')
+      ORDER BY CASE WHEN m.role = 'director' THEN 0 ELSE 1 END, m.signing_order, p.person_id
+      LIMIT :limit""", "")
+query("movie_people_count", "title", [],
+      """SELECT movie_id,
+             count(DISTINCT CASE WHEN role IN ('actor', 'actress') THEN person_id END) AS actor_count,
+             count(DISTINCT CASE WHEN role = 'director' THEN person_id END) AS director_count
+      FROM movie_person WHERE movie_id = :movie_id GROUP BY movie_id LIMIT :limit""", "")
+
+query("director_movie_list", "director", ["mp"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year
+      FROM mp JOIN movie m ON m.movie_id = mp.movie_id
+      WHERE mp.kind = 'director' AND lower(mp.name) = lower(:director)
+      ORDER BY year, title, m.movie_id LIMIT :limit""", "")
+query("actor_movie_list", "actor", ["mp"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year
+      FROM mp JOIN movie m ON m.movie_id = mp.movie_id
+      WHERE mp.kind = 'actor' AND lower(mp.name) = lower(:actor)
+      ORDER BY year, title, m.movie_id LIMIT :limit""", "")
+query("person_genres", "actor", ["mg"],
+      """SELECT mg.genre, count(DISTINCT m.movie_id) AS movies
+      FROM movie_person mp JOIN person p ON p.person_id = mp.person_id
+      JOIN movie m ON m.movie_id = mp.movie_id JOIN mg ON mg.movie_id = m.movie_id
+      WHERE lower(p.canonical_name) = lower(:actor)
+      GROUP BY 1 ORDER BY movies DESC, genre LIMIT :limit""", "")
+query("top_actors", "actor", ["mp"],
+      """SELECT mp.person_id, mp.name, count(DISTINCT mp.movie_id) AS movies FROM mp
+      WHERE mp.kind = 'actor' GROUP BY 1, 2 ORDER BY movies DESC, person_id LIMIT :limit""", "")
+query("person_directors", "actor", ["mp"],
+      """SELECT d.person_id AS director_id, d.name, count(DISTINCT d.movie_id) AS movies
+      FROM mp a JOIN mp d ON d.movie_id = a.movie_id AND d.kind = 'director'
+      WHERE a.kind = 'actor' AND lower(a.name) = lower(:actor)
+      GROUP BY 1, 2 ORDER BY movies DESC, director_id LIMIT :limit""", "")
+query("pair_movies", "collaboration", ["mp"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year FROM movie m
+      WHERE EXISTS (SELECT 1 FROM mp x WHERE x.movie_id = m.movie_id AND x.kind = 'actor'
+                    AND lower(x.name) = lower(:actor))
+        AND EXISTS (SELECT 1 FROM mp y WHERE y.movie_id = m.movie_id AND y.kind = 'actor'
+                    AND lower(y.name) = lower(:actor2))
+      ORDER BY year, title, m.movie_id LIMIT :limit""", "")
+query("director_actor_movies", "collaboration", ["mp"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year FROM movie m
+      WHERE EXISTS (SELECT 1 FROM mp d WHERE d.movie_id = m.movie_id AND d.kind = 'director'
+                    AND lower(d.name) = lower(:director))
+        AND EXISTS (SELECT 1 FROM mp a WHERE a.movie_id = m.movie_id AND a.kind = 'actor'
+                    AND lower(a.name) = lower(:actor))
+      ORDER BY year, title, m.movie_id LIMIT :limit""", "")
+
+query("genre_movie_list", "genre", ["mg"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year
+      FROM mg JOIN movie m ON m.movie_id = mg.movie_id WHERE mg.genre = :genre
+      ORDER BY year, title, m.movie_id LIMIT :limit""", "")
+query("genre_stats", "genre", ["mg"],
+      """SELECT mg.genre, count(DISTINCT m.movie_id) AS movies,
+             round(avg(m.imdb_rating), 3) AS average_imdb_rating,
+             round(avg(m.runtime_minutes), 1) AS average_runtime_minutes
+      FROM mg JOIN movie m ON m.movie_id = mg.movie_id
+      GROUP BY 1 ORDER BY movies DESC, genre LIMIT :limit""", "")
+query("genre_top_movies", "genre", ["mg", "rev"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year, count(*) AS reviews
+      FROM rev JOIN mg ON mg.movie_id = rev.movie_id JOIN movie m ON m.movie_id = rev.movie_id
+      WHERE mg.genre = :genre
+      GROUP BY 1, 2, 3 ORDER BY reviews DESC, m.movie_id LIMIT :limit""", "")
+query("genre_year_range", "genre", ["mg"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year
+      FROM mg JOIN movie m ON m.movie_id = mg.movie_id
+      WHERE mg.genre = :genre AND m.start_year BETWEEN :year_from AND :year_to
+      ORDER BY year, title, m.movie_id LIMIT :limit""", "")
+query("top_movies_by_reviews", "review", ["rev"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year, count(*) AS reviews,
+             round(avg(r.score), 3) AS average_score
+      FROM rev r JOIN movie m ON m.movie_id = r.movie_id
+      GROUP BY 1, 2, 3 ORDER BY reviews DESC, m.movie_id LIMIT :limit""", "")
+query("movies_high_score", "review", ["rev"],
+      """SELECT count(DISTINCT movie_id) AS movies FROM rev WHERE score >= 4""", "")
+query("person_avg_rating", "person", ["mp"],
+      """SELECT mp.person_id, mp.name, count(DISTINCT mp.movie_id) AS movies,
+             round(avg(m.imdb_rating), 3) AS average_imdb_rating
+      FROM mp JOIN movie m ON m.movie_id = mp.movie_id
+      WHERE lower(mp.name) = lower(:name) AND m.imdb_rating IS NOT NULL
+      GROUP BY 1, 2 LIMIT :limit""", "")
+query("top_directors", "person", ["mp"],
+      """SELECT mp.person_id, mp.name, count(DISTINCT mp.movie_id) AS movies FROM mp
+      WHERE mp.kind = 'director' GROUP BY 1, 2 ORDER BY movies DESC, person_id LIMIT :limit""", "")
+query("director_partners", "person", ["mp"],
+      """SELECT a.person_id, a.name, count(DISTINCT a.movie_id) AS movies
+      FROM mp d JOIN mp a ON a.movie_id = d.movie_id AND a.kind = 'actor'
+      WHERE d.kind = 'director' AND lower(d.name) = lower(:director)
+      GROUP BY 1, 2 ORDER BY movies DESC, person_id LIMIT :limit""", "")
+query("director_genre_movies", "genre", ["mp", "mg"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year, m.imdb_rating
+      FROM mp d JOIN movie m ON m.movie_id = d.movie_id JOIN mg ON mg.movie_id = m.movie_id
+      WHERE d.kind = 'director' AND lower(d.name) = lower(:director) AND mg.genre = :genre
+      ORDER BY year, title, m.movie_id LIMIT :limit""", "")
+query("genre_top_rated", "genre", ["mg"],
+      """SELECT m.movie_id, m.primary_title AS title, m.start_year AS year, m.imdb_rating
+      FROM mg JOIN movie m ON m.movie_id = mg.movie_id
+      WHERE mg.genre = :genre AND m.imdb_rating IS NOT NULL
+      ORDER BY m.imdb_rating DESC, m.movie_id LIMIT :limit""", "")
+query("movie_filters", "review", ["rev", "mg"],
+      """SELECT * FROM (
+             SELECT m.movie_id, m.primary_title AS title, m.start_year AS year,
+                    count(*) AS logical_review_count, round(avg(r.score), 3) AS average_score
+             FROM rev r JOIN movie m ON m.movie_id = r.movie_id
+             JOIN mg ON mg.movie_id = m.movie_id
+             WHERE mg.genre = :genre
+             GROUP BY 1, 2, 3)
+      WHERE logical_review_count >= :min_reviews AND average_score >= :min_score
+      ORDER BY logical_review_count DESC, movie_id LIMIT :limit""", "")
+
 DEFAULTS = {"year": 2000, "weekday": "Tuesday", "title": "Harry Potter",
             "director": "Steven Spielberg", "actor": "Tom Hanks", "genre": "Action",
-            "score": 3.0, "ratio": 0.5}
+            "score": 3.0, "ratio": 0.5,
+            "movie_id": "tt0241527", "actor2": "Tim Robbins",
+            "year_from": 1990, "year_to": 2010, "limit": 50,
+            "name": "Alfred Hitchcock", "min_reviews": 1, "min_score": 1.0}
 
 
 @F.pandas_udf(returnType=DoubleType())
@@ -205,10 +355,14 @@ def setup(spark, mode="baseline"):
         register_optimized(spark)
 
 
-def run(spark, name, mode="baseline", **params):
-    """Run one query and return its rows and elapsed time in milliseconds."""
-    entry = QUERIES[name]
-    sql = entry["optimized_sql"] if mode == "optimized" else entry["sql"]
+def run(spark, query_name, mode="baseline", **params):
+    """Run one query and return its rows and elapsed time in milliseconds.
+
+    第一个形参叫 query_name 而不是 name：部分查询自身就有名为 name 的参数
+    （如 person_avg_rating），否则 **params 会与形参冲突。
+    """
+    entry = QUERIES[query_name]
+    sql = (entry["optimized_sql"] or entry["sql"]) if mode == "optimized" else entry["sql"]
     args = {k: v for k, v in {**DEFAULTS, **params}.items() if f":{k}" in sql}
     start = time.perf_counter()
     rows = [row.asDict() for row in spark.sql(sql, args=args).collect()]

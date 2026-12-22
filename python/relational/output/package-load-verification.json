@@ -44,6 +44,6 @@
   "eligible_score_sum": 49836.0,
   "status": "passed",
   "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
-  "already_built": true,
-  "elapsed_seconds": 4.63
+  "already_built": false,
+  "elapsed_seconds": 16.53
 }
