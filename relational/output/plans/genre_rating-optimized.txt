@@ -1,0 +1,30 @@
+Limit  (cost=2147.25..2147.95 rows=280 width=73) (actual time=12.326..12.333 rows=40 loops=1)
+  ->  Sort  (cost=2147.25..2147.95 rows=280 width=73) (actual time=12.324..12.326 rows=40 loops=1)
+        Sort Key: movie_rating.logical_review_count DESC, m.movie_id
+        Sort Method: quicksort  Memory: 31kB
+        (Buffers: shared hit=1227)
+        ->  Nested Loop  (cost=1277.09..2135.87 rows=280 width=73) (actual time=9.320..12.286 rows=40 loops=1)
+              Join Filter: (movie_rating.movie_id = m.movie_id)
+              ->  Hash Join  (cost=1277.09..1965.78 rows=214 width=60) (actual time=8.641..11.804 rows=52 loops=1)
+                    Hash Cond: (g.movie_id = movie_rating.movie_id)
+                    (Buffers: shared hit=1071)
+                    ->  Bitmap Heap Scan on bridge_movie_genre g  (cost=279.45..941.04 rows=6607 width=10) (actual time=0.914..2.891 rows=6752 loops=1)
+                          Recheck Cond: (genre = 'Action'::text)
+                          Heap Blocks: exact=579
+                          (Buffers: shared hit=645)
+                          ->  Bitmap Index Scan on idx_v2_genre_movie  (cost=0.00..277.80 rows=6607 width=0) (actual time=0.810..0.810 rows=6752 loops=1)
+                                Index Cond: (genre = 'Action'::text)
+                                (Buffers: shared hit=66)
+                    ->  Hash  (cost=994.96..994.96 rows=214 width=50) (actual time=7.245..7.245 rows=236 loops=1)
+                           Buckets: 32768  Batches: 1  Memory Usage: 275kB
+                          (Buffers: shared hit=426)
+                          ->  Seq Scan on movie_rating  (cost=0.00..994.96 rows=214 width=50) (actual time=0.053..7.147 rows=236 loops=1)
+                                Filter: (logical_review_count >= 1)
+                                Rows Removed by Filter: 45281
+                                (Buffers: shared hit=426)
+              ->  Index Scan using dim_movie_pkey on dim_movie m  (cost=0.00..0.78 rows=1 width=33) (actual time=0.317..0.335 rows=40 loops=52)
+                    Index Cond: (movie_id = g.movie_id)
+                    Filter: (is_movie_eligible AND (release_year >= 1980) AND (release_year <= 2012))
+                    Rows Removed by Filter: 12
+                    (Buffers: shared hit=156)
+Total runtime: 12.451 ms

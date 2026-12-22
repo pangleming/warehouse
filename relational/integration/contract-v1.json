@@ -1,0 +1,1254 @@
+{
+  "contract_version": "1.0.0",
+  "status": "A reference; pending B/C agreement",
+  "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "movie_id": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Movie Id"
+      },
+      "person_id": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Person Id"
+      },
+      "genre": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Genre"
+      },
+      "title": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Title"
+      },
+      "limit": {
+        "default": 100,
+        "maximum": 1000,
+        "minimum": 1,
+        "title": "Limit",
+        "type": "integer"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Actor Id"
+      },
+      "director_id": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Director Id"
+      },
+      "year_from": {
+        "anyOf": [
+          {
+            "maximum": 2200,
+            "minimum": 1800,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Year From"
+      },
+      "year_to": {
+        "anyOf": [
+          {
+            "maximum": 2200,
+            "minimum": 1800,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Year To"
+      },
+      "min_score": {
+        "anyOf": [
+          {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Min Score"
+      },
+      "min_reviews": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Min Reviews"
+      },
+      "min_works": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Min Works"
+      },
+      "combination_size": {
+        "anyOf": [
+          {
+            "enum": [
+              2,
+              3
+            ],
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Combination Size"
+      },
+      "has_positive_score": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Has Positive Score"
+      },
+      "date_from": {
+        "anyOf": [
+          {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Date From"
+      },
+      "date_to": {
+        "anyOf": [
+          {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Date To"
+      },
+      "time_grain": {
+        "anyOf": [
+          {
+            "enum": [
+              "year",
+              "month",
+              "quarter",
+              "weekday"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Time Grain"
+      }
+    },
+    "title": "Params",
+    "type": "object"
+  },
+  "engines": {
+    "A": "opengauss",
+    "B": "spark",
+    "C": "neo4j"
+  },
+  "ports": {
+    "A": 8001,
+    "B": 8002,
+    "C": 8003
+  },
+  "required_endpoints": [
+    "GET /health",
+    "GET /metadata",
+    "GET /queries",
+    "GET /contract",
+    "POST /query"
+  ],
+  "queries": {
+    "movie_versions": {
+      "required_parameter": "movie_id",
+      "required_parameters": [
+        "movie_id"
+      ],
+      "parameters": [
+        "movie_id"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "product_id ASC",
+      "example_params": {
+        "movie_id": "tt0438488",
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "page_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edition_format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_date_raw": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metadata_missing": {
+            "type": "boolean"
+          },
+          "match_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "match_confidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supports_bundle": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "product_id",
+          "page_title",
+          "edition_format",
+          "release_date_raw",
+          "metadata_missing",
+          "match_basis",
+          "match_confidence",
+          "supports_bundle"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "movie_rating": {
+      "required_parameter": "movie_id",
+      "required_parameters": [
+        "movie_id"
+      ],
+      "parameters": [
+        "movie_id"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "single movie",
+      "example_params": {
+        "movie_id": "tt0438488",
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "is_movie_eligible": {
+            "type": "boolean"
+          },
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "average_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "is_movie_eligible",
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "average_score"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "movies_by_year": {
+      "required_parameter": "none",
+      "required_parameters": [],
+      "parameters": [],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "release_year ASC NULLS LAST",
+      "example_params": {
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "movie_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "release_year",
+          "movie_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "movies_by_genre": {
+      "required_parameter": "genre",
+      "required_parameters": [
+        "genre"
+      ],
+      "parameters": [
+        "genre"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "movie_id ASC",
+      "example_params": {
+        "genre": "Action",
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "person_movies": {
+      "required_parameter": "person_id",
+      "required_parameters": [
+        "person_id"
+      ],
+      "parameters": [
+        "person_id"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "movie_id ASC, role ASC",
+      "example_params": {
+        "person_id": "nm0000001",
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "signing_order": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "role",
+          "signing_order"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "genre_counts": {
+      "required_parameter": "none",
+      "required_parameters": [],
+      "parameters": [],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "movie_count DESC, genre ASC",
+      "example_params": {
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "genre": {
+            "type": "string"
+          },
+          "movie_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "genre",
+          "movie_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "review_time_counts": {
+      "required_parameter": "none",
+      "required_parameters": [],
+      "parameters": [],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "year ASC, month ASC",
+      "example_params": {
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "month": {
+            "type": "integer"
+          },
+          "logical_review_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "logical_review_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "movie_search": {
+      "required_parameter": "title",
+      "required_parameters": [
+        "title"
+      ],
+      "parameters": [
+        "title"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "movie_id ASC",
+      "example_params": {
+        "title": "Harry Potter",
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title_type": {
+            "type": "string"
+          },
+          "is_movie_eligible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "title_type",
+          "is_movie_eligible"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "movie_lineage": {
+      "required_parameter": "movie_id",
+      "required_parameters": [
+        "movie_id"
+      ],
+      "parameters": [
+        "movie_id"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline"
+      ],
+      "ordering": "field_name ASC, selection_id ASC (selection_id is internal tie-breaker)",
+      "example_params": {
+        "movie_id": "tt0438488",
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "field_name": {
+            "type": "string"
+          },
+          "chosen_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chosen_assertion_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_record_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extract_rule": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_uri": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snapshot_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raw_locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lineage_status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field_name",
+          "chosen_value",
+          "reason",
+          "chosen_assertion_id",
+          "source_record_id",
+          "extract_rule",
+          "source_uri",
+          "snapshot_hash",
+          "raw_locator",
+          "lineage_status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "movie_filters": {
+      "required_parameter": "none",
+      "required_parameters": [],
+      "parameters": [
+        "actor_id",
+        "director_id",
+        "genre",
+        "has_positive_score",
+        "min_reviews",
+        "min_score",
+        "title",
+        "year_from",
+        "year_to"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline",
+        "optimized"
+      ],
+      "ordering": "logical_review_count DESC, movie_id ASC",
+      "example_params": {
+        "genre": "Action",
+        "min_reviews": 1,
+        "min_score": 3,
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "logical_review_count": {
+            "type": "integer"
+          },
+          "score_count": {
+            "type": "integer"
+          },
+          "score_sum": {
+            "type": "number"
+          },
+          "average_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "positive_score_review_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "logical_review_count",
+          "score_count",
+          "score_sum",
+          "average_score",
+          "positive_score_review_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "actor_collaborations": {
+      "required_parameter": "none",
+      "required_parameters": [],
+      "parameters": [
+        "genre",
+        "min_works"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100,
+        "min_works": 2
+      },
+      "variants": [
+        "baseline",
+        "optimized"
+      ],
+      "ordering": "movie_count DESC, person_1 ASC, person_2 ASC",
+      "example_params": {
+        "genre": "Action",
+        "min_works": 3,
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "person_1": {
+            "type": "string"
+          },
+          "person_2": {
+            "type": "string"
+          },
+          "movie_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "person_1",
+          "person_2",
+          "movie_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "director_actor_collaborations": {
+      "required_parameter": "none",
+      "required_parameters": [],
+      "parameters": [
+        "genre",
+        "min_works"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100,
+        "min_works": 2
+      },
+      "variants": [
+        "baseline",
+        "optimized"
+      ],
+      "ordering": "movie_count DESC, person_1 ASC, person_2 ASC",
+      "example_params": {
+        "genre": "Action",
+        "min_works": 3,
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "person_1": {
+            "type": "string"
+          },
+          "person_2": {
+            "type": "string"
+          },
+          "movie_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "person_1",
+          "person_2",
+          "movie_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "actor_combinations": {
+      "required_parameter": "none",
+      "required_parameters": [
+        "genre"
+      ],
+      "parameters": [
+        "combination_size",
+        "genre",
+        "min_reviews"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100,
+        "combination_size": 2,
+        "min_reviews": 1
+      },
+      "variants": [
+        "baseline",
+        "optimized"
+      ],
+      "ordering": "review_count DESC, actor_1 ASC, actor_2 ASC, actor_3 ASC when present",
+      "example_params": {
+        "genre": "Action",
+        "combination_size": 3,
+        "min_reviews": 1,
+        "limit": 5
+      },
+      "row_schema_by_combination_size": {
+        "2": {
+          "type": "object",
+          "properties": {
+            "actor_1": {
+              "type": "string"
+            },
+            "actor_2": {
+              "type": "string"
+            },
+            "movie_count": {
+              "type": "integer"
+            },
+            "review_count": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "actor_1",
+            "actor_2",
+            "movie_count",
+            "review_count"
+          ],
+          "additionalProperties": false
+        },
+        "3": {
+          "type": "object",
+          "properties": {
+            "actor_1": {
+              "type": "string"
+            },
+            "actor_2": {
+              "type": "string"
+            },
+            "movie_count": {
+              "type": "integer"
+            },
+            "review_count": {
+              "type": "integer"
+            },
+            "actor_3": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "actor_1",
+            "actor_2",
+            "movie_count",
+            "review_count",
+            "actor_3"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "review_window": {
+      "required_parameter": "none",
+      "required_parameters": [
+        "date_from",
+        "date_to"
+      ],
+      "parameters": [
+        "date_from",
+        "date_to",
+        "time_grain"
+      ],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100,
+        "time_grain": "month"
+      },
+      "variants": [
+        "baseline",
+        "optimized"
+      ],
+      "ordering": "grouping keys ASC",
+      "example_params": {
+        "date_from": "2011-01-01",
+        "date_to": "2012-01-01",
+        "time_grain": "month",
+        "limit": 5
+      },
+      "row_schema_by_time_grain": {
+        "year": {
+          "type": "object",
+          "properties": {
+            "logical_review_count": {
+              "type": "integer"
+            },
+            "score_count": {
+              "type": "integer"
+            },
+            "score_sum": {
+              "type": "number"
+            },
+            "year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "logical_review_count",
+            "score_count",
+            "score_sum",
+            "year"
+          ],
+          "additionalProperties": false
+        },
+        "month": {
+          "type": "object",
+          "properties": {
+            "logical_review_count": {
+              "type": "integer"
+            },
+            "score_count": {
+              "type": "integer"
+            },
+            "score_sum": {
+              "type": "number"
+            },
+            "year": {
+              "type": "integer"
+            },
+            "month": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "logical_review_count",
+            "score_count",
+            "score_sum",
+            "year",
+            "month"
+          ],
+          "additionalProperties": false
+        },
+        "quarter": {
+          "type": "object",
+          "properties": {
+            "logical_review_count": {
+              "type": "integer"
+            },
+            "score_count": {
+              "type": "integer"
+            },
+            "score_sum": {
+              "type": "number"
+            },
+            "year": {
+              "type": "integer"
+            },
+            "quarter": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "logical_review_count",
+            "score_count",
+            "score_sum",
+            "year",
+            "quarter"
+          ],
+          "additionalProperties": false
+        },
+        "weekday": {
+          "type": "object",
+          "properties": {
+            "logical_review_count": {
+              "type": "integer"
+            },
+            "score_count": {
+              "type": "integer"
+            },
+            "score_sum": {
+              "type": "number"
+            },
+            "iso_weekday": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "logical_review_count",
+            "score_count",
+            "score_sum",
+            "iso_weekday"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "classification_scope": {
+      "required_parameter": "none",
+      "required_parameters": [],
+      "parameters": [],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline",
+        "optimized"
+      ],
+      "ordering": "mapping_scope ASC",
+      "example_params": {
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "mapping_scope": {
+            "type": "string"
+          },
+          "logical_review_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mapping_scope",
+          "logical_review_count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "series_lineage": {
+      "required_parameter": "none",
+      "required_parameters": [],
+      "parameters": [],
+      "maximum_rows": 1000,
+      "defaults": {
+        "limit": 100
+      },
+      "variants": [
+        "baseline",
+        "optimized"
+      ],
+      "ordering": "release_year ASC, movie_id ASC",
+      "example_params": {
+        "limit": 5
+      },
+      "row_schema": {
+        "type": "object",
+        "properties": {
+          "movie_id": {
+            "type": "string"
+          },
+          "canonical_title": {
+            "type": "string"
+          },
+          "release_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "asin_versions": {
+            "type": "integer"
+          },
+          "claimed_source_ids": {
+            "type": "integer"
+          },
+          "registered_source_records": {
+            "type": "integer"
+          },
+          "registered_urls": {
+            "type": "integer"
+          },
+          "registered_snapshot_hashes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "movie_id",
+          "canonical_title",
+          "release_year",
+          "asin_versions",
+          "claimed_source_ids",
+          "registered_source_records",
+          "registered_urls",
+          "registered_snapshot_hashes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "numeric_tolerance": {
+    "relative": 1e-09,
+    "absolute": 1e-06
+  },
+  "rules": {
+    "snapshot": "dataset_version AND fingerprint must match before result/time comparisons",
+    "null": "JSON null differs from 0, empty string and missing field",
+    "limit": "1..1000; returned_rows is NOT total_count; possibly_truncated is conservative",
+    "date": "UTC review date; [date_from,date_to); no fabricated release month/day",
+    "movie": "title_type=movie; unique non-bundle product mapping for review attribution",
+    "score": "valid score in [1,5]; weighted average = score_sum/score_count; zero denominator -> null",
+    "positive": "score>=4 proxy; not text sentiment",
+    "engine_unavailable": "Mark unavailable; do not fill in zero times or mock successful rows",
+    "unsupported": "501 with error.code=NOT_IMPLEMENTED; no silent fallback"
+  },
+  "success_required": [
+    "contract_version",
+    "request_id",
+    "engine",
+    "dataset_version",
+    "fingerprint",
+    "scope",
+    "query_id",
+    "variant",
+    "rows",
+    "returned_rows",
+    "limit",
+    "possibly_truncated",
+    "timing"
+  ],
+  "error_shape": {
+    "detail": "compatible FastAPI detail",
+    "error": {
+      "code": "INVALID_REQUEST|NOT_FOUND|CONFLICT|NOT_IMPLEMENTED|UNAVAILABLE|TIMEOUT|INTERNAL_ERROR",
+      "message": "public message",
+      "request_id": "UUID"
+    }
+  },
+  "timing": {
+    "execute_fetch_ms": "actual backend execute and collect/fetch all returned rows; no lazy Spark plan timing",
+    "service_ms": "service handler including connection acquisition and metadata; excludes JSON serialization/network",
+    "cross_engine": "same input, logical query and result limit; record client roundtrip separately"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "database_version": "(openGauss 6.0.0 build aee4abd5) compiled at 2024-09-29 19:14:27 commit 0 last mr   on x86_64-unknown-linux-gnu, compiled by g++ (GCC) 10.3.0, 64-bit",
+  "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+  "checks": {
+    "review_text_matches_source": true,
+    "no_non_movie_review_attribution": true,
+    "no_ambiguous_review_attribution": true,
+    "utc_date_matches_unix": true,
+    "source_mapping_matches_review": true,
+    "missing_products_explicitly_preserved": true,
+    "all_reviews_and_raw_scores_preserved": true,
+    "reader_update_denied": true
+  }
+}

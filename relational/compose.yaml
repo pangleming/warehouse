@@ -1,0 +1,27 @@
+name: amazon-movie-a
+services:
+  database:
+    image: enmotech/opengauss:6.0.0@sha256:9bd81380273944e5a02a2139c90954d4f46813b71810f7b23fe8f738014d03b5
+    container_name: amazon-movie-a-db
+    environment:
+      GS_PASSWORD: ${GS_PASSWORD:?Run python -m warehouse.provision first}
+    ports:
+      - "127.0.0.1:${PGPORT:-15433}:5432"
+    shm_size: 1gb
+    cap_add:
+      - SYS_NICE
+    command:
+      - gaussdb
+      - -c
+      - max_process_memory=3GB
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - bulk_write_ring_size=256MB
+      - -c
+      - mot_config_file=/etc/warehouse/mot.conf
+    volumes:
+      - a_database:/var/lib/opengauss
+      - ./config/mot.conf:/etc/warehouse/mot.conf:ro
+volumes:
+  a_database:

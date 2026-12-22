@@ -1,0 +1,31 @@
+Limit  (cost=572.93..572.97 rows=15 width=41) (actual time=3.459..3.461 rows=12 loops=1)
+  ->  Sort  (cost=572.93..572.97 rows=15 width=41) (actual time=3.457..3.457 rows=12 loops=1)
+        Sort Key: d.year, d.month
+        Sort Method: quicksort  Memory: 26kB
+        (Buffers: shared hit=397)
+        ->  HashAggregate  (cost=572.49..572.64 rows=15 width=41) (actual time=3.438..3.442 rows=12 loops=1)
+              Group By Key: d.year, d.month
+              (Buffers: shared hit=397)
+              ->  Hash Join  (cost=104.16..571.11 rows=110 width=17) (actual time=0.992..2.587 rows=1418 loops=1)
+                    Hash Cond: (f.date_key = d.date_key)
+                    (Buffers: shared hit=397)
+                    ->  Bitmap Heap Scan on fact_review f  (cost=51.94..513.00 rows=1280 width=13) (actual time=0.370..1.371 rows=1418 loops=1)
+                          Recheck Cond: ((date_key >= 20110101) AND (date_key < 20120101))
+                          Filter: (movie_id IS NOT NULL)
+                          Rows Removed by Filter: 1028
+                          Heap Blocks: exact=355
+                          (Buffers: shared hit=364)
+                          ->  Bitmap Index Scan on idx_v2_review_date  (cost=0.00..51.62 rows=2337 width=0) (actual time=0.308..0.308 rows=2446 loops=1)
+                                Index Cond: ((date_key >= 20110101) AND (date_key < 20120101))
+                                (Buffers: shared hit=9)
+                    ->  Hash  (cost=47.59..47.59 rows=370 width=12) (actual time=0.254..0.254 rows=361 loops=1)
+                           Buckets: 32768  Batches: 1  Memory Usage: 272kB
+                          (Buffers: shared hit=33)
+                          ->  Bitmap Heap Scan on dim_date d  (cost=12.04..47.59 rows=370 width=12) (actual time=0.055..0.171 rows=361 loops=1)
+                                Recheck Cond: ((date_key >= 20110101) AND (date_key < 20120101))
+                                Heap Blocks: exact=30
+                                (Buffers: shared hit=33)
+                                ->  Bitmap Index Scan on dim_date_pkey  (cost=0.00..11.95 rows=370 width=0) (actual time=0.045..0.045 rows=361 loops=1)
+                                      Index Cond: ((date_key >= 20110101) AND (date_key < 20120101))
+                                      (Buffers: shared hit=3)
+Total runtime: 3.581 ms

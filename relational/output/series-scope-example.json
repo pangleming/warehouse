@@ -1,0 +1,105 @@
+{
+  "scope": "eight explicitly configured core film candidates; human review pending",
+  "results": {
+    "series_lineage": [
+      {
+        "movie_id": "tt0241527",
+        "canonical_title": "Harry Potter and the Sorcerer's Stone",
+        "release_year": 2001,
+        "asin_versions": 4,
+        "claimed_source_ids": 1,
+        "registered_source_records": 0,
+        "registered_urls": 0,
+        "registered_snapshot_hashes": 0
+      },
+      {
+        "movie_id": "tt0295297",
+        "canonical_title": "Harry Potter and the Chamber of Secrets",
+        "release_year": 2002,
+        "asin_versions": 10,
+        "claimed_source_ids": 1,
+        "registered_source_records": 0,
+        "registered_urls": 0,
+        "registered_snapshot_hashes": 0
+      },
+      {
+        "movie_id": "tt0304141",
+        "canonical_title": "Harry Potter and the Prisoner of Azkaban",
+        "release_year": 2004,
+        "asin_versions": 7,
+        "claimed_source_ids": 1,
+        "registered_source_records": 0,
+        "registered_urls": 0,
+        "registered_snapshot_hashes": 0
+      },
+      {
+        "movie_id": "tt0330373",
+        "canonical_title": "Harry Potter and the Goblet of Fire",
+        "release_year": 2005,
+        "asin_versions": 6,
+        "claimed_source_ids": 1,
+        "registered_source_records": 0,
+        "registered_urls": 0,
+        "registered_snapshot_hashes": 0
+      },
+      {
+        "movie_id": "tt0373889",
+        "canonical_title": "Harry Potter and the Order of the Phoenix",
+        "release_year": 2007,
+        "asin_versions": 4,
+        "claimed_source_ids": 1,
+        "registered_source_records": 0,
+        "registered_urls": 0,
+        "registered_snapshot_hashes": 0
+      },
+      {
+        "movie_id": "tt0417741",
+        "canonical_title": "Harry Potter and the Half-Blood Prince",
+        "release_year": 2009,
+        "asin_versions": 9,
+        "claimed_source_ids": 1,
+        "registered_source_records": 0,
+        "registered_urls": 0,
+        "registered_snapshot_hashes": 0
+      },
+      {
+        "movie_id": "tt0926084",
+        "canonical_title": "Harry Potter and the Deathly Hallows: Part 1",
+        "release_year": 2010,
+        "asin_versions": 3,
+        "claimed_source_ids": 1,
+        "registered_source_records": 0,
+        "registered_urls": 0,
+        "registered_snapshot_hashes": 0
+      },
+      {
+        "movie_id": "tt1201607",
+        "canonical_title": "Harry Potter and the Deathly Hallows: Part 2",
+        "release_year": 2011,
+        "asin_versions": 4,
+        "claimed_source_ids": 1,
+        "registered_source_records": 0,
+        "registered_urls": 0,
+        "registered_snapshot_hashes": 0
+      }
+    ],
+    "classification_scope": [
+      {
+        "mapping_scope": "movie",
+        "logical_review_count": 12130
+      },
+      {
+        "mapping_scope": "tvMovie",
+        "logical_review_count": 586
+      },
+      {
+        "mapping_scope": "unmapped",
+        "logical_review_count": 9330
+      },
+      {
+        "mapping_scope": "video",
+        "logical_review_count": 106
+      }
+    ]
+  }
+}

@@ -1,0 +1,608 @@
+{
+  "contract_version": "1.0.0",
+  "metadata": {
+    "dataset_version": "warehouse-20261215",
+    "scope": "all_rows_in_provided_package",
+    "generated_at": "2026-12-15T02:20:40.991397+00:00",
+    "source_params": {
+      "review_max_lines": 200000,
+      "source_html_limit": 500
+    },
+    "review_coverage": "Source capped at 200000 raw lines; not the full SNAP corpus.",
+    "movie_policy": "title_type='movie'; tvMovie and video retained but excluded from default film analysis",
+    "rating_policy": "One source logical review; unique non-bundle product mapping to eligible movie only.",
+    "title_type_counts": {
+      "tvMovie": 5093,
+      "movie": 34714,
+      "video": 5710
+    },
+    "orphan_counts": {
+      "product_movie.product_id": 0,
+      "product_movie.movie_id": 0,
+      "movie_person.movie_id": 0,
+      "movie_person.person_id": 0,
+      "review.product_id": 2819,
+      "review.reviewer_id": 0
+    },
+    "unresolved_product_source_records": 172620,
+    "unresolved_assertion_sources": 140021,
+    "unresolved_chosen_assertions": 0,
+    "review_score_sum": 92306.0,
+    "eligible_movie_review_count": 12130,
+    "eligible_movie_score_count": 12129,
+    "eligible_movie_score_sum": 49836.0,
+    "unregistered_review_product_ids": 79,
+    "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+    "counts": {
+      "movie": 45517,
+      "product": 173120,
+      "person": 280594,
+      "reviewer": 18092,
+      "review": 22152,
+      "product_movie": 90092,
+      "movie_person": 781252,
+      "person_alias": 281088,
+      "review_mapping": 22152,
+      "source_record": 22657,
+      "field_assertion": 320336,
+      "field_selection": 181476,
+      "merge_decision": 126979
+    },
+    "contract_version": "1.0.0",
+    "engine": "opengauss"
+  },
+  "source_files": {
+    "movie": {
+      "rows": 45517,
+      "columns": [
+        [
+          "movie_id",
+          "TEXT"
+        ],
+        [
+          "primary_title",
+          "TEXT"
+        ],
+        [
+          "original_title",
+          "TEXT"
+        ],
+        [
+          "start_year",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "runtime_minutes",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "genres",
+          "TEXT"
+        ],
+        [
+          "title_type",
+          "TEXT"
+        ],
+        [
+          "imdb_rating",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "n_product_editions",
+          "BIGINT"
+        ]
+      ],
+      "keys": [
+        "movie_id"
+      ],
+      "source_sha256": "73e051ca90c5b45c5d13cd5a8a4c28961f56e10a692a1ba9adc290d2711109a7",
+      "csv_sha256": "f8c9bb112336fcfd5c3d4dc804bb224a586f2f56d817d6d8fd6e20d65b45b38b"
+    },
+    "product": {
+      "rows": 173120,
+      "columns": [
+        [
+          "product_id",
+          "TEXT"
+        ],
+        [
+          "title",
+          "TEXT"
+        ],
+        [
+          "media_format",
+          "TEXT"
+        ],
+        [
+          "format_values",
+          "TEXT"
+        ],
+        [
+          "studio",
+          "TEXT"
+        ],
+        [
+          "release_date_raw",
+          "TEXT"
+        ],
+        [
+          "amazon_rating",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "breadcrumb",
+          "TEXT"
+        ],
+        [
+          "source_record_id",
+          "TEXT"
+        ],
+        [
+          "source",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "product_id"
+      ],
+      "source_sha256": "eb18e8333a4d92fb0bb492f9e6085a41741e616e8546903f1a578f3f75e351ba",
+      "csv_sha256": "820fb678571bef15db282833829be99e5bf3e3de3bdc25d4b5cb982e69020b32"
+    },
+    "person": {
+      "rows": 280594,
+      "columns": [
+        [
+          "person_id",
+          "TEXT"
+        ],
+        [
+          "canonical_name",
+          "TEXT"
+        ],
+        [
+          "birth_year",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "death_year",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "professions",
+          "TEXT"
+        ],
+        [
+          "external_id",
+          "TEXT"
+        ],
+        [
+          "external_id_source",
+          "TEXT"
+        ],
+        [
+          "n_titles",
+          "BIGINT"
+        ],
+        [
+          "n_director",
+          "BIGINT"
+        ],
+        [
+          "n_writer",
+          "BIGINT"
+        ],
+        [
+          "n_cast",
+          "BIGINT"
+        ],
+        [
+          "n_other",
+          "BIGINT"
+        ]
+      ],
+      "keys": [
+        "person_id"
+      ],
+      "source_sha256": "daa6b0b1d14ae403e635dbb3bd06423693c5f78239544f516874559b33ff6e50",
+      "csv_sha256": "4ac492118d05fbba5fcf0db4c34b15a9fc1b2dc076f068d01b481d5ee0a52cb3"
+    },
+    "reviewer": {
+      "rows": 18092,
+      "columns": [
+        [
+          "reviewer_id",
+          "TEXT"
+        ],
+        [
+          "display_name",
+          "TEXT"
+        ],
+        [
+          "review_count",
+          "BIGINT"
+        ]
+      ],
+      "keys": [
+        "reviewer_id"
+      ],
+      "source_sha256": "2e08f6bdaf8d9673cd6d4dec0d40ac5c22edd04b5d21bf39578ebacda7900abc",
+      "csv_sha256": "f6c8ef58e639ee909b6b5df8bfb116aee1acf6e06c8fccf027934696bf1c721a"
+    },
+    "review": {
+      "rows": 22152,
+      "columns": [
+        [
+          "review_id",
+          "TEXT"
+        ],
+        [
+          "product_id",
+          "TEXT"
+        ],
+        [
+          "reviewer_id",
+          "TEXT"
+        ],
+        [
+          "summary",
+          "TEXT"
+        ],
+        [
+          "review_text",
+          "TEXT"
+        ],
+        [
+          "score",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "review_time",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "review_datetime",
+          "TEXT"
+        ],
+        [
+          "helpfulness",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "review_id"
+      ],
+      "source_sha256": "1db32ceb678be735e8e43d8d7f676d08963786764ec88a1a224819a2a5bd387b",
+      "csv_sha256": "34e6f88e17b9bfd9bc9341d9213445ed807e701b757590425f4d6438995f3552"
+    },
+    "product_movie": {
+      "rows": 90092,
+      "columns": [
+        [
+          "product_id",
+          "TEXT"
+        ],
+        [
+          "movie_id",
+          "TEXT"
+        ],
+        [
+          "match_basis",
+          "TEXT"
+        ],
+        [
+          "match_confidence",
+          "TEXT"
+        ],
+        [
+          "title_similarity",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "director_matches",
+          "BIGINT"
+        ],
+        [
+          "actor_matches",
+          "BIGINT"
+        ],
+        [
+          "supports_bundle",
+          "BOOLEAN"
+        ],
+        [
+          "source",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "product_id",
+        "movie_id"
+      ],
+      "source_sha256": "6e38ee5cb7aa029b9e463bc7e5be3d39a00a21a8f5de20b0fe92518ac1bd4d25",
+      "csv_sha256": "d92197ac079d749ad90f268f16b54cc22ce28a619d05da6763942b2aeaadd1ed"
+    },
+    "movie_person": {
+      "rows": 781252,
+      "columns": [
+        [
+          "movie_id",
+          "TEXT"
+        ],
+        [
+          "person_id",
+          "TEXT"
+        ],
+        [
+          "role",
+          "TEXT"
+        ],
+        [
+          "signing_order",
+          "DOUBLE PRECISION"
+        ],
+        [
+          "character_name",
+          "TEXT"
+        ],
+        [
+          "source",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "movie_id",
+        "person_id",
+        "role"
+      ],
+      "source_sha256": "7e4d2f63b5c9a0e6eb8e9e39a4131e6ec420717e32b3079202bf8c76243d0416",
+      "csv_sha256": "18272f2dfdb140cc34ffec8595eff87da706621f7b3ec3ffc9bdb41a8e1d8403"
+    },
+    "person_alias": {
+      "rows": 281088,
+      "columns": [
+        [
+          "person_id",
+          "TEXT"
+        ],
+        [
+          "alias",
+          "TEXT"
+        ],
+        [
+          "alias_norm",
+          "TEXT"
+        ],
+        [
+          "alias_type",
+          "TEXT"
+        ],
+        [
+          "source",
+          "TEXT"
+        ],
+        [
+          "observed_count",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "person_id",
+        "alias",
+        "alias_type",
+        "source"
+      ],
+      "source_sha256": "f9cb42644f56eea0857918879308d353dda543cb7df32d316bc412b1e82a820f",
+      "csv_sha256": "ca3d943c3a41a389ec37e56f1ccc58db568cfcff2e0612017ba4ddc76d96865b"
+    },
+    "review_mapping": {
+      "rows": 22152,
+      "columns": [
+        [
+          "logical_review_id",
+          "TEXT"
+        ],
+        [
+          "raw_review_id",
+          "TEXT"
+        ],
+        [
+          "product_id",
+          "TEXT"
+        ],
+        [
+          "reviewer_id",
+          "TEXT"
+        ],
+        [
+          "match_evidence",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "raw_review_id"
+      ],
+      "source_sha256": "a1c69b71fb73b457659a34cc093c13929d585ec6446cc547eb2a295f4f0c1846",
+      "csv_sha256": "8d3a29a4439d43c28b267db34274ebef5452658ac62abb1ba28e8f6008d7ceaf"
+    },
+    "source_record": {
+      "rows": 22657,
+      "columns": [
+        [
+          "source_record_id",
+          "TEXT"
+        ],
+        [
+          "source_type",
+          "TEXT"
+        ],
+        [
+          "source_uri",
+          "TEXT"
+        ],
+        [
+          "snapshot_hash",
+          "TEXT"
+        ],
+        [
+          "raw_locator",
+          "TEXT"
+        ],
+        [
+          "fetched_at",
+          "TEXT"
+        ],
+        [
+          "entity_hint",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "source_record_id"
+      ],
+      "source_sha256": "727c8b1bc72deb2dccf3f7005e2f2d7c6e0df8e03f7c48d06604e01815980caf",
+      "csv_sha256": "d060cd74da73dc73b6d7fcfc5ad5dd0e89509d398bed01fbcde07bb9d8e5d655"
+    },
+    "field_assertion": {
+      "rows": 320336,
+      "columns": [
+        [
+          "assertion_id",
+          "TEXT"
+        ],
+        [
+          "entity_type",
+          "TEXT"
+        ],
+        [
+          "entity_id",
+          "TEXT"
+        ],
+        [
+          "field_name",
+          "TEXT"
+        ],
+        [
+          "candidate_value",
+          "TEXT"
+        ],
+        [
+          "source_type",
+          "TEXT"
+        ],
+        [
+          "source_record_id",
+          "TEXT"
+        ],
+        [
+          "extract_rule",
+          "TEXT"
+        ],
+        [
+          "confidence",
+          "TEXT"
+        ],
+        [
+          "quality_status",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "assertion_id"
+      ],
+      "source_sha256": "093f58983a97200b81e5404101e6c931775901e7ebc53e47829dade6319cbf70",
+      "csv_sha256": "0df80c41fa24c32b3c9a9785853070ed4fb00f1e98b7346f83bcb1be60b6d0c0"
+    },
+    "field_selection": {
+      "rows": 181476,
+      "columns": [
+        [
+          "selection_id",
+          "TEXT"
+        ],
+        [
+          "entity_type",
+          "TEXT"
+        ],
+        [
+          "entity_id",
+          "TEXT"
+        ],
+        [
+          "field_name",
+          "TEXT"
+        ],
+        [
+          "chosen_value",
+          "TEXT"
+        ],
+        [
+          "chosen_assertion_id",
+          "TEXT"
+        ],
+        [
+          "candidate_count",
+          "TEXT"
+        ],
+        [
+          "selection_rule",
+          "TEXT"
+        ],
+        [
+          "reason",
+          "TEXT"
+        ],
+        [
+          "confidence",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "selection_id"
+      ],
+      "source_sha256": "76d7955b7d9969d7e28268b2b3a1d75f1b7d217fa81665f6fc69112afb6cf513",
+      "csv_sha256": "4d52524eaba84f3870780b0cd48507e57720637bd6fab94aecd375b7d998842d"
+    },
+    "merge_decision": {
+      "rows": 126979,
+      "columns": [
+        [
+          "decision_id",
+          "TEXT"
+        ],
+        [
+          "entity_type",
+          "TEXT"
+        ],
+        [
+          "target_entity_id",
+          "TEXT"
+        ],
+        [
+          "source_entity_id",
+          "TEXT"
+        ],
+        [
+          "decision",
+          "TEXT"
+        ],
+        [
+          "rule",
+          "TEXT"
+        ],
+        [
+          "evidence",
+          "TEXT"
+        ],
+        [
+          "confidence",
+          "TEXT"
+        ]
+      ],
+      "keys": [
+        "decision_id"
+      ],
+      "source_sha256": "1b16ff9e1a9ff95752a7eeb13aec411040fa6ab3d9a14efdc6c9a77f30474fc0",
+      "csv_sha256": "5117e7c94f87540fd07e443bd763e3fcdf4b0e3f7419d0dc7fc093949696d35a"
+    }
+  }
+}

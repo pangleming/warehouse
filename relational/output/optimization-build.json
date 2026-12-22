@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+  "reused": true,
+  "build_seconds": 0.787,
+  "storage_bytes": {
+    "movie_rating": 4972544,
+    "movie_credit": 53968896,
+    "review_unindexed": 3522560,
+    "review_partitioned": 4866048,
+    "snapshot": 32768
+  },
+  "review_copies_match_source": true,
+  "aggregate_totals_match": true,
+  "refresh_policy": "Immutable snapshot; rebuild under a new namespace when source fingerprint changes"
+}
