@@ -28,7 +28,7 @@ python3 -m pip install -r python/spark/requirements.txt
 python3 python/spark/common.py                 # row count of every table and the parameters the Parquet was built with
 python3 python/spark/queries.py --list
 python3 python/spark/queries.py all
-python3 python/spark/lineage.py all
+python3 python/spark/lineage.py all --out python/spark/evidence/lineage_results.json   # also saves the answers
 ```
 
 Windows (PowerShell): same commands with `python` instead of `python3`. Reading and benchmarking need nothing else.
@@ -41,12 +41,16 @@ Benchmark and optimization flow:
 python3 python/spark/benchmark.py --mode baseline
 python3 python/spark/optimize.py
 python3 python/spark/benchmark.py --mode optimized
-python3 python/spark/benchmark.py --compare benchmark_results/benchmark_baseline_latest.json benchmark_results/benchmark_optimized_latest.json
+python3 python/spark/benchmark.py --compare python/spark/benchmark_results/benchmark_baseline_latest.json python/spark/benchmark_results/benchmark_optimized_latest.json
 ```
 
 Useful options: `--runs 5`, `--only name1,name2`, `--skip name`, `--category collaboration`, `--no-lineage`,
 `--param genre=Drama --param year=1995`. A JSON file is rewritten after every query, so an interrupted run keeps its partial results.
-Set `SPARK_DRIVER_MEMORY=12g` if Spark runs out of memory. Add `data/full/optimized/` and `benchmark_results/` to `.gitignore`.
+Set `SPARK_DRIVER_MEMORY=12g` if Spark runs out of memory.
+
+Everything the scripts produce stays inside this folder: `optimized/` (the Parquet tables) and `benchmark_results/` (timings and build reports).
+Both are regenerable, so add `python/spark/optimized/` and `python/spark/benchmark_results/` to `.gitignore`. The runs that back the
+documents are copied to `evidence/` and are committed.
 
 `optimize.py` overwrites the optimized tables each time. Rerun it whenever `data/full/warehouse/` changes; the tables are a snapshot.
 
@@ -99,15 +103,16 @@ appear as separate rows.
 | review_funnel | records left after each ETL step: raw review blocks, logical reviews, reviews with a product page, reviews of matched movies, unique reviews per movie, pages, matched pages |
 | non_movie_asins | reviews whose ASIN has no page in the warehouse (non-movie or not crawled) |
 | page_decisions, rejection_reasons | accepted, ambiguous and rejected pages, and why |
-| non_movie_classified, non_movie_reasons, reviews_by_origin | exact non-movie counts; **need `data/full/out/classification.csv`**, skipped if missing |
+| non_movie_classified, non_movie_reasons, reviews_by_origin | exact non-movie counts, reasons, and reviews split by page decision; read `data/full/out/classification.csv` (or `CLASSIFICATION_CSV`) and are skipped if it is missing |
 | franchise_summary | movies, versions and pages with a snapshot for a title prefix (default Harry Potter) |
 | franchise_movies | per movie: versions, pages, reviews on pages and unique reviews |
 | franchise_first_movie_pages | the pages merged into the first movie, with match rule and source file |
 | franchise_unmerged_pages | franchise pages that did not become a movie, and why |
 | field_provenance | candidate values and chosen value of every field of the first movie |
-| selection_rules, field_conflicts | how final values were chosen; how often IMDb and Amazon disagree |
+| selection_rules, field_conflicts | which rule chose each final value; how often the IMDb and Amazon candidate strings differ (plain text comparison: a signal, not an error rate, because formats and vocabularies differ) |
 
 A franchise movie is a `movie` whose title starts with `<franchise> and the`. Lineage queries always read the raw tables.
+The benchmark JSON keeps only timings and row counts; use `--out` to keep the answers themselves for the report.
 
 ## Limits and counting rules
 
@@ -116,21 +121,22 @@ A franchise movie is a `movie` whose title starts with `<franchise> and the`. Li
   A bundle review counts for each movie linked to its page; do not add per-movie totals across movies.
 - `pages_with_snapshot` counts only pages with an HTML snapshot. The Parquet was built with `source_html_limit: 500`.
 - The review data is partial when `review_max_lines` is 200000; check the first line printed by `common.py`.
-- Without `classification.csv` the non-movie count is a proxy (`non_movie_asins`), and rejected matches cannot be used to infer it.
+- Without `classification.csv` the non-movie count is only a proxy (`non_movie_asins`), and rejected matches cannot be used to infer it.
 - Sentiment is a VADER score and has not been validated on this corpus.
 
 ## Results and further reading
 
 - [OPTIMIZATION.md](OPTIMIZATION.md): optimizations, before and after times, storage cost, limits.
 - [DATA_MODEL.md](DATA_MODEL.md): table dictionary and definitions.
-- [VERIFY.md](VERIFY.md): acceptance record of the 2026-12-18 run and open items.
-- `evidence/`: benchmark JSON files, build report and the compare output.
+- [VERIFY.md](VERIFY.md): acceptance record and open items.
+- [LINEAGE.md](LINEAGE.md): answers to the lineage questions on this snapshot and how to read them.
+- `evidence/`: benchmark JSON files, build report, compare output and the lineage answers (`lineage_results.json`).
 
 ## Files
 
 | File | Role |
 |---|---|
-| common.py | Spark session, table loading and casting, optimized-table loading |
+| common.py | Spark session, paths, table loading and casting, optimized-table loading |
 | queries.py | the 17 application queries in baseline and optimized form |
 | lineage.py | the 14 lineage queries |
 | optimize.py | builds the optimized tables |

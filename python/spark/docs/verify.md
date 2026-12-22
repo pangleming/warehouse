@@ -1,6 +1,6 @@
-# Spark warehouse acceptance record · 2026-12-18
+# Spark warehouse acceptance record · 2026-12-22
 
-Run on the working tree on top of repository commit `9ee52df`, input `data/full/warehouse/` (13 Parquet tables from the team pipeline).
+Run on repository commit `62a11b3`, input `data/full/warehouse/` (13 Parquet tables from the team pipeline) and `data/full/out/classification.csv`.
 Machine: macOS arm64, 12 cores, Spark 4.0.5 `local[*]`, 8 GB driver, Java 21, Python 3.9.6.
 Commands, from the repository root (raw output in `evidence/`):
 
@@ -8,7 +8,8 @@ Commands, from the repository root (raw output in `evidence/`):
 python3 python/spark/benchmark.py --mode baseline          # evidence/benchmark_baseline.json
 python3 python/spark/optimize.py                           # evidence/optimize_build.json
 python3 python/spark/benchmark.py --mode optimized         # evidence/benchmark_optimized.json
-python3 python/spark/benchmark.py --compare benchmark_results/benchmark_baseline_latest.json benchmark_results/benchmark_optimized_latest.json   # evidence/compare.txt
+python3 python/spark/benchmark.py --compare python/spark/benchmark_results/benchmark_baseline_latest.json python/spark/benchmark_results/benchmark_optimized_latest.json   # evidence/compare.txt
+python3 python/spark/lineage.py all --out python/spark/evidence/lineage_results.json     # evidence/lineage_results.json
 ```
 
 ## Input check
@@ -27,37 +28,42 @@ Row counts read by Spark match the counts the Neo4j loader reports for the same 
 The Parquet was built with `review_max_lines: 200000` and `source_html_limit: 500`. Reviews and page snapshots are therefore partial;
 every review-based figure describes this snapshot only.
 
+The tables agree with each other: the 173,120 pages in `product` equal the pages classified as movie, non-movie or review in `classification.csv`
+(126,979 + 38,089 + 8,052), and the 126,979 movie pages equal the rows of `merge_decision` (90,092 accepted + 25,010 rejected + 11,877 ambiguous).
+The 19,333 reviews that have a page split exactly into 16,239 + 2,250 + 844 by page classification.
+
 ## Correctness of the optimized tables
 
 - 17 of 17 application queries return the same rows from the raw tables and from the optimized tables (same `result_hash`, default parameters).
-- The 11 lineage queries that ran return the same hash in both runs, as expected: they always read the raw tables.
-- 3 lineage queries were skipped because `data/full/out/classification.csv` is not available: `non_movie_classified`, `non_movie_reasons`, `reviews_by_origin`.
-- Optimized tables built in 17.5 s: 10 tables, 80.26 MB against 70.3 MB of raw data.
+- All 14 lineage queries ran, none skipped. They return the same hash in both modes, as expected: they always read the raw tables.
+- Optimized tables built in 17.8 s: 10 tables, 80.26 MB against 70.3 MB of raw data.
 
 ## Performance
 
-Sum of the 17 application queries: 9,728 ms before, 1,028 ms after. Median speedup per query 5.5x. Range 0.74x to 80.7x.
-Ratios of the 11 unchanged lineage queries span 0.86x to 1.26x, which is the noise level of a 3-run median; `movies_by_year` (1.21x)
-and `movies_by_genre` (1.14x) fall inside it. Full table and discussion in [OPTIMIZATION.md](OPTIMIZATION.md).
+Sum of the 17 application queries: 10,284 ms before, 1,000 ms after (10.3x). Median speedup per query 5.4x, geometric mean 6.2x, range 0.77x to 89.3x.
+The ratios of the 14 unchanged lineage queries span 0.83x to 1.30x, which is the noise level of a 3-run median; `movies_by_year` (1.10x)
+and `movies_by_genre` (1.20x) fall inside it. `genre_distribution` (0.77x) is slower after optimization. Full table and discussion in [OPTIMIZATION.md](OPTIMIZATION.md).
 
-## Lineage queries on this snapshot
+## Lineage queries
 
-All ran without errors. Number of rows returned: `review_funnel` 7, `page_decisions` 3, `rejection_reasons` 20, `franchise_summary` 1,
-`franchise_movies` 8 (one per film), `franchise_first_movie_pages` 4 (pages merged into the first film), `franchise_unmerged_pages` 38,
-`field_provenance` 7, `selection_rules` 6, `field_conflicts` 4. `versions_by_title` with "Harry Potter" returned 11 movies.
-The values themselves (number of versions, pages, non-movie pages) are printed by `python3 python/spark/lineage.py all` and should be copied
-into the project report from a final run on the full data.
+All 14 ran without errors and their answers are in `evidence/lineage_results.json`. Summary (details and caveats in [LINEAGE.md](LINEAGE.md)):
+
+- **Non-movie data:** 38,089 of 173,120 pages (22.0%) were classified as non-movie and 8,052 (4.7%) as needing review. 2,250 reviews (10.2%) belong to non-movie pages and 844 (3.8%) to pages needing review.
+- **Harry Potter:** 8 films, 47 pages merged into them, 4 pages for the first film (VHS, DVD, UMD, Blu-ray). 38 more pages mentioning the series were not merged.
+- **Review funnel:** 22,152 reviews read, 19,333 with a page, 12,822 on pages matched to a movie, 12,230 unique per movie.
 
 ## Open items
 
-1. **Full reviews.** Rebuild with all reviews and repeat the three steps. Review-dependent speedups were measured on about 0.3% of the reviews
-   (22,152 of roughly 7.9 million).
-2. **Review counting rule differs from the graph.** Spark keeps 12,230 unique reviews per movie after collapsing copies of one review across
-   editions of the same movie. The Neo4j audit reports 12,822 distinct reviews reaching 283 movies. The 592 difference is consistent with
-   that rule but has not been checked. `review_funnel` steps 4 and 5 should show the same two figures; confirm it, then agree one rule so the
-   three engines count the same way.
-3. **`classification.csv`** is missing: the exact non-movie count cannot be produced yet.
-4. **`genre_distribution` is 0.74x** (slower after optimization). Likely cause and proposed check are in OPTIMIZATION.md, Section 8.
-5. **No automated tests of the tables yet** (primary keys, references, value ranges, baseline equals optimized). Required by the project deliverables.
-6. **Windows** was not run. Reading and benchmarking need no extra setup; writing tables needs `winutils`.
-7. **Cross-engine comparison** still needs the same snapshot, parameters, ordering, limits and timing boundary on the relational, Spark and graph sides.
+1. **Full reviews.** Rebuild with all reviews and repeat the flow. Review-dependent speedups were measured on about 0.3% of the reviews
+   (22,152 of roughly 7.9 million), and the Harry Potter films have no reviews in this snapshot.
+2. **Agree one review counting rule across engines.** The funnel confirms that the Neo4j figure of 12,822 reviews on movies equals step 4
+   (reviews of pages matched to a movie), while Spark keeps 12,230 after collapsing copies of one review across editions of a movie.
+   The 592 difference is exactly that rule. Choose one definition for the three engines.
+3. **Recall of the page matching.** 9,462 of the 11,877 ambiguous pages (80%) carry the reason `title_exact`, and 5 pages of the first
+   Harry Potter film are among them. The number of versions per movie is therefore probably a lower bound. See LINEAGE.md.
+4. **Pages without any merge decision.** 8 of the 38 unmerged Harry Potter pages have no decision at all, including two VHS pages of the first film.
+   Check their classification in `classification.csv`.
+5. **`genre_distribution` is slower after optimization.** Proposed check in OPTIMIZATION.md, Section 8.
+6. **No automated tests of the tables yet** (primary keys, references, value ranges, baseline equals optimized). Required by the project deliverables.
+7. **Windows** was not run. Reading and benchmarking need no extra setup; writing tables needs `winutils`.
+8. **Cross-engine comparison** still needs the same snapshot, parameters, ordering, limits and timing boundary on the relational, Spark and graph sides.

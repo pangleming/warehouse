@@ -6,8 +6,9 @@ __pycache__/
 .venv/
 venv/
 解析网页/
-data/
+
 # 原始数据与派生产物：体积大，不纳入版本库
+data/
 data/raw/
 data/raw_htmls/
 data/full/out/

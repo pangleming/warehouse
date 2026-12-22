@@ -3,6 +3,7 @@
     python spark/lineage.py --list
     python spark/lineage.py all
     python spark/lineage.py franchise_movies franchise="Harry Potter"
+    python spark/lineage.py all --out evidence/lineage_results.json     # keep the answers (rows), not only timings
 
 What the warehouse tables can tell us about lineage:
   review_mapping   raw review blocks -> logical reviews (duplicates merged)
@@ -16,9 +17,11 @@ classification output in data/full/out/classification.csv (or set CLASSIFICATION
 need it are skipped when the file is missing; the others give a proxy (see non_movie_asins).
 Expected columns: asin, title, decision, negative_flags.
 """
+import json
 import os
 import sys
 import time
+from datetime import datetime, timezone
 
 from common import ROOT, get_spark, register_tables
 
@@ -130,11 +133,11 @@ lineage("field_provenance", "Candidates and chosen value of every field of the f
                                AND s.field_name = a.field_name
     ORDER BY a.field_name, a.source_type""")
 
-lineage("selection_rules", "How many final values came from IMDb, and how many only from Amazon pages?", """
+lineage("selection_rules", "Which selection rule chose each final value (IMDb preferred, or a single candidate)?", """
     SELECT field_name, selection_rule, count(*) AS movies FROM field_selection
     WHERE entity_type = 'movie' GROUP BY 1, 2 ORDER BY 1, movies DESC""")
 
-lineage("field_conflicts", "How often do IMDb and Amazon disagree on a field? (data quality)", """
+lineage("field_conflicts", "How often do the IMDb and Amazon candidate strings differ per field? (a signal, not an error rate)", """
     SELECT field_name, count(*) AS movies_with_two_sources,
            sum(CASE WHEN imdb <> amazon THEN 1 ELSE 0 END) AS disagree,
            round(100 * sum(CASE WHEN imdb <> amazon THEN 1 ELSE 0 END) / count(*), 2) AS pct_disagree
@@ -166,6 +169,12 @@ def run(spark, name, **params):
 
 
 def main(argv):
+    argv = list(argv)
+    out = None
+    if "--out" in argv:
+        i = argv.index("--out")
+        out = argv[i + 1]
+        del argv[i:i + 2]
     if not argv or argv[0] == "--list":
         for name, q in LINEAGE.items():
             print(f"{name:30s}{q['question']}")
@@ -173,15 +182,25 @@ def main(argv):
     params = dict(a.split("=", 1) for a in argv[1:])
     spark = get_spark("lineage")
     setup(spark)
+    saved = {}
     for name in (LINEAGE if argv[0] == "all" else [argv[0]]):
         res = run(spark, name, **params)
         print(f"\n== {name}: {LINEAGE[name]['question']}")
+        saved[name] = {"question": LINEAGE[name]["question"], **res}
         if "skipped" in res:
             print("   SKIPPED:", res["skipped"])
             continue
         print(f"   {len(res['rows'])} rows, {res['ms']:.0f} ms")
         for row in res["rows"][:25]:
             print("  ", row)
+    if out:
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        doc = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               "params": params, "classification_csv": CLASSIFICATION if spark.catalog.tableExists("classification") else None,
+               "results": saved}
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(doc, f, indent=2, ensure_ascii=False, default=str)
+        print("\nSaved:", out)
 
 
 if __name__ == "__main__":

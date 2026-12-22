@@ -1,0 +1,822 @@
+{
+  "generated_at": "2026-12-22T07:25:43+00:00",
+  "params": {},
+  "classification_csv": "/Users/admin/Desktop/CZ/warehouse/data/full/out/classification.csv",
+  "results": {
+    "review_funnel": {
+      "question": "How many records survive each ETL stage (reviews and pages)?",
+      "rows": [
+        {
+          "step": 1,
+          "stage": "raw review blocks read",
+          "n": 22152
+        },
+        {
+          "step": 2,
+          "stage": "logical reviews (duplicate blocks merged)",
+          "n": 22152
+        },
+        {
+          "step": 3,
+          "stage": "reviews of ASINs with a product page in the warehouse",
+          "n": 19333
+        },
+        {
+          "step": 4,
+          "stage": "reviews of ASINs matched to a movie",
+          "n": 12822
+        },
+        {
+          "step": 5,
+          "stage": "unique reviews per movie (repeats across editions counted once)",
+          "n": 12230
+        },
+        {
+          "step": 6,
+          "stage": "Amazon pages in product",
+          "n": 173120
+        },
+        {
+          "step": 7,
+          "stage": "pages matched to a movie",
+          "n": 90092
+        }
+      ],
+      "ms": 1766.213833
+    },
+    "non_movie_asins": {
+      "question": "How many reviews belong to ASINs that never became a movie page (non-movie or not crawled)?",
+      "rows": [
+        {
+          "asins": 79,
+          "reviews": 2819,
+          "pct_of_reviews": 12.73
+        }
+      ],
+      "ms": 279.3569579999993
+    },
+    "page_decisions": {
+      "question": "How many movie-looking pages were accepted, ambiguous or rejected?",
+      "rows": [
+        {
+          "decision": "accept",
+          "pages": 90092
+        },
+        {
+          "decision": "reject",
+          "pages": 25010
+        },
+        {
+          "decision": "ambiguous",
+          "pages": 11877
+        }
+      ],
+      "ms": 142.617542
+    },
+    "rejection_reasons": {
+      "question": "Why were pages rejected or left ambiguous?",
+      "rows": [
+        {
+          "decision": "reject",
+          "reason": "no_candidate",
+          "pages": 16441
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact",
+          "pages": 9462
+        },
+        {
+          "decision": "reject",
+          "reason": "no_evidence",
+          "pages": 5912
+        },
+        {
+          "decision": "reject",
+          "reason": "low_score",
+          "pages": 2657
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+genre=1",
+          "pages": 248
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=0",
+          "pages": 109
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+desc=1",
+          "pages": 108
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+actor=1+surname=1",
+          "pages": 55
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+actor=1",
+          "pages": 53
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=1",
+          "pages": 49
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=2",
+          "pages": 46
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=4",
+          "pages": 42
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=3",
+          "pages": 41
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=10",
+          "pages": 40
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=5",
+          "pages": 40
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+actor=1+desc=1",
+          "pages": 39
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=6",
+          "pages": 38
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=8",
+          "pages": 37
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=9",
+          "pages": 31
+        },
+        {
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=7",
+          "pages": 22
+        }
+      ],
+      "ms": 146.16579200000058
+    },
+    "non_movie_classified": {
+      "question": "Exact count of pages classified as non-movie (needs classification.csv).",
+      "rows": [
+        {
+          "decision": "movie",
+          "pages": 126979
+        },
+        {
+          "decision": "non_movie",
+          "pages": 38089
+        },
+        {
+          "decision": "review",
+          "pages": 8052
+        }
+      ],
+      "ms": 268.94204100000076
+    },
+    "non_movie_reasons": {
+      "question": "Which rules flagged pages as non-movie (needs classification.csv).",
+      "rows": [
+        {
+          "flag": "non_movie_category:-60",
+          "pages": 14701
+        },
+        {
+          "flag": "series_title:-50",
+          "pages": 9644
+        },
+        {
+          "flag": "multi_film_collection:-60",
+          "pages": 7172
+        },
+        {
+          "flag": "non_movie_category_soft:-30",
+          "pages": 4678
+        },
+        {
+          "flag": "fitness_keyword:-60",
+          "pages": 4579
+        },
+        {
+          "flag": "non_movie_genre:-45",
+          "pages": 4022
+        },
+        {
+          "flag": "very_long_runtime:-15",
+          "pages": 3727
+        },
+        {
+          "flag": "concert_keyword:-55",
+          "pages": 2731
+        },
+        {
+          "flag": "nonmovie_title:-45",
+          "pages": 2297
+        },
+        {
+          "flag": "long_collection_runtime:-40",
+          "pages": 1229
+        },
+        {
+          "flag": "sports_event:-50",
+          "pages": 1076
+        },
+        {
+          "flag": "brand_byline:-15",
+          "pages": 864
+        },
+        {
+          "flag": "no_data",
+          "pages": 855
+        },
+        {
+          "flag": "tv_genre:-45",
+          "pages": 200
+        },
+        {
+          "flag": "collection_title:-20",
+          "pages": 147
+        },
+        {
+          "flag": "non_movie_media",
+          "pages": 106
+        },
+        {
+          "flag": "non_movie_genre:-20",
+          "pages": 36
+        }
+      ],
+      "ms": 262.52720799999986
+    },
+    "reviews_by_origin": {
+      "question": "Reviews split by what we decided about their page (needs classification.csv).",
+      "rows": [
+        {
+          "page_decision": "movie",
+          "reviews": 16239
+        },
+        {
+          "page_decision": "not_classified",
+          "reviews": 2819
+        },
+        {
+          "page_decision": "non_movie",
+          "reviews": 2250
+        },
+        {
+          "page_decision": "review",
+          "reviews": 844
+        }
+      ],
+      "ms": 375.14191700000055
+    },
+    "franchise_summary": {
+      "question": "How many movies, versions and web pages did we find for the franchise?",
+      "rows": [
+        {
+          "movies": 8,
+          "versions_pages": 47,
+          "pages_with_snapshot": 0
+        }
+      ],
+      "ms": 692.1689999999999
+    },
+    "franchise_movies": {
+      "question": "For each franchise movie: versions, pages and reviews before/after merging.",
+      "rows": [
+        {
+          "start_year": 2001,
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "movie_id": "tt0241527",
+          "versions_pages": 4,
+          "pages_with_snapshot": 0,
+          "reviews_on_pages": 0,
+          "unique_reviews": 0
+        },
+        {
+          "start_year": 2002,
+          "primary_title": "Harry Potter and the Chamber of Secrets",
+          "movie_id": "tt0295297",
+          "versions_pages": 10,
+          "pages_with_snapshot": 0,
+          "reviews_on_pages": 0,
+          "unique_reviews": 0
+        },
+        {
+          "start_year": 2004,
+          "primary_title": "Harry Potter and the Prisoner of Azkaban",
+          "movie_id": "tt0304141",
+          "versions_pages": 7,
+          "pages_with_snapshot": 0,
+          "reviews_on_pages": 0,
+          "unique_reviews": 0
+        },
+        {
+          "start_year": 2005,
+          "primary_title": "Harry Potter and the Goblet of Fire",
+          "movie_id": "tt0330373",
+          "versions_pages": 6,
+          "pages_with_snapshot": 0,
+          "reviews_on_pages": 0,
+          "unique_reviews": 0
+        },
+        {
+          "start_year": 2007,
+          "primary_title": "Harry Potter and the Order of the Phoenix",
+          "movie_id": "tt0373889",
+          "versions_pages": 4,
+          "pages_with_snapshot": 0,
+          "reviews_on_pages": 0,
+          "unique_reviews": 0
+        },
+        {
+          "start_year": 2009,
+          "primary_title": "Harry Potter and the Half-Blood Prince",
+          "movie_id": "tt0417741",
+          "versions_pages": 9,
+          "pages_with_snapshot": 0,
+          "reviews_on_pages": 0,
+          "unique_reviews": 0
+        },
+        {
+          "start_year": 2010,
+          "primary_title": "Harry Potter and the Deathly Hallows: Part 1",
+          "movie_id": "tt0926084",
+          "versions_pages": 3,
+          "pages_with_snapshot": 0,
+          "reviews_on_pages": 0,
+          "unique_reviews": 0
+        },
+        {
+          "start_year": 2011,
+          "primary_title": "Harry Potter and the Deathly Hallows: Part 2",
+          "movie_id": "tt1201607",
+          "versions_pages": 4,
+          "pages_with_snapshot": 0,
+          "reviews_on_pages": 0,
+          "unique_reviews": 0
+        }
+      ],
+      "ms": 454.0418749999997
+    },
+    "franchise_first_movie_pages": {
+      "question": "Which different pages were consolidated into the first franchise movie?",
+      "rows": [
+        {
+          "asin": "B00003CXI0",
+          "title": "Harry Potter & Sorcerer's Stone",
+          "media_format": "VHS",
+          "match_confidence": "high",
+          "match_basis": "title_sim=0.91+director=1+actor=4+desc=4+runtime_diff=0",
+          "source_uri": null,
+          "snapshot_hash": null,
+          "fetched_at": null
+        },
+        {
+          "asin": "B000639Z48",
+          "title": "Harry Potter and the Sorcerer's Stone",
+          "media_format": "DVD",
+          "match_confidence": "high",
+          "match_basis": "title_exact+desc=3",
+          "source_uri": null,
+          "snapshot_hash": null,
+          "fetched_at": null
+        },
+        {
+          "asin": "B000E1MXVE",
+          "title": "Harry Potter and the Sorcerer's Stone",
+          "media_format": "UMD",
+          "match_confidence": "high",
+          "match_basis": "title_exact+director=1+actor=5+writer=2+contributor=5+runtime_diff=0",
+          "source_uri": null,
+          "snapshot_hash": null,
+          "fetched_at": null
+        },
+        {
+          "asin": "B004WQ1Z0C",
+          "title": "Harry Potter and the Sorcerer's Stone (Blu-ray + DVD + Digital Copy Combo Pack)",
+          "media_format": "Blu-ray",
+          "match_confidence": "high",
+          "match_basis": "title_exact+director=1+actor=5+contributor=2+desc=3+runtime_diff=0",
+          "source_uri": null,
+          "snapshot_hash": null,
+          "fetched_at": null
+        }
+      ],
+      "ms": 370.645875000001
+    },
+    "franchise_unmerged_pages": {
+      "question": "Franchise pages that were NOT merged into any movie, and why.",
+      "rows": [
+        {
+          "asin": "B00005RDPZ",
+          "title": "Harry Potter and the Sorcerer's Stone [VHS]",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B00005RDQ0",
+          "title": "Harry Potter and the Sorcerer's Stone",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B00005U518",
+          "title": "Harry Potter and the Sorcerer's Stone",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B000062TU2",
+          "title": "Harry Potter and the Sorcerer's Stone - Spanish Edition [VHS]",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B000063BL6",
+          "title": "Harry Potter and the Sorcerer's Stone",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B000065MT9",
+          "title": "Harry Potter and the Sorcerer's Stone [VHS]",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B00006FMGE",
+          "title": "Harry Potter and the Chamber of Secrets [VHS]",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B00007146N",
+          "title": "Harry Potter Und Die Kammer Des Schreckens [VHS] [German]",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B00008DZ81",
+          "title": "Harry Potter and the Chamber of Secrets",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B0002VEQEI",
+          "title": "Harry Potter and the Prisoner of Azkaban [VHS]",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B0006N2EF0",
+          "title": "J.K. Rowling & The Birth of Harry Potter",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B0006UUPTA",
+          "title": "Harry Potter: Innocent Entertainment? or Darkness Disguised?",
+          "decision": "ambiguous",
+          "reason": "title_exact+runtime_diff=0"
+        },
+        {
+          "asin": "B0009PRU6S",
+          "title": "Harry Potter and the Goblet of Fire",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B000E6UZZK",
+          "title": "Harry Potter: Years 1-4 (Harry Potter and the Sorcerer's Stone / Chamber of Secrets / Prisoner of Azkaban / Goblet of Fire)",
+          "decision": "ambiguous",
+          "reason": "director=1+actor=4+writer=2+contributor=3"
+        },
+        {
+          "asin": "B000FOT9OO",
+          "title": "60 Minutes - Harry Potter (September 12, 1999)",
+          "decision": null,
+          "reason": null
+        },
+        {
+          "asin": "B000GM4OFE",
+          "title": "Harry Potter & Sorcerer's Stone [VHS]",
+          "decision": null,
+          "reason": null
+        },
+        {
+          "asin": "B000W7DGHU",
+          "title": "Harry Potter Interactive DVD Game - Hogwarts Challenge",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B001DPHDI8",
+          "title": "Harry Potter Years 1-5 (5pc) (Ws Dub Sub Ac3)",
+          "decision": "ambiguous",
+          "reason": "director=1+actor=5+writer=2+contributor=3"
+        },
+        {
+          "asin": "B001DPHDIS",
+          "title": "Harry Potter Years 1-5 (Widescreen Edition)",
+          "decision": "ambiguous",
+          "reason": "director=1+actor=5+writer=2+contributor=3"
+        },
+        {
+          "asin": "B001DPHDJ2",
+          "title": "Harry Potter Years 1-5 (Full-Screen Edition)",
+          "decision": "ambiguous",
+          "reason": "director=1+actor=5+writer=2+contributor=3"
+        },
+        {
+          "asin": "B0028O9T8K",
+          "title": "Harry Potter & Sorcerer's Stone VHS",
+          "decision": null,
+          "reason": null
+        },
+        {
+          "asin": "B0028O9UCA",
+          "title": "Harry Potter & Chamber of Secrets [VHS]",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B002GY6N7W",
+          "title": "[Featurette] Harry Potter Years 1 - 5",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B002Q9VPFC",
+          "title": "Harry Potter Dvd Game: Wizarding World",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B004GJYR9Q",
+          "title": "Harry Potter & Prisoner of Azkaban [Blu-ray]",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B004GJYRPK",
+          "title": "Harry Potter & Chamber of Secrets [Blu-ray]",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B004LRPCQK",
+          "title": "Harry Potter Years 1-7: Part 1",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B004P9FAJS",
+          "title": "Harry Potter and the Order of the Phoenix (Three-Disc Ultimate Edition)",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B004WO8MF0",
+          "title": "Harry Potter and the Half-Blood Prince LIMITED EDITION Includes: Blu-ray / DVD / Digital Copy",
+          "decision": null,
+          "reason": null
+        },
+        {
+          "asin": "B004WQ304G",
+          "title": "Harry Potter and the Chamber of Secrets (Blu-ray DVD Digital Copy Combo Pack)",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B005OCFGTO",
+          "title": "Harry Potter: The Complete 8-Film Collection",
+          "decision": null,
+          "reason": null
+        },
+        {
+          "asin": "B005OCFHHK",
+          "title": "Harry Potter: The Complete 8-Film Collection (BD)",
+          "decision": null,
+          "reason": null
+        },
+        {
+          "asin": "B006671NPM",
+          "title": "Harry Potter and the Deathly Hallows: Part 2 (3D)",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B006678VWA",
+          "title": "Harry Potter & Deathly Hallows Part 2",
+          "decision": "reject",
+          "reason": "no_candidate"
+        },
+        {
+          "asin": "B006AM4UUS",
+          "title": "Harry Potter & The Deathly Hallows: Part 1",
+          "decision": "ambiguous",
+          "reason": "title_exact"
+        },
+        {
+          "asin": "B007FSEAHY",
+          "title": "Harry Potter Wizard's Collection (Blu-ray / DVD Combo)",
+          "decision": null,
+          "reason": null
+        },
+        {
+          "asin": "B008UZ94F4",
+          "title": "Harry Potter Double Feature: The Deathly Hallows Part 1 & 2",
+          "decision": null,
+          "reason": null
+        },
+        {
+          "asin": "B008YUHQ3M",
+          "title": "Harry Potter & The Deathly Hallows: Part 2 (Blu-ray 3D)",
+          "decision": "ambiguous",
+          "reason": "title_exact+director=1+actor=3+writer=1+contributor=2"
+        }
+      ],
+      "ms": 315.0912090000002
+    },
+    "field_provenance": {
+      "question": "Candidates and chosen value of every field of the first franchise movie.",
+      "rows": [
+        {
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "field_name": "genres",
+          "source_type": "amazon_page",
+          "candidate_value": "Action & Adventure",
+          "extract_rule": "genre_breadcrumb",
+          "confidence": "medium",
+          "quality_status": "candidate",
+          "chosen": false,
+          "selection_rule": "imdb_authoritative",
+          "source_record_id": null
+        },
+        {
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "field_name": "genres",
+          "source_type": "imdb_tsv",
+          "candidate_value": "Adventure,Family,Fantasy",
+          "extract_rule": "direct_column",
+          "confidence": "high",
+          "quality_status": "accepted",
+          "chosen": true,
+          "selection_rule": "imdb_authoritative",
+          "source_record_id": "sr_c4a9b32c57e0fc5e"
+        },
+        {
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "field_name": "runtime_minutes",
+          "source_type": "amazon_page",
+          "candidate_value": "152",
+          "extract_rule": "runtime_pattern",
+          "confidence": "medium",
+          "quality_status": "candidate",
+          "chosen": false,
+          "selection_rule": "imdb_authoritative",
+          "source_record_id": null
+        },
+        {
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "field_name": "runtime_minutes",
+          "source_type": "imdb_tsv",
+          "candidate_value": "152",
+          "extract_rule": "direct_column",
+          "confidence": "high",
+          "quality_status": "accepted",
+          "chosen": true,
+          "selection_rule": "imdb_authoritative",
+          "source_record_id": "sr_c4a9b32c57e0fc5e"
+        },
+        {
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "field_name": "start_year",
+          "source_type": "imdb_tsv",
+          "candidate_value": "2001",
+          "extract_rule": "direct_column",
+          "confidence": "high",
+          "quality_status": "accepted",
+          "chosen": true,
+          "selection_rule": "imdb_authoritative",
+          "source_record_id": "sr_c4a9b32c57e0fc5e"
+        },
+        {
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "field_name": "title",
+          "source_type": "amazon_page",
+          "candidate_value": "Harry Potter and the Sorcerer's Stone (Blu-ray + DVD + Digital Copy Combo Pack)",
+          "extract_rule": "title_selector",
+          "confidence": "medium",
+          "quality_status": "candidate",
+          "chosen": false,
+          "selection_rule": "imdb_authoritative",
+          "source_record_id": null
+        },
+        {
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "field_name": "title",
+          "source_type": "imdb_tsv",
+          "candidate_value": "Harry Potter and the Sorcerer's Stone",
+          "extract_rule": "direct_column",
+          "confidence": "high",
+          "quality_status": "accepted",
+          "chosen": true,
+          "selection_rule": "imdb_authoritative",
+          "source_record_id": "sr_c4a9b32c57e0fc5e"
+        }
+      ],
+      "ms": 475.6298749999992
+    },
+    "selection_rules": {
+      "question": "How many final values came from IMDb, and how many only from Amazon pages?",
+      "rows": [
+        {
+          "field_name": "genres",
+          "selection_rule": "imdb_authoritative",
+          "movies": 45517
+        },
+        {
+          "field_name": "runtime_minutes",
+          "selection_rule": "imdb_authoritative",
+          "movies": 43853
+        },
+        {
+          "field_name": "runtime_minutes",
+          "selection_rule": "only_candidate",
+          "movies": 1163
+        },
+        {
+          "field_name": "start_year",
+          "selection_rule": "imdb_authoritative",
+          "movies": 45094
+        },
+        {
+          "field_name": "start_year",
+          "selection_rule": "only_candidate",
+          "movies": 332
+        },
+        {
+          "field_name": "title",
+          "selection_rule": "imdb_authoritative",
+          "movies": 45517
+        }
+      ],
+      "ms": 132.87416700000065
+    },
+    "field_conflicts": {
+      "question": "How often do IMDb and Amazon disagree on a field? (data quality)",
+      "rows": [
+        {
+          "field_name": "genres",
+          "movies_with_two_sources": 20137,
+          "disagree": 18233,
+          "pct_disagree": 90.54
+        },
+        {
+          "field_name": "start_year",
+          "movies_with_two_sources": 35689,
+          "disagree": 28277,
+          "pct_disagree": 79.23
+        },
+        {
+          "field_name": "title",
+          "movies_with_two_sources": 45517,
+          "disagree": 24033,
+          "pct_disagree": 52.8
+        },
+        {
+          "field_name": "runtime_minutes",
+          "movies_with_two_sources": 37517,
+          "disagree": 16666,
+          "pct_disagree": 44.42
+        }
+      ],
+      "ms": 708.7333339999997
+    }
+  }
+}

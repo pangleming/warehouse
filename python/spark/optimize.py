@@ -10,8 +10,9 @@ Workflow
     python spark/benchmark.py --compare benchmark_results/benchmark_baseline_latest.json \\
                                         benchmark_results/benchmark_optimized_latest.json
 
-Output: <repo>/data/full/optimized/<table>/ (Parquet + Snappy) and benchmark_results/optimize_<time>.json
-(build time, rows and size of every table, size of the raw data, for the storage-cost part of the report).
+Output: <repo>/python/spark/optimized/<table>/ (Parquet + Snappy) and
+benchmark_results/optimize_<time>.json (build time, rows and size of every table, size of the raw data,
+for the storage-cost part of the report).
 
 Optimizations applied (each one answers a specific cost of the baseline queries):
   1. Reviews are de-duplicated, scored for sentiment and reduced to 5 columns ONCE (fact_review).
