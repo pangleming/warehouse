@@ -1,13 +1,13 @@
 {
-  "built_at": "2026-12-18T18:30:09",
-  "output_dir": "/Users/admin/Desktop/CZ/warehouse/data/full/optimized",
+  "built_at": "2026-12-22T14:54:28",
+  "output_dir": "/Users/admin/Desktop/CZ/warehouse/python/spark/optimized",
   "raw_warehouse_mb": 70.3,
   "tables": [
     {
       "table": "fact_review",
       "rows": 12230,
       "size_mb": 0.35,
-      "seconds": 5.1,
+      "seconds": 5.2,
       "partitioned_by": null,
       "files_requested": 8,
       "sorted_by": "movie_id"
@@ -25,7 +25,7 @@
       "table": "bridge_movie_person",
       "rows": 416293,
       "size_mb": 7.39,
-      "seconds": 1.5,
+      "seconds": 1.4,
       "partitioned_by": "kind",
       "files_requested": 4,
       "sorted_by": "movie_id"
@@ -52,7 +52,7 @@
       "table": "agg_person_participation",
       "rows": 280594,
       "size_mb": 6.88,
-      "seconds": 2.1,
+      "seconds": 2.2,
       "partitioned_by": null,
       "files_requested": 1,
       "sorted_by": "name_lower"
@@ -61,7 +61,7 @@
       "table": "agg_actor_pair",
       "rows": 1527331,
       "size_mb": 46.87,
-      "seconds": 1.7,
+      "seconds": 1.8,
       "partitioned_by": null,
       "files_requested": 4,
       "sorted_by": null
@@ -88,7 +88,7 @@
       "table": "agg_genre_actor_trio",
       "rows": 69071,
       "size_mb": 1.59,
-      "seconds": 1.6,
+      "seconds": 1.7,
       "partitioned_by": "genre",
       "files_requested": 8,
       "sorted_by": null

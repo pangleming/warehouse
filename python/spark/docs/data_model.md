@@ -1,7 +1,7 @@
 # Spark warehouse: storage model
 
 Distributed file-based warehouse built with Spark (SparkSQL) on top of the 13 Parquet tables in `data/full/warehouse/`.
-Tables are plain Parquet + Snappy folders under `data/full/optimized/` (no Hive metastore), registered as temporary
+Tables are plain Parquet + Snappy folders under `python/spark/optimized/` (no Hive metastore), registered as temporary
 views at start-up, so the same code runs on macOS, Linux and Windows.
 
 ## Data flow

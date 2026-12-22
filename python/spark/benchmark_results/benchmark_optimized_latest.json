@@ -2,7 +2,7 @@
   "meta": {
     "label": "optimized",
     "mode": "optimized",
-    "started_at": "2026-12-18T10:31:34+00:00",
+    "started_at": "2026-12-22T06:55:05+00:00",
     "runs_per_query": 3,
     "machine": {
       "os": "macOS-27.2.1-arm64-arm-64bit",
@@ -17,7 +17,7 @@
       "default_parallelism": 12,
       "shuffle_partitions": "64"
     },
-    "git_commit": "9ee52df",
+    "git_commit": "62a11b3",
     "warehouse_dir": "/Users/admin/Desktop/CZ/warehouse/data/full/warehouse",
     "parquet_build_params": {
       "review_max_lines": 200000,
@@ -48,7 +48,7 @@
       "agg_genre_actor_pair": 26088,
       "agg_genre_actor_trio": 69071
     },
-    "finished_at": "2026-12-18T10:31:48+00:00"
+    "finished_at": "2026-12-22T06:55:22+00:00"
   },
   "results": [
     {
@@ -63,15 +63,15 @@
       "rows": 1,
       "result_hash": "eda8e2e6818d51a5",
       "runs_ms": [
-        359.2,
-        37.7,
-        32.7
+        368.6,
+        39.0,
+        37.5
       ],
-      "first_ms": 359.2,
-      "min_ms": 32.7,
-      "median_ms": 37.7,
-      "mean_ms": 143.2,
-      "stdev_ms": 187.1
+      "first_ms": 368.6,
+      "min_ms": 37.5,
+      "median_ms": 39.0,
+      "mean_ms": 148.4,
+      "stdev_ms": 190.7
     },
     {
       "name": "releases_by_month",
@@ -85,15 +85,15 @@
       "rows": 12,
       "result_hash": "5af4708e59ca10b0",
       "runs_ms": [
-        253.6,
-        82.1,
-        69.6
+        262.3,
+        81.3,
+        81.0
       ],
-      "first_ms": 253.6,
-      "min_ms": 69.6,
-      "median_ms": 82.1,
-      "mean_ms": 135.1,
-      "stdev_ms": 102.8
+      "first_ms": 262.3,
+      "min_ms": 81.0,
+      "median_ms": 81.3,
+      "mean_ms": 141.5,
+      "stdev_ms": 104.6
     },
     {
       "name": "releases_by_quarter",
@@ -107,15 +107,15 @@
       "rows": 4,
       "result_hash": "4bb1fdc6157268c9",
       "runs_ms": [
-        122.2,
-        69.4,
-        65.0
+        133.7,
+        71.0,
+        64.4
       ],
-      "first_ms": 122.2,
-      "min_ms": 65.0,
-      "median_ms": 69.4,
-      "mean_ms": 85.5,
-      "stdev_ms": 31.8
+      "first_ms": 133.7,
+      "min_ms": 64.4,
+      "median_ms": 71.0,
+      "mean_ms": 89.7,
+      "stdev_ms": 38.2
     },
     {
       "name": "releases_by_weekday",
@@ -129,15 +129,15 @@
       "rows": 1,
       "result_hash": "83a26f417dd017f3",
       "runs_ms": [
-        62.1,
-        44.0,
-        32.3
+        62.4,
+        37.1,
+        37.1
       ],
-      "first_ms": 62.1,
-      "min_ms": 32.3,
-      "median_ms": 44.0,
-      "mean_ms": 46.1,
-      "stdev_ms": 15.0
+      "first_ms": 62.4,
+      "min_ms": 37.1,
+      "median_ms": 37.1,
+      "mean_ms": 45.5,
+      "stdev_ms": 14.6
     },
     {
       "name": "versions_by_title",
@@ -151,15 +151,15 @@
       "rows": 11,
       "result_hash": "834b1e6ab43c4e5b",
       "runs_ms": [
-        519.8,
-        67.2,
-        65.7
+        566.2,
+        68.1,
+        68.4
       ],
-      "first_ms": 519.8,
-      "min_ms": 65.7,
-      "median_ms": 67.2,
-      "mean_ms": 217.6,
-      "stdev_ms": 261.7
+      "first_ms": 566.2,
+      "min_ms": 68.1,
+      "median_ms": 68.4,
+      "mean_ms": 234.2,
+      "stdev_ms": 287.5
     },
     {
       "name": "movies_by_director",
@@ -173,13 +173,13 @@
       "rows": 1,
       "result_hash": "13bfbb03db6139c6",
       "runs_ms": [
-        75.3,
-        47.3,
-        43.8
+        75.4,
+        47.5,
+        43.6
       ],
-      "first_ms": 75.3,
-      "min_ms": 43.8,
-      "median_ms": 47.3,
+      "first_ms": 75.4,
+      "min_ms": 43.6,
+      "median_ms": 47.5,
       "mean_ms": 55.5,
       "stdev_ms": 17.3
     },
@@ -195,15 +195,15 @@
       "rows": 1,
       "result_hash": "c5b554ea6d0cfa09",
       "runs_ms": [
-        59.1,
-        51.2,
-        55.9
+        59.2,
+        61.0,
+        56.8
       ],
-      "first_ms": 59.1,
-      "min_ms": 51.2,
-      "median_ms": 55.9,
-      "mean_ms": 55.4,
-      "stdev_ms": 4.0
+      "first_ms": 59.2,
+      "min_ms": 56.8,
+      "median_ms": 59.2,
+      "mean_ms": 59.0,
+      "stdev_ms": 2.1
     },
     {
       "name": "movies_participated",
@@ -217,15 +217,15 @@
       "rows": 1,
       "result_hash": "a5d23807aafb0bdf",
       "runs_ms": [
-        53.5,
-        42.9,
-        40.1
+        54.9,
+        47.7,
+        41.6
       ],
-      "first_ms": 53.5,
-      "min_ms": 40.1,
-      "median_ms": 42.9,
-      "mean_ms": 45.5,
-      "stdev_ms": 7.1
+      "first_ms": 54.9,
+      "min_ms": 41.6,
+      "median_ms": 47.7,
+      "mean_ms": 48.1,
+      "stdev_ms": 6.7
     },
     {
       "name": "top_actor_pairs",
@@ -237,15 +237,15 @@
       "rows": 20,
       "result_hash": "fc2ab2b21483b36d",
       "runs_ms": [
-        383.1,
-        205.0,
-        203.0
+        302.8,
+        192.1,
+        144.9
       ],
-      "first_ms": 383.1,
-      "min_ms": 203.0,
-      "median_ms": 205.0,
-      "mean_ms": 263.7,
-      "stdev_ms": 103.4
+      "first_ms": 302.8,
+      "min_ms": 144.9,
+      "median_ms": 192.1,
+      "mean_ms": 213.3,
+      "stdev_ms": 81.1
     },
     {
       "name": "top_director_actor",
@@ -257,15 +257,15 @@
       "rows": 20,
       "result_hash": "b1171b01cc46e3d3",
       "runs_ms": [
-        106.4,
-        74.4,
-        87.5
+        100.7,
+        79.3,
+        78.9
       ],
-      "first_ms": 106.4,
-      "min_ms": 74.4,
-      "median_ms": 87.5,
-      "mean_ms": 89.4,
-      "stdev_ms": 16.1
+      "first_ms": 100.7,
+      "min_ms": 78.9,
+      "median_ms": 79.3,
+      "mean_ms": 86.3,
+      "stdev_ms": 12.5
     },
     {
       "name": "genre_top_pair",
@@ -279,15 +279,15 @@
       "rows": 10,
       "result_hash": "bc388e9d3132c3e7",
       "runs_ms": [
-        38.2,
-        29.7,
-        29.6
+        36.6,
+        29.8,
+        30.3
       ],
-      "first_ms": 38.2,
-      "min_ms": 29.6,
-      "median_ms": 29.7,
-      "mean_ms": 32.5,
-      "stdev_ms": 4.9
+      "first_ms": 36.6,
+      "min_ms": 29.8,
+      "median_ms": 30.3,
+      "mean_ms": 32.2,
+      "stdev_ms": 3.8
     },
     {
       "name": "genre_top_trio",
@@ -301,15 +301,15 @@
       "rows": 10,
       "result_hash": "0aae253d58e89c85",
       "runs_ms": [
-        50.4,
-        32.5,
-        32.7
+        47.2,
+        31.6,
+        30.8
       ],
-      "first_ms": 50.4,
-      "min_ms": 32.5,
-      "median_ms": 32.7,
-      "mean_ms": 38.5,
-      "stdev_ms": 10.3
+      "first_ms": 47.2,
+      "min_ms": 30.8,
+      "median_ms": 31.6,
+      "mean_ms": 36.5,
+      "stdev_ms": 9.2
     },
     {
       "name": "movies_by_genre",
@@ -323,15 +323,15 @@
       "rows": 1,
       "result_hash": "ef2d4bd07ba96d9e",
       "runs_ms": [
-        34.0,
-        31.7,
-        30.5
+        35.6,
+        32.5,
+        30.6
       ],
-      "first_ms": 34.0,
-      "min_ms": 30.5,
-      "median_ms": 31.7,
-      "mean_ms": 32.1,
-      "stdev_ms": 1.8
+      "first_ms": 35.6,
+      "min_ms": 30.6,
+      "median_ms": 32.5,
+      "mean_ms": 32.9,
+      "stdev_ms": 2.5
     },
     {
       "name": "genre_distribution",
@@ -343,15 +343,15 @@
       "rows": 28,
       "result_hash": "f06f1cdf5e46a384",
       "runs_ms": [
-        135.9,
-        86.9,
-        89.3
+        129.6,
+        83.3,
+        80.9
       ],
-      "first_ms": 135.9,
-      "min_ms": 86.9,
-      "median_ms": 89.3,
-      "mean_ms": 104.0,
-      "stdev_ms": 27.6
+      "first_ms": 129.6,
+      "min_ms": 80.9,
+      "median_ms": 83.3,
+      "mean_ms": 97.9,
+      "stdev_ms": 27.5
     },
     {
       "name": "movies_rated_above",
@@ -365,15 +365,15 @@
       "rows": 1,
       "result_hash": "81e6ebbbadd92376",
       "runs_ms": [
-        48.6,
-        31.3,
-        28.2
+        46.0,
+        30.1,
+        27.4
       ],
-      "first_ms": 48.6,
-      "min_ms": 28.2,
-      "median_ms": 31.3,
-      "mean_ms": 36.0,
-      "stdev_ms": 11.0
+      "first_ms": 46.0,
+      "min_ms": 27.4,
+      "median_ms": 30.1,
+      "mean_ms": 34.5,
+      "stdev_ms": 10.1
     },
     {
       "name": "movies_positive_reviews",
@@ -387,15 +387,15 @@
       "rows": 1,
       "result_hash": "ff2f0c07a1d87fb6",
       "runs_ms": [
-        57.6,
-        33.0,
-        32.1
+        54.9,
+        30.9,
+        30.7
       ],
-      "first_ms": 57.6,
-      "min_ms": 32.1,
-      "median_ms": 33.0,
-      "mean_ms": 40.9,
-      "stdev_ms": 14.5
+      "first_ms": 54.9,
+      "min_ms": 30.7,
+      "median_ms": 30.9,
+      "mean_ms": 38.8,
+      "stdev_ms": 13.9
     },
     {
       "name": "genre_year_score",
@@ -411,15 +411,15 @@
       "rows": 21,
       "result_hash": "8e02c15b3f544b16",
       "runs_ms": [
-        82.6,
-        40.9,
-        35.5
+        73.1,
+        37.2,
+        38.8
       ],
-      "first_ms": 82.6,
-      "min_ms": 35.5,
-      "median_ms": 40.9,
-      "mean_ms": 53.0,
-      "stdev_ms": 25.8
+      "first_ms": 73.1,
+      "min_ms": 37.2,
+      "median_ms": 38.8,
+      "mean_ms": 49.7,
+      "stdev_ms": 20.3
     },
     {
       "name": "review_funnel",
@@ -431,15 +431,15 @@
       "rows": 7,
       "result_hash": "cd19b8afa59ad756",
       "runs_ms": [
-        815.5,
-        463.4,
-        458.6
+        799.7,
+        484.9,
+        490.9
       ],
-      "first_ms": 815.5,
-      "min_ms": 458.6,
-      "median_ms": 463.4,
-      "mean_ms": 579.2,
-      "stdev_ms": 204.7
+      "first_ms": 799.7,
+      "min_ms": 484.9,
+      "median_ms": 490.9,
+      "mean_ms": 591.8,
+      "stdev_ms": 180.0
     },
     {
       "name": "non_movie_asins",
@@ -451,15 +451,15 @@
       "rows": 1,
       "result_hash": "1bf588e35eaa9210",
       "runs_ms": [
-        240.1,
-        154.8,
-        175.9
+        214.4,
+        152.7,
+        178.5
       ],
-      "first_ms": 240.1,
-      "min_ms": 154.8,
-      "median_ms": 175.9,
-      "mean_ms": 190.3,
-      "stdev_ms": 44.4
+      "first_ms": 214.4,
+      "min_ms": 152.7,
+      "median_ms": 178.5,
+      "mean_ms": 181.9,
+      "stdev_ms": 31.0
     },
     {
       "name": "page_decisions",
@@ -471,15 +471,15 @@
       "rows": 3,
       "result_hash": "5d7a22bd9ee129de",
       "runs_ms": [
-        101.7,
-        54.2,
-        51.1
+        97.9,
+        57.1,
+        50.1
       ],
-      "first_ms": 101.7,
-      "min_ms": 51.1,
-      "median_ms": 54.2,
-      "mean_ms": 69.0,
-      "stdev_ms": 28.4
+      "first_ms": 97.9,
+      "min_ms": 50.1,
+      "median_ms": 57.1,
+      "mean_ms": 68.4,
+      "stdev_ms": 25.8
     },
     {
       "name": "rejection_reasons",
@@ -491,15 +491,15 @@
       "rows": 20,
       "result_hash": "1caa47ab8354608c",
       "runs_ms": [
-        97.8,
-        55.0,
-        51.0
+        94.8,
+        53.9,
+        51.2
       ],
-      "first_ms": 97.8,
-      "min_ms": 51.0,
-      "median_ms": 55.0,
-      "mean_ms": 67.9,
-      "stdev_ms": 25.9
+      "first_ms": 94.8,
+      "min_ms": 51.2,
+      "median_ms": 53.9,
+      "mean_ms": 66.6,
+      "stdev_ms": 24.4
     },
     {
       "name": "non_movie_classified",
@@ -507,8 +507,19 @@
       "category": "lineage",
       "mode": "raw tables (unchanged)",
       "params": {},
-      "status": "skipped",
-      "reason": "needs classification.csv (/Users/admin/Desktop/CZ/warehouse/data/full/out/classification.csv)"
+      "status": "ok",
+      "rows": 3,
+      "result_hash": "e4543e5e928dc424",
+      "runs_ms": [
+        234.9,
+        194.3,
+        169.7
+      ],
+      "first_ms": 234.9,
+      "min_ms": 169.7,
+      "median_ms": 194.3,
+      "mean_ms": 199.6,
+      "stdev_ms": 32.9
     },
     {
       "name": "non_movie_reasons",
@@ -516,8 +527,19 @@
       "category": "lineage",
       "mode": "raw tables (unchanged)",
       "params": {},
-      "status": "skipped",
-      "reason": "needs classification.csv (/Users/admin/Desktop/CZ/warehouse/data/full/out/classification.csv)"
+      "status": "ok",
+      "rows": 17,
+      "result_hash": "88982757f67ce80d",
+      "runs_ms": [
+        228.4,
+        184.9,
+        179.3
+      ],
+      "first_ms": 228.4,
+      "min_ms": 179.3,
+      "median_ms": 184.9,
+      "mean_ms": 197.5,
+      "stdev_ms": 26.9
     },
     {
       "name": "reviews_by_origin",
@@ -525,8 +547,19 @@
       "category": "lineage",
       "mode": "raw tables (unchanged)",
       "params": {},
-      "status": "skipped",
-      "reason": "needs classification.csv (/Users/admin/Desktop/CZ/warehouse/data/full/out/classification.csv)"
+      "status": "ok",
+      "rows": 4,
+      "result_hash": "47af750246f19134",
+      "runs_ms": [
+        346.3,
+        278.4,
+        249.3
+      ],
+      "first_ms": 346.3,
+      "min_ms": 249.3,
+      "median_ms": 278.4,
+      "mean_ms": 291.3,
+      "stdev_ms": 49.8
     },
     {
       "name": "franchise_summary",
@@ -540,15 +573,15 @@
       "rows": 1,
       "result_hash": "32373124087c8dc0",
       "runs_ms": [
-        330.4,
-        158.0,
-        154.8
+        254.8,
+        157.0,
+        145.2
       ],
-      "first_ms": 330.4,
-      "min_ms": 154.8,
-      "median_ms": 158.0,
-      "mean_ms": 214.4,
-      "stdev_ms": 100.5
+      "first_ms": 254.8,
+      "min_ms": 145.2,
+      "median_ms": 157.0,
+      "mean_ms": 185.7,
+      "stdev_ms": 60.2
     },
     {
       "name": "franchise_movies",
@@ -562,15 +595,15 @@
       "rows": 8,
       "result_hash": "4ae410652273ae33",
       "runs_ms": [
-        433.4,
-        330.3,
-        358.3
+        456.0,
+        355.4,
+        348.7
       ],
-      "first_ms": 433.4,
-      "min_ms": 330.3,
-      "median_ms": 358.3,
-      "mean_ms": 374.0,
-      "stdev_ms": 53.3
+      "first_ms": 456.0,
+      "min_ms": 348.7,
+      "median_ms": 355.4,
+      "mean_ms": 386.7,
+      "stdev_ms": 60.1
     },
     {
       "name": "franchise_first_movie_pages",
@@ -584,15 +617,15 @@
       "rows": 4,
       "result_hash": "52e873e75b4b716d",
       "runs_ms": [
+        328.2,
         312.9,
-        249.8,
-        275.4
+        257.1
       ],
-      "first_ms": 312.9,
-      "min_ms": 249.8,
-      "median_ms": 275.4,
-      "mean_ms": 279.4,
-      "stdev_ms": 31.7
+      "first_ms": 328.2,
+      "min_ms": 257.1,
+      "median_ms": 312.9,
+      "mean_ms": 299.4,
+      "stdev_ms": 37.4
     },
     {
       "name": "franchise_unmerged_pages",
@@ -606,15 +639,15 @@
       "rows": 38,
       "result_hash": "d4b181b2f6d38057",
       "runs_ms": [
-        284.0,
-        223.5,
-        219.3
+        291.9,
+        232.0,
+        233.2
       ],
-      "first_ms": 284.0,
-      "min_ms": 219.3,
-      "median_ms": 223.5,
-      "mean_ms": 242.3,
-      "stdev_ms": 36.2
+      "first_ms": 291.9,
+      "min_ms": 232.0,
+      "median_ms": 233.2,
+      "mean_ms": 252.4,
+      "stdev_ms": 34.2
     },
     {
       "name": "field_provenance",
@@ -628,15 +661,15 @@
       "rows": 7,
       "result_hash": "52d0e8318c558325",
       "runs_ms": [
-        447.6,
-        363.7,
-        324.9
+        439.9,
+        370.9,
+        329.7
       ],
-      "first_ms": 447.6,
-      "min_ms": 324.9,
-      "median_ms": 363.7,
-      "mean_ms": 378.7,
-      "stdev_ms": 62.7
+      "first_ms": 439.9,
+      "min_ms": 329.7,
+      "median_ms": 370.9,
+      "mean_ms": 380.2,
+      "stdev_ms": 55.7
     },
     {
       "name": "selection_rules",
@@ -648,15 +681,15 @@
       "rows": 6,
       "result_hash": "e9aebb4098b27938",
       "runs_ms": [
-        142.4,
-        68.3,
-        63.0
+        122.0,
+        65.8,
+        63.5
       ],
-      "first_ms": 142.4,
-      "min_ms": 63.0,
-      "median_ms": 68.3,
-      "mean_ms": 91.2,
-      "stdev_ms": 44.4
+      "first_ms": 122.0,
+      "min_ms": 63.5,
+      "median_ms": 65.8,
+      "mean_ms": 83.8,
+      "stdev_ms": 33.1
     },
     {
       "name": "field_conflicts",
@@ -668,15 +701,15 @@
       "rows": 4,
       "result_hash": "b02753b55bd893a0",
       "runs_ms": [
-        622.6,
-        368.4,
-        379.4
+        646.2,
+        366.9,
+        346.6
       ],
-      "first_ms": 622.6,
-      "min_ms": 368.4,
-      "median_ms": 379.4,
-      "mean_ms": 456.8,
-      "stdev_ms": 143.7
+      "first_ms": 646.2,
+      "min_ms": 346.6,
+      "median_ms": 366.9,
+      "mean_ms": 453.2,
+      "stdev_ms": 167.4
     }
   ]
 }

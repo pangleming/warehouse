@@ -16,7 +16,8 @@ WAREHOUSE = os.environ.get("WAREHOUSE_DIR") or os.path.join(ROOT, "data", "full"
 # pandas stores integers with nulls as double and missing text as "",
 # so every column used by Spark is cast to its real type here.
 # Optimized tables written by optimize.py (plain Parquet folders, no Hive/Derby needed)
-OPTIMIZED = os.environ.get("OPTIMIZED_DIR") or os.path.join(ROOT, "data", "full", "optimized")
+OPTIMIZED = os.environ.get("OPTIMIZED_DIR") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "optimized")
 OPTIMIZED_TABLES = ["dim_movie", "fact_review", "bridge_movie_person", "bridge_movie_genre",
                     "agg_person_movies", "agg_person_participation", "agg_actor_pair",
                     "agg_director_actor", "agg_genre_actor_pair", "agg_genre_actor_trio"]
