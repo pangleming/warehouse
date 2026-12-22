@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电影数据仓库 · 三库查询平台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">M</div>
+    <div>
+      <h1>电影数据仓库查询平台</h1>
+      <p class="sub" id="scope-line">三库协同 · openGauss / Spark / Neo4j</p>
+    </div>
+  </div>
+  <div class="engines" id="engine-pills"></div>
+  <button class="ghost" id="btn-refresh" title="重新探测三端状态">刷新状态</button>
+</header>
+
+<nav class="views">
+  <button class="view-btn active" data-view="query">查询台</button>
+  <button class="view-btn" data-view="evidence">三端性能证据</button>
+  <button class="view-btn" data-view="overview">数仓概览</button>
+</nav>
+
+<main>
+  <!-- ============ 查询台 ============ -->
+  <section class="view active" id="view-query">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="content">
+      <div class="query-head">
+        <div>
+          <div class="crumb" id="q-crumb">按时间查询</div>
+          <h2 id="q-title">选择左侧查询</h2>
+          <p class="desc" id="q-desc">从左侧目录选择一类查询，填写参数后执行。查询结果只来自三端服务器。</p>
+        </div>
+        <div class="engine-map" id="engine-map"></div>
+      </div>
+
+      <form class="params" id="param-form"></form>
+
+      <div class="actions">
+        <button class="primary" id="btn-run">执行查询</button>
+        <span class="hint" id="run-hint">Ctrl / ⌘ + Enter 快速执行</span>
+      </div>
+
+      <div class="note-banner" id="q-note" hidden></div>
+
+      <div id="result-area"></div>
+    </div>
+  </section>
+
+  <!-- ============ 三端性能证据 ============ -->
+  <section class="view" id="view-evidence">
+    <div class="content wide">
+      <h2>三端已落盘的基准证据</h2>
+      <p class="desc">
+        下面是 A / B / C 三端在各自分支上跑出的基准文件，由后端直接读取后展示。
+        在线状态下切到「查询台」可以发起真实查询并对比本次耗时。
+      </p>
+      <div id="evidence-area"></div>
+    </div>
+  </section>
+
+  <!-- ============ 数仓概览 ============ -->
+  <section class="view" id="view-overview">
+    <div class="content wide">
+      <h2>数仓快照概览</h2>
+      <p class="desc" id="overview-desc">13 张表构成的数据仓库快照，三端装载自同一份 parquet。</p>
+      <div id="overview-area"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>查询结果全部来自 openGauss / Spark / Neo4j 三端服务，应用层不做本地数据计算。</span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
