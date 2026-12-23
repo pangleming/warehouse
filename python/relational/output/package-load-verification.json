@@ -3,47 +3,43 @@
     "movie": 45517,
     "product": 173120,
     "person": 280594,
-    "reviewer": 18092,
-    "review": 22152,
+    "reviewer": 889176,
+    "review": 5393448,
     "product_movie": 90092,
     "movie_person": 781252,
     "person_alias": 281088,
-    "review_mapping": 22152,
-    "source_record": 22657,
+    "review_mapping": 5393448,
+    "source_record": 5449391,
     "field_assertion": 320336,
     "field_selection": 181476,
     "merge_decision": 126979
   },
   "reference_checks": [
     {
-      "movie_id": "tt0438488",
+      "movie_id": "tt0034583",
       "matched": true
     },
     {
-      "movie_id": "tt1477715",
+      "movie_id": "tt0407887",
       "matched": true
     },
     {
-      "movie_id": "tt0387564",
+      "movie_id": "tt0059742",
       "matched": true
     },
     {
-      "movie_id": "tt1650062",
+      "movie_id": "tt0320661",
       "matched": true
     },
     {
-      "movie_id": "tt0067992",
-      "matched": true
-    },
-    {
-      "movie_id": "tt0002130",
+      "movie_id": "tt0110912",
       "matched": true
     }
   ],
-  "eligible_score_count": 12129,
-  "eligible_score_sum": 49836.0,
+  "eligible_score_count": 3554402,
+  "eligible_score_sum": 14458586.0,
   "status": "passed",
-  "fingerprint": "b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f",
+  "fingerprint": "2faec50f4973e3c6a780a193f3c928af2a0543c420e7fe7e17e68d24e1d9b6b9",
   "already_built": false,
-  "elapsed_seconds": 16.53
+  "elapsed_seconds": 306.87
 }

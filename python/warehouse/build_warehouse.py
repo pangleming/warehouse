@@ -8,7 +8,7 @@
 输出：data/full/warehouse/<table>.parquet + _manifest.json
 
 为支持"小批量验证"，提供 --review-max-lines 与 --source-html-limit 两个截断参数，
-默认值即可在十分钟内跑完；正式全量时把它们设为 0（不限）。
+默认 0 表示全量；需要快速验证时显式传一个小值即可。
 """
 
 from __future__ import annotations
@@ -136,15 +136,31 @@ NUMERIC = {
 BOOLS = {
     "product_movie": {"supports_bundle"},
 }
+# 需要固定成可空整型的列：分块写 parquet 时，某个 chunk 全有值、另一个 chunk 有缺值
+# 会让 pandas 把同一列判成 int64 / double 两种类型，pyarrow 合并时 schema 不一致直接报错
+INTEGER = {
+    "review": {"review_time"},
+}
 
 
 def write_table(name: str, records: list[dict], out_dir: str) -> dict:
     """按 schema 列顺序写 parquet，返回 {rows, path}。"""
+    df = _frame(name, records)
+    path = os.path.join(out_dir, f"{name}.parquet")
+    df.to_parquet(path, index=False, engine="pyarrow")
+    return {"rows": int(len(df)), "path": path}
+
+
+def _frame(name: str, records: list[dict]) -> pd.DataFrame:
+    """把记录列表转成符合 schema 的 DataFrame（列顺序、数值列、布尔列统一）。"""
     cols = columns(name)
     df = pd.DataFrame(records, columns=cols)
     for c in NUMERIC.get(name, ()):
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors="coerce")
+    for c in INTEGER.get(name, ()):
+        if c in df.columns and len(df.columns):
+            df[c] = df[c].astype("Int64")
     for c in BOOLS.get(name, ()):
         if c in df.columns:
             df[c] = df[c].astype("boolean")
@@ -153,9 +169,50 @@ def write_table(name: str, records: list[dict], out_dir: str) -> dict:
         if c in NUMERIC.get(name, ()) or c in BOOLS.get(name, ()):
             continue
         df[c] = df[c].map(lambda x: "" if x is None else str(x))
-    path = os.path.join(out_dir, f"{name}.parquet")
-    df.to_parquet(path, index=False, engine="pyarrow")
-    return {"rows": int(len(df)), "path": path}
+    return df
+
+
+class TableWriter:
+    """分块写 parquet：百万级行时避免把全部 dict 常驻内存（全量评论 791 万条会 OOM）。"""
+
+    def __init__(self, name: str, out_dir: str, chunk_rows: int = 200_000):
+        self.name = name
+        self.out_dir = out_dir
+        self.chunk_rows = chunk_rows
+        self.buffer: list[dict] = []
+        self.parts: list[str] = []
+        self.rows = 0
+
+    def append(self, record: dict) -> None:
+        self.buffer.append(record)
+        if len(self.buffer) >= self.chunk_rows:
+            self.flush()
+
+    def flush(self) -> None:
+        if not self.buffer:
+            return
+        df = _frame(self.name, self.buffer)
+        path = os.path.join(self.out_dir, f"{self.name}.part-{len(self.parts):04d}.parquet")
+        df.to_parquet(path, index=False, engine="pyarrow")
+        self.parts.append(path)
+        self.rows += int(len(df))
+        self.buffer = []
+
+    def finish(self) -> dict:
+        """把分块合并成 <name>.parquet，返回 {rows, path}。"""
+        self.flush()
+        target = os.path.join(self.out_dir, f"{self.name}.parquet")
+        if len(self.parts) == 1:
+            os.replace(self.parts[0], target)
+        elif self.parts:
+            import pyarrow.parquet as pq
+            with pq.ParquetWriter(target, pq.read_schema(self.parts[0])) as writer:
+                for path in self.parts:
+                    writer.write_table(pq.read_table(path))
+                    os.remove(path)
+        else:
+            _frame(self.name, []).to_parquet(target, index=False, engine="pyarrow")
+        return {"rows": self.rows, "path": target}
 
 
 # ---------------------------------------------------------------------------
@@ -281,15 +338,19 @@ def parse_review_blocks(path: str, max_lines: int = 0):
             yield block, start_line, "\n".join(raw_lines)
 
 
-def build_reviews(max_lines: int):
-    """构建 reviewer / review / review_mapping 以及评论块源记录。"""
+def build_reviews(max_lines: int, source_writer: TableWriter, out_dir: str):
+    """构建 reviewer / review / review_mapping 以及评论块源记录。
+
+    review 与 review_mapping 是全库最大的两张表（全量约 791 万行），
+    按块流式落盘，只把 reviewer 维度留在内存里。
+    """
     reviewers: dict[str, dict] = {}
-    reviews: list[dict] = []
-    mappings: list[dict] = []
-    source_records: list[dict] = []
+    reviews = TableWriter("review", out_dir)
+    mappings = TableWriter("review_mapping", out_dir)
     seen_review: set[str] = set()
     file_mtime = mtime_iso(REVIEW_FILE)
     file_rel = os.path.relpath(REVIEW_FILE, ROOT)
+    blocks = 0
 
     for block, start_line, raw in parse_review_blocks(REVIEW_FILE, max_lines):
         product_id = (block.get("product/productId") or "").strip()
@@ -297,6 +358,10 @@ def build_reviews(max_lines: int):
         t = to_int(block.get("review/time"))
         if not product_id or not user_id:
             continue
+
+        blocks += 1
+        if blocks % 500_000 == 0:
+            print(f"  评论块 {blocks:,} 已处理", flush=True)
 
         reviewer_id = sid("rvw", user_id)
         name = (block.get("review/profileName") or "").strip()
@@ -343,7 +408,7 @@ def build_reviews(max_lines: int):
             "reviewer_id": reviewer_id,
             "match_evidence": f"asin+user+time;line:{start_line}",
         })
-        source_records.append({
+        source_writer.append({
             "source_record_id": source_record_id,
             "source_type": "amazon_review",
             "source_uri": file_rel,
@@ -353,7 +418,7 @@ def build_reviews(max_lines: int):
             "entity_hint": product_id,
         })
 
-    return list(reviewers.values()), reviews, mappings, source_records
+    return list(reviewers.values()), reviews, mappings
 
 
 # ---------------------------------------------------------------------------
@@ -363,10 +428,10 @@ def build_reviews(max_lines: int):
 def main() -> None:
     ap = argparse.ArgumentParser(description="构建数据仓库 parquet 表")
     ap.add_argument("--out-dir", default=DEFAULT_OUT)
-    ap.add_argument("--review-max-lines", type=int, default=200000,
-                    help="评论文件最大读取行数；0 表示全量")
-    ap.add_argument("--source-html-limit", type=int, default=500,
-                    help="计算哈希的原始网页数量上限；0 表示全量")
+    ap.add_argument("--review-max-lines", type=int, default=0,
+                    help="评论文件最大读取行数；0 表示全量（默认）")
+    ap.add_argument("--source-html-limit", type=int, default=0,
+                    help="计算哈希的原始网页数量上限；0 表示全量（默认）")
     args = ap.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
@@ -541,18 +606,21 @@ def main() -> None:
     print(f"movie_person={manifest['movie_person']['rows']}", flush=True)
 
     # ---- Reviewer / Review / ReviewMapping ----
-    reviewer_rows, review_rows, mapping_rows, review_sources = build_reviews(
-        args.review_max_lines)
-    source_records.extend(review_sources)
+    # 评论块源记录与 html 源记录同属 source_record，共用同一个分块写入器
+    source_writer = TableWriter("source_record", args.out_dir)
+    for record in source_records:
+        source_writer.append(record)
+    reviewer_rows, review_writer, mapping_writer = build_reviews(
+        args.review_max_lines, source_writer, args.out_dir)
     manifest["reviewer"] = write_table("reviewer", reviewer_rows, args.out_dir)
-    manifest["review"] = write_table("review", review_rows, args.out_dir)
-    manifest["review_mapping"] = write_table("review_mapping", mapping_rows, args.out_dir)
+    manifest["review"] = review_writer.finish()
+    manifest["review_mapping"] = mapping_writer.finish()
     print(f"reviewer={manifest['reviewer']['rows']} "
           f"review={manifest['review']['rows']} "
           f"review_mapping={manifest['review_mapping']['rows']}", flush=True)
 
     # ---- SourceRecord 落盘（含 html 子集 + 评论块）----
-    manifest["source_record"] = write_table("source_record", source_records, args.out_dir)
+    manifest["source_record"] = source_writer.finish()
     print(f"source_record={manifest['source_record']['rows']}", flush=True)
 
     # ---- FieldAssertion / FieldSelection ----

@@ -15,6 +15,7 @@ import json
 import math
 import os
 import sys
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -29,6 +30,7 @@ from app import engine_remote as engines         # noqa: E402
 
 WEB_DIR = _HERE / "web"
 MANIFEST = _ROOT / "data" / "full" / "warehouse" / "_manifest.json"
+VERIFY = _ROOT / "artifacts" / "query-verify.json"      # 55 条查询三端实测记录
 
 # 三端已经产出的基准证据文件（仅用于展示，不参与查询计算）
 EVIDENCE = {
@@ -153,6 +155,47 @@ def api_query(payload: dict) -> tuple[int, dict]:
     }
 
 
+def api_performance() -> dict:
+    """三种存储模型的执行时间（数值 + 图表数据源）：读 55 条验收记录。"""
+    if not VERIFY.exists():
+        return {"error": "尚未生成 artifacts/query-verify.json"}
+    try:
+        raw = json.loads(VERIFY.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+    items, samples = [], {}
+    for row in raw:
+        entry = {"id": row.get("id"), "title": row.get("title"), "engines": {}}
+        for key in ("A", "B", "C"):
+            res = (row.get("engines") or {}).get(key) or {}
+            ok = res.get("status") == "ok"
+            ms = res.get("wall_ms")
+            entry["engines"][key] = {
+                "status": res.get("status") or "unknown",
+                "ms": round(float(ms), 1) if ok and ms is not None else None,
+                "rows": res.get("row_count") if ok else None,
+            }
+            if entry["engines"][key]["ms"] is not None:
+                samples.setdefault(key, []).append(entry["engines"][key]["ms"])
+        items.append(entry)
+
+    summary = {}
+    for key, values in samples.items():
+        values.sort()
+        mid = values[len(values) // 2] if len(values) % 2 else \
+            (values[len(values) // 2 - 1] + values[len(values) // 2]) / 2
+        summary[key] = {"ok": len(values), "min": values[0],
+                        "median": round(mid, 1), "max": values[-1]}
+
+    return {
+        "source": "artifacts/query-verify.json",
+        "generated_at": datetime.fromtimestamp(VERIFY.stat().st_mtime).strftime("%Y-%m-%d %H:%M"),
+        "summary": summary,
+        "queries": items,
+    }
+
+
 def api_evidence() -> dict:
     """汇总三端已落盘的基准/证据文件，供前端性能对比页展示。"""
     out = {}
@@ -222,6 +265,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, engines.health_all(force=True))
             if path == "/api/evidence":
                 return self.send_json(200, api_evidence())
+            if path == "/api/performance":
+                return self.send_json(200, api_performance())
             if path == "/api/query":
                 query = {k: v[0] for k, v in parse_qs(url.query).items() if v}
                 qid = query.pop("query_id", "")

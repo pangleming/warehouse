@@ -50,12 +50,30 @@ class Engine:
             self.prepared.add(variant)
         return self.spark
 
+    def reset(self):
+        """丢弃当前会话：本地模式 executor 心跳中断后会话已不可用，只能重建。"""
+        spark, self.spark = self.spark, None
+        self.prepared = set()
+        if spark is not None:
+            try:
+                spark.stop()
+            except Exception:
+                pass
+
 
 ENGINE = Engine()
 
 
 def _clean(params):
     return {k: v for k, v in (params or {}).items() if v is not None and v != ""}
+
+
+def _is_dead_session(error):
+    """判断是否为本地模式 Spark 会话已死的错误（executor 心跳中断 / RPC 断开）。"""
+    text = f"{type(error).__name__}: {error}"
+    return any(sign in text for sign in
+               ("Connection refused", "heartbeats to driver", "RpcEndpointNotFoundException",
+                "SparkException: Job aborted", "Lost task"))
 
 
 def run_query(query_id, params, variant):
@@ -67,15 +85,28 @@ def run_query(query_id, params, variant):
     if is_lineage:
         variant = "baseline"
 
-    with LOCK:  # Spark 会话同一时刻只跑一个作业，避免多线程互相干扰
-        spark = ENGINE.session(variant)
-        started = time.perf_counter()
-        if is_lineage:
-            result = lineage.run(spark, query_id, **params)
-            elapsed = (time.perf_counter() - started) * 1000
-        else:
-            result = queries.run(spark, query_id, mode=variant, **params)
-            elapsed = result["ms"]
+    def execute():
+        with LOCK:  # Spark 会话同一时刻只跑一个作业，避免多线程互相干扰
+            spark = ENGINE.session(variant)
+            started = time.perf_counter()
+            if is_lineage:
+                result = lineage.run(spark, query_id, **params)
+                elapsed = (time.perf_counter() - started) * 1000
+            else:
+                result = queries.run(spark, query_id, mode=variant, **params)
+                elapsed = result["ms"]
+        return result, elapsed
+
+    try:
+        result, elapsed = execute()
+    except Exception as error:
+        if not _is_dead_session(error):
+            raise
+        # 会话已死：重建会话后重试一次，避免演示中途直接 503
+        sys.stderr.write(f"[spark-api] session lost ({error}), rebuilding\n")
+        with LOCK:
+            ENGINE.reset()
+        result, elapsed = execute()
 
     body = {
         "engine": "spark",

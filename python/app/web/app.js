@@ -27,6 +27,21 @@ function fmt(value) {
   return String(value);
 }
 
+/* 某一列是否数值列：用于让表头与单元格采用同一种对齐方式 */
+function numericColumns(rows, cols) {
+  const out = {};
+  cols.forEach((c) => {
+    let seen = false;
+    out[c] = rows.every((r) => {
+      const v = r[c];
+      if (v === null || v === undefined) return true;
+      if (typeof v === "number") { seen = true; return true; }
+      return false;
+    }) && seen;
+  });
+  return out;
+}
+
 async function api(path, options) {
   const resp = await fetch(path, options);
   const data = await resp.json().catch(() => ({}));
@@ -187,6 +202,112 @@ async function runQuery() {
   }
 }
 
+/* ------------------------------ 图表（纯 SVG，不依赖第三方库） ------------------------------ */
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SERIES_COLOR = { A: "#2f6bff", B: "#e8873a", C: "#12805c" };
+
+function svgNode(tag, attrs, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, String(v)));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function legend(keys) {
+  const box = el("div", "legend");
+  keys.forEach((k) => {
+    const item = el("span");
+    const dot = el("i");
+    dot.style.background = SERIES_COLOR[k];
+    item.appendChild(dot);
+    item.appendChild(document.createTextNode(ENGINE_LABEL[k]));
+    box.appendChild(item);
+  });
+  return box;
+}
+
+/* 单次查询：三端耗时横向条形图，条形右侧标注实测毫秒 */
+function timingChart(results) {
+  const card = el("div", "chart-card");
+  card.appendChild(el("h3", null, "本次查询执行时间"));
+  card.appendChild(el("p", "chart-sub", "三种存储模型的客户端往返耗时（数值已标在条形右侧）"));
+
+  const keys = ENGINE_ORDER.filter((k) => results[k] && results[k].status === "ok"
+    && results[k].wall_ms !== undefined && results[k].wall_ms !== null);
+  if (!keys.length) {
+    card.appendChild(el("div", "empty", "本次没有引擎返回可计时的结果"));
+    return card;
+  }
+
+  const width = 900, labelW = 46, valueW = 84, barH = 20, gap = 10;
+  const height = keys.length * (barH + gap) + 4;
+  const plotW = width - labelW - valueW;
+  const max = Math.max(...keys.map((k) => Number(results[k].wall_ms))) || 1;
+  const svg = svgNode("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", height, role: "img" });
+
+  keys.forEach((k, i) => {
+    const ms = Number(results[k].wall_ms);
+    const y = i * (barH + gap);
+    svg.appendChild(svgNode("text", { x: 0, y: y + barH * 0.72, "font-size": 12, fill: "#475467" }, k));
+    const w = Math.max(2, (plotW * ms) / max);
+    const rect = svgNode("rect", { x: labelW, y, width: w, height: barH, rx: 3,
+      fill: SERIES_COLOR[k], opacity: 0.9 });
+    rect.appendChild(svgNode("title", {}, `${ENGINE_LABEL[k]} · ${ms.toFixed(1)} ms`));
+    svg.appendChild(rect);
+    svg.appendChild(svgNode("text", { x: labelW + w + 8, y: y + barH * 0.72,
+      "font-size": 12, fill: "#1a1d23" }, `${ms.toFixed(1)} ms`));
+  });
+
+  card.appendChild(svg);
+  card.appendChild(legend(keys));
+  return card;
+}
+
+/* 55 条查询 × 三端：纵向分组柱状图，纵轴对数刻度（1ms 起），便于同时看 10ms 与 27s */
+function perfChart(queries) {
+  const keys = ENGINE_ORDER;
+  const groupW = 19, barW = 4, plotH = 200, top = 22, left = 48, bottom = 56;
+  const plotW = queries.length * groupW;
+  const width = left + plotW + 12;
+  const height = top + plotH + bottom;
+  const values = [];
+  queries.forEach((q) => keys.forEach((k) => {
+    const ms = q.engines[k].ms;
+    if (ms) values.push(ms);
+  }));
+  const maxMs = Math.max(100, ...values);
+  const scale = (ms) => Math.log10(Math.max(ms, 1)) / Math.log10(maxMs);
+  const svg = svgNode("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "img" });
+
+  [1, 10, 100, 1000, 10000].filter((t) => t <= maxMs * 1.2).forEach((t) => {
+    const y = top + plotH - plotH * scale(t);
+    svg.appendChild(svgNode("line", { x1: left, y1: y, x2: left + plotW, y2: y,
+      stroke: "#eef1f5", "stroke-width": 1 }));
+    svg.appendChild(svgNode("text", { x: left - 8, y: y + 3, "font-size": 10,
+      fill: "#98a2b3", "text-anchor": "end" }, t >= 1000 ? `${t / 1000}s` : `${t}ms`));
+  });
+
+  queries.forEach((q, i) => {
+    const gx = left + i * groupW;
+    keys.forEach((k, j) => {
+      const ms = q.engines[k].ms;
+      if (!ms) return;
+      const h = Math.max(1.5, plotH * scale(ms));
+      const rect = svgNode("rect", { x: gx + j * (barW + 1), y: top + plotH - h,
+        width: barW, height: h, rx: 1, fill: SERIES_COLOR[k], opacity: 0.88 });
+      rect.appendChild(svgNode("title", {}, `${q.id} ${ENGINE_LABEL[k]} · ${ms} ms`));
+      svg.appendChild(rect);
+    });
+    const label = svgNode("text", { x: gx + groupW / 2 - 2, y: top + plotH + 12,
+      "font-size": 9, fill: "#667085", transform: `rotate(-60 ${gx + groupW / 2 - 2} ${top + plotH + 12})` }, q.id);
+    svg.appendChild(label);
+  });
+
+  const box = el("div", "chart-scroll");
+  box.appendChild(svg);
+  return box;
+}
+
 /* ------------------------------ 结果渲染 ------------------------------ */
 function renderResults(data) {
   const area = $("#result-area");
@@ -216,6 +337,7 @@ function renderResults(data) {
     row.appendChild(card);
   });
   area.appendChild(row);
+  area.appendChild(timingChart(data.results));
 
   // 标签页
   const available = ENGINE_ORDER.filter((k) => data.results[k] && data.results[k].status === "ok");
@@ -250,11 +372,12 @@ function renderTable(rows, res) {
 
   const cols = [];
   rows.forEach((r) => Object.keys(r).forEach((k) => { if (!cols.includes(k)) cols.push(k); }));
+  const numeric = numericColumns(rows, cols);
 
   const table = el("table", "data");
   const thead = el("thead");
   const trh = el("tr");
-  cols.forEach((c) => trh.appendChild(el("th", null, c)));
+  cols.forEach((c) => trh.appendChild(el("th", numeric[c] ? "num" : null, c)));
   thead.appendChild(trh);
   table.appendChild(thead);
 
@@ -318,11 +441,12 @@ function renderEvidence(data) {
           table.forEach((r) => Object.keys(r).forEach((k) => {
             if (!cols.includes(k) && (typeof r[k] !== "object" || r[k] === null)) cols.push(k);
           }));
+          const numeric = numericColumns(table, cols);
           const box = el("div", "tablewrap");
           const elTable = el("table", "data");
           const thead = el("thead");
           const trh = el("tr");
-          cols.forEach((c) => trh.appendChild(el("th", null, c)));
+          cols.forEach((c) => trh.appendChild(el("th", numeric[c] ? "num" : null, c)));
           thead.appendChild(trh);
           elTable.appendChild(thead);
           const tbody = el("tbody");
@@ -383,6 +507,60 @@ function renderOverview() {
   area.appendChild(enginesBox);
 }
 
+/* ------------------------------ 性能对比 ------------------------------ */
+async function renderPerformance() {
+  const area = $("#perf-area");
+  area.innerHTML = "";
+  let data;
+  try {
+    data = await api("/api/performance");
+  } catch (err) {
+    area.appendChild(el("div", "empty", err.message));
+    return;
+  }
+  if (data.error) {
+    area.appendChild(el("div", "empty", data.error));
+    return;
+  }
+
+  $("#perf-desc").textContent =
+    `同一份 parquet 快照、同一批 ${data.queries.length} 条查询，在 openGauss / Spark / Neo4j 三端的实测耗时` +
+    `（数据源 ${data.source}，记录于 ${data.generated_at}）。`;
+
+  const cards = el("div", "stat-row");
+  ENGINE_ORDER.forEach((k) => {
+    const s = data.summary[k];
+    const card = el("div", "stat");
+    card.appendChild(el("div", "k", `${ENGINE_LABEL[k]} · 中位耗时`));
+    card.appendChild(el("div", "v", s ? `${Number(s.median).toLocaleString()} ms` : "—"));
+    card.appendChild(el("div", "k", s
+      ? `可用 ${s.ok}/${data.queries.length} 条 · 最快 ${s.min} ms · 最慢 ${s.max} ms`
+      : "无可用记录"));
+    cards.appendChild(card);
+  });
+  area.appendChild(cards);
+
+  const chart = el("div", "chart-card");
+  chart.appendChild(el("h3", null, "逐条查询三端执行时间"));
+  chart.appendChild(el("p", "chart-sub", "纵轴为对数刻度（1ms 起），悬停柱体可见精确毫秒；某端缺柱表示该端没有语义等价的查询。"));
+  chart.appendChild(perfChart(data.queries));
+  chart.appendChild(legend(ENGINE_ORDER));
+  area.appendChild(chart);
+
+  const tableCard = el("div", "chart-card");
+  tableCard.appendChild(el("h3", null, "数值明细"));
+  tableCard.appendChild(el("p", "chart-sub", "单位毫秒（ms），客户端往返耗时；— 表示该端无此查询或未返回。"));
+  const rows = data.queries.map((q) => ({
+    查询: q.id,
+    标题: q.title,
+    "A · openGauss": q.engines.A.ms,
+    "B · Spark": q.engines.B.ms,
+    "C · Neo4j": q.engines.C.ms,
+  }));
+  tableCard.appendChild(renderTable(rows, { row_count: rows.length }));
+  area.appendChild(tableCard);
+}
+
 /* ------------------------------ 启动 ------------------------------ */
 async function boot() {
   try {
@@ -411,6 +589,7 @@ async function boot() {
           $("#evidence-area").appendChild(el("div", "empty", err.message));
         }
       }
+      if (btn.dataset.view === "perf") renderPerformance();
     });
   });
 

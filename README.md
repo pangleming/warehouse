@@ -1,7 +1,8 @@
 # Amazon Movies & TV 数据仓库流水线
 
 从 Amazon 商品页原始 HTML 与 IMDb 原始数据集出发，经过解析、电影分类、IMDb 匹配、人员投影，
-最终生成一组可直接用于图数据库 / 应用层计算的 **parquet 数仓表**。
+最终生成一组可直接用于图数据库 / 应用层计算的 **parquet 数仓表**，并接入 **A（关系型）/ B（Spark）/ C（Neo4j）**
+三个查询子系统与统一 Web 应用。
 
 整条链路一条命令跑通，各阶段也可单独执行。
 
@@ -12,6 +13,7 @@
 ```
 .
 ├── requirements.txt
+├── queries.md                  # 55 条查询规格（A/B/C 三端落地清单）
 ├── data/
 │   ├── raw/                     # 输入：IMDb 原始数据集 + 原始评论
 │   │   ├── title.basics.tsv.gz
@@ -23,7 +25,10 @@
 │   │   └── <2位前缀>/<ASIN>.html.gz
 │   └── full/
 │       ├── out/                 # 中间产物（csv/jsonl/pkl）
-│       └── warehouse/           # 输出：parquet 数仓表
+│       └── warehouse/           # 输出：parquet 数仓表（A/B/C 三端共享输入）
+├── artifacts/
+│   ├── query-coverage.md       # 55 条查询的三端落地实测清单
+│   └── query-verify.json        # 验收原始证据（行数/耗时）
 └── python/
     ├── run_pipeline.py          # 端到端编排入口
     ├── pipeline/config.py       # 集中路径配置
@@ -31,13 +36,41 @@
     │   └── scripts/
     │       ├── parse_pages.py   # 1. 解析网页
     │       ├── classify.py      # 2. 电影分类
-    │       ├── imdb_index.py    # 3. IMDb 标题索引
-    │       ├── match_imdb.py    # 4. IMDb 匹配
+    │       ├── imdb_index.py   # 3. IMDb 标题索引
+    │       ├── match_imdb.py   # 4. IMDb 匹配
     │       ├── link_people.py   # 5. 人员投影
     │       └── common.py        # 公共文本/标题/人名工具
-    └── warehouse/
-        ├── schema.py            # 13 张表的列定义（单一事实来源）
-        └── build_warehouse.py   # 6. 生成 parquet
+    ├── warehouse/
+    │   ├── schema.py            # 13 张表的列定义（单一事实来源）
+    │   └── build_warehouse.py   # 6. 生成 parquet
+    │
+    ├── relational/             # A 端：关系型（openGauss 协议，本机以 PG16 执行）
+    │   └── warehouse/
+    │       ├── package_api.py    # FastAPI 查询服务（端口 8001）
+    │       ├── package_queries.py
+    │       ├── advanced_queries.py
+    │       ├── load_package.py # 把 warehouse parquet 装进 PG
+    │       └── prepare_package.py
+    │
+    ├── spark/                   # B 端：Apache Spark 4.0
+    │   ├── common.py            # SparkSession 与表注册
+    │   ├── queries.py            # 应用查询（baseline / optimized）
+    │   ├── lineage.py           # 血缘与质量查询
+    │   ├── optimize.py           # 构建优化表
+    │   ├── benchmark.py         # 基准
+    │   └── server.py            # HTTP 外壳（端口 8002）
+    │
+    ├── graph_c/                 # C 端：Neo4j 5.26
+    │   ├── load_graph.py        # parquet -> Neo4j
+    │   ├── queries.py           # Cypher 查询
+    │   └── api.py               # HTTP 查询服务（端口 8003）
+    │
+    └── app/                     # 统一 Web 应用（端口 8088）
+        ├── catalog.py           # 55 条查询的三端映射表
+        ├── engine_remote.py    # A/B/C 远端适配器（只走 HTTP）
+        ├── server.py            # 后端网关 + 静态前端
+        ├── verify_queries.py    # 逐条验收脚本
+        └── web/                 # 前端（index.html / app.js / style.css）
 ```
 
 > 原始数据与派生产物体积较大，默认被 `.gitignore` 排除，需自行准备。
@@ -381,7 +414,102 @@ movie_person -> movie.movie_id / person.person_id
 
 ---
 
-## 8. 常见问题
+## 8. 部署与启动服务
+
+整套系统由 **4 个进程**组成，全部监听本机回环地址。任何一个查询都先经应用层网关，再由网关
+转发给 A/B/C 三端之一；应用层不直读 parquet。
+
+### 8.1 端口一览
+
+| 进程 | 端口 | 角色 |
+|---|---|---|
+| A 端数据库容器 `mm-a-db` | 15433（PG 协议） | openGauss 协议兼容执行引擎（本机用 PostgreSQL 16） |
+| A 端查询服务（FastAPI） | 8001 | `POST /query` |
+| B 端 Spark 查询服务 | 8002 | `POST /query`（首次请求才拉起 SparkSession） |
+| C 端 Neo4j 容器 `mm-c-neo4j` | 7474（HTTP）/ 7687（Bolt） | 图数据库 |
+| C 端查询服务 | 8003 | `GET /query/<name>` |
+| 统一 Web 应用 | 8088 | 前端 + 网关，浏览器入口 |
+
+### 8.2 前置条件
+
+```bash
+# 1. Python 依赖（流水线 + 三端查询服务）
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pip install psycopg2-binary fastapi uvicorn pyspark==4.0.0 neo4j vaderSentiment pandas bs4 lxml
+
+# 2. Docker（本机需能拉镜像；若默认源损坏改用 docker.m.daocloud.io）
+docker --version
+```
+
+> **A 端引擎如实说明**：课程要求 A 端为 openGauss，但 openGauss 官方镜像只有 x86_64，ARM Mac 无法
+> 直接运行。本机以 **PostgreSQL 16 作为 openGauss 的协议兼容执行引擎**，表结构、SQL 语法、HTTP
+> 契约、查询名与参数全部一致。x86 环境部署真 openGauss 时跑同一套 `python/relational/warehouse/`
+> 代码即可，不需要改查询。
+
+### 8.3 一次性数据装载（已装过可跳过）
+
+```bash
+# ① A 端：起 PostgreSQL 容器并装载 dw_a_v2
+docker run -d --name mm-a-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_INITDB_ARGS=-E UTF8 \
+  -p 15433:5432 postgres:16
+cd python/relational
+python3 -m warehouse.prepare_package          # 生成装载清单（默认读 data/full/warehouse）
+python3 -m warehouse.load_package             # 建 src_a_v2 / dw_a_v2 并 COPY 装载
+
+# ② C 端：起 Neo4j 容器并装载图数据
+docker run -d --name mm-c-neo4j -e NEO4J_AUTH=neo4j/mmC2026pass \
+  -p 7474:7474 -p 7687:7687 docker.m.daocloud.io/library/neo4j:5.26-community
+cd python/graph_c
+NEO4J_PASSWORD=mmC2026pass python3 load_graph.py \
+  --warehouse ../../data/full/warehouse --report /tmp/c_load_report.json
+
+# ③ B 端无需装载：Spark 直接读 data/full/warehouse 的 parquet。
+#    若要跑 optimized 变体，先构建优化表（约 18s）：
+cd python/spark && python3 optimize.py
+```
+
+### 8.4 日常启动（四个终端）
+
+```bash
+# 终端 1 —— A 端查询服务
+docker start mm-a-db
+cd python/relational && python3 -m uvicorn warehouse.package_api:app --port 8001
+
+# 终端 2 —— B 端 Spark 查询服务
+python3 python/spark/server.py
+
+# 终端 3 —— C 端查询服务
+docker start mm-c-neo4j
+NEO4J_PASSWORD=mmC2026pass python3 python/graph_c/api.py
+
+# 终端 4 —— 统一 Web 应用
+python3 python/app/server.py            # 默认 http://127.0.0.1:8088
+```
+
+### 8.5 启动后自检
+
+```bash
+# 三端健康检查（应全部返回 ok）
+curl -s http://127.0.0.1:8001/health
+curl -s http://127.0.0.1:8002/health
+curl -s http://127.0.0.1:8003/health
+
+# 应用层网关（queries 应返回 55，engines 三端 online 均为 true）
+curl -s http://127.0.0.1:8088/api/meta
+curl -s http://127.0.0.1:8088/api/engines
+
+# 逐条验收 55 条查询（结果写入 artifacts/query-verify.json）
+cd python/app && python3 verify_queries.py
+```
+
+> **常见坑**：B 端 `server.py` 是懒启动，`/health` 不触发 Spark 构建，只有第一次 `POST /query`
+> 才会拉起 SparkSession（约 1~2s），属正常现象。改完 B 端代码必须 `lsof -ti tcp:8002 | xargs kill`
+> 后再重启，否则跑的还是旧进程。
+
+---
+
+## 9. 常见问题
 
 - **`SyntaxError: Non-ASCII character ... no encoding declared`**
   说明 `python` 指向了 Python 2。本流水线需要 Python 3，请改用 `python3`（或 `python3.10+`）。
@@ -397,10 +525,21 @@ movie_person -> movie.movie_id / person.person_id
   先用 `--review-max-lines 200000` 验证，正式运行设为 `0`。
 - **IMDb 索引构建慢**
   `imdb_index` 需扫描 `title.basics`（千万级行），耗时约 1~2 分钟，属正常。
+- **某一端 `/health` 连不上 / 8088 返回旧目录**
+  先 `docker ps` 看两个容器是否在跑；再 `lsof -ti tcp:8001,8002,8003,8088` 找旧进程并 kill 后重启。
+- **A 端 55 条查询里 V03 / L01 报不支持**
+  这是预期：V03（VADER 情绪打分）与 L01（ETL 漏斗）只在 B/C 端数据层实现，A 端按契约返回
+  `NOT_IMPLEMENTED`，应用层会自动挑有该查询的端执行。详见 `artifacts/query-coverage.md`。
+- **B 端 optimized 变体报表不存在**
+  先跑 `python3 python/spark/optimize.py` 生成 `python/spark/optimized/`（产物可再生成，已入 .gitignore）。
+- **B 端查询报 `HTTP 503 ConnectionRefusedError [Errno 61]`，但 `/health` 还是 200**
+  典型的 Spark Executor 心跳断开僵尸状态。`tail /tmp/b_server.log | grep -i heartbeat` 看到
+  `unable to send heartbeats to driver more than 60 times` 即可确诊。直接重启 B 端：
+  `lsof -ti tcp:8002 | xargs kill -9 && python3 python/spark/server.py`，约 1 分钟恢复。
 
 ---
 
-## 9. 设计要点
+## 10. 设计要点
 
 - **电影判定可解释**：分类阶段按类目、导演/演员/时长/IMDb 评分等特征加权打分，输出
   分数、结论与理由；三无商品直接淘汰。

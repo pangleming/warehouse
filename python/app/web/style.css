@@ -160,11 +160,24 @@ table.data th {
 }
 table.data tr:hover td { background: #fafbff; }
 table.data td.num { font-variant-numeric: tabular-nums; text-align: right; }
+table.data th.num { text-align: right; }
 .empty {
   padding: 34px; text-align: center; color: var(--muted); background: var(--panel);
   border: 1px dashed var(--line); border-radius: 10px;
 }
 .rowmeta { font-size: 12px; color: var(--muted); margin: 8px 2px; display: flex; gap: 16px; flex-wrap: wrap; }
+
+/* ---------------- 图表 ---------------- */
+.chart-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; margin-bottom: 16px;
+}
+.chart-card h3 { margin: 0 0 2px; font-size: 14px; }
+.chart-sub { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+.chart-scroll { overflow-x: auto; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: #475467; margin-top: 8px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
 
 /* ---------------- 证据 / 概览 ---------------- */
 .ev-block { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
@@ -186,4 +199,5 @@ details summary { cursor: pointer; font-size: 12px; color: var(--brand); margin:
   #view-query.active { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
   .engine-row { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: 1fr; }
 }

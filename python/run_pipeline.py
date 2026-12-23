@@ -100,10 +100,10 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--list", action="store_true", help="列出所有阶段")
     ap.add_argument("--sample", type=int, default=0,
                     help="仅解析前 N 个网页（设置 PARSE_LIMIT，快速验证用）")
-    ap.add_argument("--review-max-lines", type=int, default=0,
-                    help="warehouse 阶段评论读取行数上限，0 为全量")
-    ap.add_argument("--source-html-limit", type=int, default=0,
-                    help="warehouse 阶段计算哈希的网页数上限，0 为全量")
+    ap.add_argument("--review-max-lines", type=int, default=None,
+                    help="warehouse 阶段评论读取行数上限，0 为全量（不传即全量）")
+    ap.add_argument("--source-html-limit", type=int, default=None,
+                    help="warehouse 阶段计算哈希的网页数上限，0 为全量（不传即全量）")
     ap.add_argument("--data", default=None, help="数据根目录（默认 data）")
     ap.add_argument("--raw-html", default=None, help="原始网页目录（默认 data/raw_htmls）")
     ap.add_argument("--out", default=None, help="中间产物目录（默认 data/full/out）")
@@ -320,9 +320,9 @@ def main() -> None:
         cmd = [args.python, stage["script"]]
         if stage["name"] == "warehouse":
             cmd += ["--out-dir", paths["warehouse"]]
-            if args.review_max_lines:
+            if args.review_max_lines is not None:
                 cmd += ["--review-max-lines", str(args.review_max_lines)]
-            if args.source_html_limit:
+            if args.source_html_limit is not None:
                 cmd += ["--source-html-limit", str(args.source_html_limit)]
 
         print("  $ " + " ".join(cmd))

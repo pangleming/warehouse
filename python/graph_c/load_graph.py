@@ -59,6 +59,21 @@ EDGES = [
 ]
 
 
+# 只收"评论所属商品有页面"的记录，与 A 端口径保持一致；为 None 表示不过滤（旧口径）
+KEEP_PRODUCTS: set[str] | None = None
+
+
+def keep_row(stem, row):
+    """review / review_mapping 按 product_id 过滤，source_record 按 entity_hint 判断。"""
+    if KEEP_PRODUCTS is None:
+        return True
+    if stem in ('review', 'review_mapping'):
+        return row['product_id'] in KEEP_PRODUCTS
+    if stem != 'source_record' or row['source_type'] != 'amazon_review':
+        return True
+    return row['entity_hint'] in KEEP_PRODUCTS
+
+
 def batches(path, size):
     for batch in pq.ParquetFile(path).iter_batches(batch_size=size):
         rows = batch.to_pylist()
@@ -70,7 +85,9 @@ def batches(path, size):
                 row['alias_id'] = json.dumps([row['person_id'], row['alias_norm']], ensure_ascii=False)
             if path.stem == 'movie':
                 row['genre_list'] = sorted({s.strip() for s in (row['genres'] or '').split(',') if s.strip()})
-        yield rows
+        rows = [row for row in rows if keep_row(path.stem, row)]
+        if rows:
+            yield rows
 
 
 def write(session, path, statement, size, key=None):
@@ -89,9 +106,16 @@ def main():
     cli.add_argument('--batch-size', type=int, default=2000)
     cli.add_argument('--report', type=Path)
     cli.add_argument('--classification', type=Path, help='Optional pipeline out/classification.csv')
+    cli.add_argument('--require-product', action='store_true',
+                     help='只装载评论所属商品有页面的记录（与 A 端口径一致）')
     args = cli.parse_args()
     if args.batch_size < 1:
         cli.error('--batch-size must be positive')
+    if args.require_product:
+        global KEEP_PRODUCTS
+        products = pq.ParquetFile(args.warehouse / 'product.parquet').read(columns=['product_id'])
+        KEEP_PRODUCTS = set(products.column('product_id').to_pylist())
+        print(f'过滤启用：只装载属于 {len(KEEP_PRODUCTS):,} 个商品页的评论', flush=True)
     for table, (_, columns) in TABLES.items():
         schema = pq.ParquetFile(args.warehouse / f'{table}.parquet').schema_arrow.names
         if missing := set(columns) - set(schema):

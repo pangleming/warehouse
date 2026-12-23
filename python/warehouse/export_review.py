@@ -72,11 +72,14 @@ TABLE_ORDER = list(KEYS.keys())
 
 
 def null_rate(series: pd.Series) -> float:
-    """空值率：NaN 与纯空白字符串都算空。"""
-    if series.dtype == object:
-        empty = series.isna() | (series.astype(str).str.strip() == "")
-        return float(empty.mean())
-    return float(series.isna().mean())
+    """空值率：NaN 与纯空白字符串都算空。
+
+    不用 `dtype == object` 判断：pandas 3 从 parquet 读字符串列得到的是 `str`
+    类型而不是 object，那样会漏掉空串，把 99.7% 的空列报成 0.0%。
+    """
+    text = series.astype("string")
+    empty = text.isna() | (text.str.strip() == "")
+    return float(empty.mean())
 
 
 def load_tables(warehouse: str) -> dict[str, pd.DataFrame]:

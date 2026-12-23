@@ -1,4 +1,4 @@
--- Generated from the verified Parquet schemas; snapshot b726b836ec70261df6e9664b4e73df0353c077f2b388d7f293a764d75583fa2f
+-- Generated from the verified Parquet schemas; snapshot 2faec50f4973e3c6a780a193f3c928af2a0543c420e7fe7e17e68d24e1d9b6b9
 
 CREATE SCHEMA IF NOT EXISTS src_a_v2;
 
@@ -55,7 +55,7 @@ CREATE TABLE src_a_v2.review(
     summary TEXT,
     review_text TEXT,
     score DOUBLE PRECISION,
-    review_time DOUBLE PRECISION,
+    review_time BIGINT,
     review_datetime TEXT,
     helpfulness TEXT
 );

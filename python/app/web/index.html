@@ -21,6 +21,7 @@
 
 <nav class="views">
   <button class="view-btn active" data-view="query">查询台</button>
+  <button class="view-btn" data-view="perf">性能对比</button>
   <button class="view-btn" data-view="evidence">三端性能证据</button>
   <button class="view-btn" data-view="overview">数仓概览</button>
 </nav>
@@ -49,6 +50,15 @@
       <div class="note-banner" id="q-note" hidden></div>
 
       <div id="result-area"></div>
+    </div>
+  </section>
+
+  <!-- ============ 三端性能对比 ============ -->
+  <section class="view" id="view-perf">
+    <div class="content wide">
+      <h2>三种存储模型的执行时间</h2>
+      <p class="desc" id="perf-desc">同一份 parquet 快照、同一批 55 条查询在 openGauss / Spark / Neo4j 上的实测耗时。</p>
+      <div id="perf-area"></div>
     </div>
   </section>
 
