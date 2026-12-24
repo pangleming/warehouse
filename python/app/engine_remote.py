@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -24,7 +25,7 @@ ENGINES = {
     "A": {"name": "openGauss", "base": "http://127.0.0.1:8001", "style": "post",
           "max_limit": 1000, "timeout": 60, "label": "A · openGauss 关系型"},
     "B": {"name": "Spark", "base": "http://127.0.0.1:8002", "style": "post",
-          "max_limit": 1000, "timeout": 180, "label": "B · Spark 分布式"},
+          "max_limit": 1000, "timeout": 300, "label": "B · Spark 分布式"},
     "C": {"name": "Neo4j", "base": "http://127.0.0.1:8003", "style": "get",
           "max_limit": 500, "timeout": 60, "label": "C · Neo4j 图数据库"},
 }
@@ -130,7 +131,9 @@ def _call_a(query_name: str, params: dict, variant: str = "baseline") -> dict:
 
 
 def _call_b(query_name: str, params: dict) -> dict:
-    body = json.dumps({"query_id": query_name, "params": params}).encode()
+    # 默认走 optimize.py 构建的预聚合表；设 B_VARIANT=baseline 可回退到现场计算路径
+    variant = os.environ.get("B_VARIANT", "optimized")
+    body = json.dumps({"query_id": query_name, "params": params, "variant": variant}).encode()
     _, payload = _request(ENGINES["B"]["base"] + "/query", data=body,
                                timeout=ENGINES["B"]["timeout"])
     rows = payload.get("rows") or []

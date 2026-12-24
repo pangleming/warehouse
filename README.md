@@ -13,7 +13,7 @@
 ```
 .
 ├── requirements.txt
-├── queries.md                  # 55 条查询规格（A/B/C 三端落地清单）
+├── queries.md                  # 54 条查询规格（A/B/C 三端落地清单）
 ├── data/
 │   ├── raw/                     # 输入：IMDb 原始数据集 + 原始评论
 │   │   ├── title.basics.tsv.gz
@@ -27,7 +27,7 @@
 │       ├── out/                 # 中间产物（csv/jsonl/pkl）
 │       └── warehouse/           # 输出：parquet 数仓表（A/B/C 三端共享输入）
 ├── artifacts/
-│   ├── query-coverage.md       # 55 条查询的三端落地实测清单
+│   ├── query-coverage.md       # 54 条查询的三端落地实测清单
 │   └── query-verify.json        # 验收原始证据（行数/耗时）
 └── python/
     ├── run_pipeline.py          # 端到端编排入口
@@ -66,7 +66,7 @@
     │   └── api.py               # HTTP 查询服务（端口 8003）
     │
     └── app/                     # 统一 Web 应用（端口 8088）
-        ├── catalog.py           # 55 条查询的三端映射表
+        ├── catalog.py           # 54 条查询的三端映射表
         ├── engine_remote.py    # A/B/C 远端适配器（只走 HTTP）
         ├── server.py            # 后端网关 + 静态前端
         ├── verify_queries.py    # 逐条验收脚本
@@ -499,7 +499,7 @@ curl -s http://127.0.0.1:8003/health
 curl -s http://127.0.0.1:8088/api/meta
 curl -s http://127.0.0.1:8088/api/engines
 
-# 逐条验收 55 条查询（结果写入 artifacts/query-verify.json）
+# 逐条验收 54 条查询（结果写入 artifacts/query-verify.json）
 cd python/app && python3 verify_queries.py
 ```
 
@@ -527,7 +527,7 @@ cd python/app && python3 verify_queries.py
   `imdb_index` 需扫描 `title.basics`（千万级行），耗时约 1~2 分钟，属正常。
 - **某一端 `/health` 连不上 / 8088 返回旧目录**
   先 `docker ps` 看两个容器是否在跑；再 `lsof -ti tcp:8001,8002,8003,8088` 找旧进程并 kill 后重启。
-- **A 端 55 条查询里 V03 / L01 报不支持**
+- **A 端 54 条查询里 V03 / L01 报不支持**
   这是预期：V03（VADER 情绪打分）与 L01（ETL 漏斗）只在 B/C 端数据层实现，A 端按契约返回
   `NOT_IMPLEMENTED`，应用层会自动挑有该查询的端执行。详见 `artifacts/query-coverage.md`。
 - **B 端 optimized 变体报表不存在**

@@ -1,6 +1,6 @@
-# 三端数据引擎查询落地清单（55 条实测）
+# 三端数据引擎查询落地清单（54 条实测）
 
-本清单是 `queries.md` 里 55 条查询的**实际落地结果**：每条查询都写明了三端各自的
+本清单是 `queries.md` 里 54 条查询的**实际落地结果**：每条查询都写明了三端各自的
 原生查询名与本次实测返回行数。表格里的行数是 2026-12-22 在本机对三端真实服务跑出来的，
 不是设计稿。
 
@@ -41,11 +41,11 @@ NEO4J_PASSWORD=mmC2026pass /opt/miniconda3/bin/python3 python/graph_c/api.py
 ## 二、覆盖率
 | 端 | 覆盖 | 未覆盖 |
 |---|---|---|
-| A · 关系型 | 53 / 55 | V03（VADER 文本情感）、L01（ETL 漏斗） |
-| B · Spark | 52 / 55 | M08（字段血缘）、L07（单电影字段溯源）、L08（评论溯源） |
-| C · Neo4j | 53 / 55 | V03（VADER 文本情感）、L01（ETL 漏斗） |
+| A · 关系型 | 52 / 54 | V03（VADER 文本情感）、L01（ETL 漏斗） |
+| B · Spark | 51 / 54 | M08（字段血缘）、L06（单电影字段溯源）、L07（评论溯源） |
+| C · Neo4j | 52 / 54 | V03（VADER 文本情感）、L01（ETL 漏斗） |
 
-**55 条中每一条都至少有一端原生支持**，未覆盖的 5 个格子都是「该端的数据层里根本没有这份信息」，
+**54 条中每一条都至少有一端原生支持**，未覆盖的 5 条查询都是「该端的数据层里根本没有这份信息」，
 不是没写查询：VADER 情感分只在 B 端的 UDF 里算过；ETL 各阶段的原始留存只有 B 端分层数据有；
 字段/评论血缘在 B 端的 Spark 视图里没有暴露（只有 A 的 warehouse 视图与 C 的图节点持有）。
 
@@ -104,11 +104,10 @@ NEO4J_PASSWORD=mmC2026pass /opt/miniconda3/bin/python3 python/graph_c/api.py
 | L01 | ETL 各阶段留存漏斗 | — | `review_funnel`<br>7 行 / 927 ms | — | 只有 B 端持有原始分层的漏斗查询；A/C 的数据仓库/图里已无该层级信息。 |
 | L02 | 识别出多少非电影数据 | `classification_scope`<br>4 行 / 126 ms | `page_decisions`<br>3 行 / 156 ms | `classification_counts`<br>1 行 / 133 ms | reject 判定的页面即被识别为「非电影」，不进入电影维度。 |
 | L03 | 评论属于非电影或未爬取商品的数量 | `reviews_without_movie`<br>2 行 / 8 ms | `non_movie_asins`<br>1 行 / 310 ms | `reviews_missing_product`<br>2 行 / 66 ms | 这是 review 外键匹配率不足 100% 的根因：评论语料覆盖面远大于爬取到的商品集。 |
-| L04 | 哈利波特系列共几部电影 | `series_lineage`<br>8 行 / 6 ms | `franchise_summary`<br>1 行 / 285 ms | `series_editions`<br>9 行 / 12 ms | A 端写死 8 部核心候选（CORE_IDS），不吃 prefix；B/C 按前缀匹配。 |
-| L05 | 哈利波特每部有多少版本（ASIN） | `series_lineage`<br>8 行 / 5 ms | `franchise_movies`<br>8 行 / 662 ms | `series_editions`<br>9 行 / 58 ms | C 端 traced_pages 依赖 Product 上登记的 source_record_id，未登记则为 0。 |
-| L06 | 哈利波特第一部合并了多少个网页 | `series_lineage`<br>8 行 / 7 ms | `franchise_first_movie_pages`<br>4 行 / 461 ms | `franchise_pages`<br>9 行 / 8 ms | 当前快照 source_record 仅登记 500 条网页证据（source_html_limit=500），已登记数为 0 不代表没爬过网页。 |
-| L07 | 某电影某字段取自哪个网页、为什么 | `movie_lineage`<br>4 行 / 8 ms | — | `field_lineage`<br>2 行 / 6 ms | B 端 field_provenance 是按系列前缀查的，参数语义不同，故不映射到这里的单电影查询。 |
-| L08 | 一条评论的溯源 | `review_origin`<br>1 行 / 7 ms | — | `review_lineage`<br>1 行 / 6 ms | review_mapping 是唯一能把逻辑评论回溯到原始文本块的结构；B 端 Spark 视图未暴露该表。 |
+| L04 | 某系列每部电影合并了多少版本与网页 | `series_versions`<br>8 行 / 58 ms | `franchise_movies`<br>8 行 / 30507 ms | `series_editions`<br>9 行 / 86 ms | 三端都按作品名前缀圈定，可填任意系列（Star Wars、The Lord of the Rings 等）；A 端原先契约锁定的 `series_lineage` 已换成可传前缀的 `series_versions`。 |
+| L05 | 某部电影合并了哪些网页快照 | `movie_pages`<br>4 行 / 19 ms | `movie_pages`<br>4 行 / 5109 ms | `movie_pages`<br>4 行 / 78 ms | 页面级溯源：一部电影 ← 多个 ASIN ← 各自网页快照（URI、快照哈希、抓取时间），三端同名列、同结构。 |
+| L06 | 某电影某字段取自哪个网页、为什么 | `movie_lineage`<br>4 行 / 32 ms | — | `field_lineage`<br>2 行 / 16 ms | B 端字段血缘按系列前缀聚合，参数语义与单电影查询不同，故不映射。 |
+| L07 | 一条评论的溯源 | `review_origin`<br>1 行 / 2604 ms | — | `review_lineage`<br>1 行 / 19 ms | A 走 `review_source_map`，C 走 `HAS_ORIGIN` 边；B 端 Spark 视图未暴露该表。 |
 
 ## 四、必须知道的口径差异
 
@@ -125,8 +124,9 @@ NEO4J_PASSWORD=mmC2026pass /opt/miniconda3/bin/python3 python/graph_c/api.py
    按月/季/星期的发行分布只有 B 端 `releases_by_*` 能回答（那是 Amazon 发售日）。
 5. **正面评价 vs 高分评价**：V03 是 VADER 文本情感（compound ≥ 0.05），V04 是 `score ≥ 4`，
    两者不可互换，报告里也不合并成一个指标。
-6. **L06 的「已登记网页数」**：`source_record` 只登记了 500 条网页证据（`source_html_limit=500`），
-   所以 B/C 里 `traced_pages=0` 表示「没登记快照」，不等于「没爬过网页」。
+6. **L05 的「已登记网页数」**：`source_record` 已全量登记（`source_html_limit=0`），
+   但部分早期 ASIN 的 `product.source_record_id` 为空，所以接口会返回 `lineage_status=missing_source_record`，
+   这表示「该 ASIN 没有关联到快照记录」，不等于「没爬过网页」。
 
 ## 五、复现方式
 
@@ -135,4 +135,4 @@ NEO4J_PASSWORD=mmC2026pass /opt/miniconda3/bin/python3 python/graph_c/api.py
 cd python/app && /opt/miniconda3/bin/python3 verify_queries.py
 ```
 
-本次实测结论：**55 / 55 至少一端可用；A 53、B 52、C 53；无一条查询是「三端都不可用」**。
+本次实测结论：**54 / 54 至少一端可用；A 52、B 51、C 52；无一条查询是「三端都不可用」**。

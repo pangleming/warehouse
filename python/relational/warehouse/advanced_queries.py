@@ -13,14 +13,14 @@ CREDIT_BASE="""SELECT DISTINCT b.movie_id,b.person_id,
  WHERE m.is_movie_eligible AND b.role IN ('actor','actress','director')"""
 NAMES=('movie_filters','actor_collaborations','director_actor_collaborations',
        'actor_combinations','review_window','classification_scope','series_lineage',
-       'director_genre_movies','pair_movies','director_actor_movies')
+       'series_versions','director_genre_movies','pair_movies','director_actor_movies')
 ALLOWED={
  'movie_filters':{'title','genre','actor_id','director_id','year_from','year_to','min_score','min_reviews','has_positive_score'},
  'actor_collaborations':{'genre','min_works'},
  'director_actor_collaborations':{'genre','min_works'},
  'actor_combinations':{'genre','combination_size','min_reviews'},
  'review_window':{'date_from','date_to','time_grain'},
- 'classification_scope':set(),'series_lineage':set(),
+ 'classification_scope':set(),'series_lineage':set(),'series_versions':{'prefix'},
  'director_genre_movies':{'director_id','genre'},
  'pair_movies':{'actor_id','actor_2_id'},
  'director_actor_movies':{'director_id','actor_id'}}
@@ -147,6 +147,18 @@ def compile_query(qid,p,variant='baseline'):
         AND EXISTS(SELECT 1 FROM dw_a_v2.bridge_movie_person a WHERE a.movie_id=m.movie_id
                    AND a.person_id=%s AND a.role IN ('actor','actress'))
         ORDER BY m.release_year NULLS LAST,m.movie_id LIMIT %s"""
+    elif qid=='series_versions':
+        # 按作品名前缀圈定任意系列（不限哈利波特），逐部给出 ASIN 版本数与已登记网页数
+        args.append((p.get('prefix') or '').lower()+'%')
+        sql="""SELECT m.movie_id,m.canonical_title,m.release_year,COUNT(DISTINCT b.product_id) AS asin_versions,
+        COUNT(DISTINCT p.source_record_id) AS claimed_source_ids,COUNT(DISTINCT s.source_record_id) AS registered_source_records,
+        COUNT(DISTINCT CASE WHEN s.source_uri LIKE 'http%%' THEN s.source_uri END) AS registered_urls,
+        COUNT(DISTINCT NULLIF(s.snapshot_hash,'')) AS registered_snapshot_hashes
+        FROM dw_a_v2.dim_movie m LEFT JOIN dw_a_v2.bridge_movie_product b ON b.movie_id=m.movie_id
+        LEFT JOIN dw_a_v2.dim_product p ON p.product_id=b.product_id
+        LEFT JOIN dw_a_v2.source_record s ON s.source_record_id=p.source_record_id
+        WHERE m.is_movie_eligible AND lower(m.canonical_title) LIKE %s
+        GROUP BY m.movie_id,m.canonical_title,m.release_year ORDER BY m.release_year NULLS LAST,m.movie_id LIMIT %s"""
     else:
         args.extend(CORE_IDS)
         sql="""SELECT m.movie_id,m.canonical_title,m.release_year,COUNT(DISTINCT b.product_id) AS asin_versions,

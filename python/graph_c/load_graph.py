@@ -152,6 +152,10 @@ def main():
         session.run('CREATE CONSTRAINT graph_c_genre IF NOT EXISTS FOR (g:Genre) REQUIRE g.name IS UNIQUE').consume()
         session.run(genres).consume()
         session.run('CALL db.awaitIndexes(120)').consume()
+        # 把每部电影的评论数物化到节点上：评论量到百万级后，查询里再展开 REVIEWS 边聚合会撑爆内存
+        session.run('MATCH (m:Movie)<-[:EDITION_OF]-(:Product)<-[:REVIEWS]-(r:Review) '
+                    'WITH m, count(r) AS n SET m.n_reviews = n').consume()
+        session.run('MATCH (m:Movie) WHERE m.n_reviews IS NULL SET m.n_reviews = 0').consume()
         report['placeholder_products'] = session.run('MATCH (p:Product {has_product_metadata:false}) RETURN count(p) AS n').single()['n']
         report['graph_nodes'] = session.run('MATCH (n) RETURN count(n) AS n').single()['n']
         report['graph_relationships'] = session.run('MATCH ()-[r]->() RETURN count(r) AS n').single()['n']

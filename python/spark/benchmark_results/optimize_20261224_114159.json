@@ -1,0 +1,98 @@
+{
+  "built_at": "2026-12-24T11:36:24",
+  "output_dir": "/Users/Zhuanz1/\u6570\u636e\u5b58\u7ba1final/python/spark/optimized",
+  "raw_warehouse_mb": 5772.51,
+  "tables": [
+    {
+      "table": "fact_review",
+      "rows": 1170377,
+      "size_mb": 22.54,
+      "seconds": 273.9,
+      "partitioned_by": null,
+      "files_requested": 8,
+      "sorted_by": "movie_id"
+    },
+    {
+      "table": "dim_movie",
+      "rows": 45517,
+      "size_mb": 2.19,
+      "seconds": 3.4,
+      "partitioned_by": null,
+      "files_requested": 1,
+      "sorted_by": "start_year"
+    },
+    {
+      "table": "bridge_movie_person",
+      "rows": 416293,
+      "size_mb": 7.39,
+      "seconds": 3.4,
+      "partitioned_by": "kind",
+      "files_requested": 4,
+      "sorted_by": "movie_id"
+    },
+    {
+      "table": "bridge_movie_genre",
+      "rows": 95709,
+      "size_mb": 0.83,
+      "seconds": 2.2,
+      "partitioned_by": "genre",
+      "files_requested": 4,
+      "sorted_by": null
+    },
+    {
+      "table": "agg_person_movies",
+      "rows": 175712,
+      "size_mb": 5.51,
+      "seconds": 1.2,
+      "partitioned_by": "kind",
+      "files_requested": 2,
+      "sorted_by": "name_lower"
+    },
+    {
+      "table": "agg_person_participation",
+      "rows": 280594,
+      "size_mb": 6.88,
+      "seconds": 3.8,
+      "partitioned_by": null,
+      "files_requested": 1,
+      "sorted_by": "name_lower"
+    },
+    {
+      "table": "agg_actor_pair",
+      "rows": 1527331,
+      "size_mb": 46.35,
+      "seconds": 3.8,
+      "partitioned_by": null,
+      "files_requested": 4,
+      "sorted_by": null
+    },
+    {
+      "table": "agg_director_actor",
+      "rows": 373700,
+      "size_mb": 8.03,
+      "seconds": 1.7,
+      "partitioned_by": null,
+      "files_requested": 2,
+      "sorted_by": null
+    },
+    {
+      "table": "agg_genre_actor_pair",
+      "rows": 3483612,
+      "size_mb": 70.48,
+      "seconds": 10.0,
+      "partitioned_by": "genre",
+      "files_requested": 8,
+      "sorted_by": null
+    },
+    {
+      "table": "agg_genre_actor_trio",
+      "rows": 9320406,
+      "size_mb": 168.63,
+      "seconds": 31.9,
+      "partitioned_by": "genre",
+      "files_requested": 8,
+      "sorted_by": null
+    }
+  ],
+  "optimized_total_mb": 338.83
+}

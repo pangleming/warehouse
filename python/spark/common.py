@@ -56,6 +56,11 @@ def get_spark(app="movies-spark"):
         SparkSession.builder.appName(app)
         .master(os.environ.get("SPARK_MASTER", "local[*]"))
         .config("spark.driver.memory", os.environ.get("SPARK_DRIVER_MEMORY", "8g"))
+        # 本机有虚拟网卡时 driver host 会被探测到 100.x 之类的地址，block manager 传结果失败后
+        # 重建 session 会直接 BindException；local 模式一律走回环。
+        .config("spark.driver.host", os.environ.get("SPARK_DRIVER_HOST", "127.0.0.1"))
+        .config("spark.driver.bindAddress", os.environ.get("SPARK_DRIVER_BIND", "127.0.0.1"))
+        .config("spark.ui.enabled", "false")
         .config("spark.ui.showConsoleProgress", "false")
         .config("spark.sql.shuffle.partitions", os.environ.get("SHUFFLE_PARTITIONS", "64"))
         .config("spark.sql.ansi.enabled", "false")      # invalid dates/numbers become NULL

@@ -276,11 +276,10 @@ release_year 在 dim_movie 里。它是 Amazon 发售年还是 IMDb 首映年？
 | L01 | ETL 各阶段留存了多少条记录（漏斗） | ✗ | ✓ `review_funnel` | △ | B 原生：原始评论块→逻辑评论→有商品页→匹配到电影→去重→网页→匹配网页 |
 | L02 | 找出了多少非电影数据（被拒绝的页面） | ✓ `classification_scope` | ✓ `page_decisions` | ✓ `classification_counts` | A 按 title_type 分组评论；B/C 按 merge_decision 的 accept/ambiguous/reject；C 还能列 `unmatched_products` 明细 |
 | L03 | 有多少评论属于"非电影或未爬到"的 ASIN | ○ | ✓ `non_movie_asins` | △ | B 原生给出数量和占比 |
-| L04 | 哈利波特系列共几部电影 | ✓ `series_lineage` | ✓ `franchise_movies` | ✓ `series_editions`(prefix) | A 写死 8 部候选；B/C 可传 "Harry Potter" 前缀 |
-| L05 | 哈利波特每部有多少版本（ASIN） | ✓ `series_lineage`(`asin_versions`) | ○ | ✓ `series_editions`(`editions`) | A/C 原生返回每部的版本数 |
-| L06 | 哈利波特第一部合并了多少个不同网页 | ✓ `series_lineage`(`registered_source_records/urls/snapshot_hashes`) | △ | ○ | A 原生给出 `claimed_source_ids / registered_source_records / registered_urls / registered_snapshot_hashes` 四个层级；**但注意 A 文档标注：当前 source_record 未登记全量（source_html_limit=500），数字会是 0，需如实说明** |
-| L07 | 某电影某字段取自哪个网页、为什么选它 | ✓ `movie_lineage` | ✗ | ✓ `field_lineage` | 字段级血缘，A/C 支持 |
-| L08 | 某条评论回溯到原始文本块 | ✗ | ○ `review_funnel` | ✓ `review_lineage` | C 原生；A 有 `review_mapping` 视图可加查询 |
+| L04 | 某系列每部电影合并了多少版本与网页 | ✓ `series_versions`(prefix) | ✓ `franchise_movies` | ✓ `series_editions`(prefix) | 三端均按作品名前缀圈定，不限哈利波特；A 端另有契约锁定的 `series_lineage`（8 部核心候选），本查询用可传前缀的 `series_versions` |
+| L05 | 某部电影合并了哪些网页快照 | ✓ `movie_pages` | ✓ `movie_pages` | ✓ `movie_pages` | 页面级溯源：一部电影 ← 多个 ASIN ← 各自网页快照（URI/哈希/抓取时间）；按 `movie_id` 精确指定 |
+| L06 | 某电影某字段取自哪个网页、为什么选它 | ✓ `movie_lineage` | ✗ | ✓ `field_lineage` | 字段级血缘，A/C 支持 |
+| L07 | 某条评论回溯到原始文本块 | ✓ `review_origin` | ✗ | ✓ `review_lineage` | A 走 `review_source_map`，C 走 `HAS_ORIGIN` 边 |
 
 ---
 
@@ -297,9 +296,9 @@ release_year 在 dim_movie 里。它是 Amazon 发售年还是 IMDb 首映年？
 | 评价 V | 6 | 4 | 5 | 3 | V01 评分筛选 |
 | 组合 C | 6 | 5 | 5 | 4 | C02/C03 最受关注组合 |
 | 溯源 L | 8 | 5 | 6 | 6 | L02 非电影量、L04 系列 |
-| **合计** | **55** | **41** | **41** | **37** | |
+| **合计** | **54** | **41** | **41** | **37** | |
 
-**结论**：55 个查询里，A/B 各能直接支持约 41 个，C 约 37 个；其余都是几行 SQL/Cypher 的小补（△），没有需要大改的。**合作关系（R 类）是三端重合度最高的一组，最适合做三端性能对比展示**；**溯源（L 类）是课程亮点，B 的漏斗 + A/C 的字段血缘能讲完整故事**。
+**结论**：54 个查询里，A/B 各能直接支持约 41 个，C 约 37 个；其余都是几行 SQL/Cypher 的小补（△），没有需要大改的。**合作关系（R 类）是三端重合度最高的一组，最适合做三端性能对比展示**；**溯源（L 类）是课程亮点，B 的漏斗 + A/C 的字段血缘能讲完整故事**。
 
 两点提醒：
 1. **哈利波特网页合并数（L06）**：A 的 `series_lineage` 字段都在，但 `source_html_limit=500` 导致 `registered_source_records` 可能为 0——展示时必须如实标注"当前快照仅登记 500 条网页证据，不代表真实爬取量"，否则评审会质疑。

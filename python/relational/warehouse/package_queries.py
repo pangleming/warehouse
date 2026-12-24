@@ -36,6 +36,13 @@ REGISTRY = {
     FROM dw_a_v2.field_selection s LEFT JOIN dw_a_v2.field_assertion a ON a.assertion_id=s.chosen_assertion_id
     LEFT JOIN dw_a_v2.source_record r ON r.source_record_id=a.source_record_id
     WHERE s.entity_type='movie' AND s.entity_id=%s ORDER BY s.field_name,s.selection_id LIMIT %s"""),
+ # 页面级溯源：一部电影被合并了哪些 ASIN 版本页、每个版本页背后的网页快照
+ 'movie_pages':('movie_id',"""SELECT p.product_id AS asin,p.page_title AS title,p.edition_format AS media_format,
+    b.match_confidence,b.match_basis,s.source_uri,s.snapshot_hash,s.fetched_at,
+    CASE WHEN s.source_record_id IS NULL THEN 'missing_source_record' ELSE 'registered' END AS lineage_status
+    FROM dw_a_v2.bridge_movie_product b JOIN dw_a_v2.dim_product p ON p.product_id=b.product_id
+    LEFT JOIN dw_a_v2.source_record s ON s.source_record_id=p.source_record_id
+    WHERE b.movie_id=%s ORDER BY p.product_id LIMIT %s"""),
  # ---- 以下为补齐统一查询清单（T/M/D/A/G/V/L 类）新增的查询，全部单参数 + limit ----
  'movie_year_count':('year',"""SELECT release_year,COUNT(*) AS movie_count FROM dw_a_v2.dim_movie
     WHERE is_movie_eligible AND release_year=%s GROUP BY release_year LIMIT %s"""),

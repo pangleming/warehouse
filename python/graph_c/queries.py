@@ -49,9 +49,8 @@ QUERIES = {
                  (m)<-[cb:CREDIT]-(b:Person)
            WHERE a.person_id < b.person_id AND ca.role IN ['actor','actress'] AND cb.role IN ['actor','actress']
            WITH DISTINCT a,b,m
-           OPTIONAL MATCH (m)<-[:EDITION_OF]-(:Product)<-[:REVIEWS]-(r:Review)
            RETURN a.person_id AS actor_a, b.person_id AS actor_b, a.canonical_name AS name_a, b.canonical_name AS name_b,
-                  count(DISTINCT m) AS movies,count(DISTINCT r) AS reviews
+                  count(m) AS movies,sum(coalesce(m.n_reviews,0)) AS reviews
            ORDER BY reviews DESC,movies DESC,actor_a,actor_b LIMIT $limit''', {'genre': str}),
     'actor_triples': (
         '''MATCH (:Genre {name:$genre})<-[:IN_GENRE]-(m:Movie)<-[ca:CREDIT]-(a:Person),
@@ -59,10 +58,9 @@ QUERIES = {
            WHERE a.person_id < b.person_id AND b.person_id < c.person_id
              AND all(credit IN [ca,cb,cc] WHERE credit.role IN ['actor','actress'])
            WITH DISTINCT a,b,c,m
-           OPTIONAL MATCH (m)<-[:EDITION_OF]-(:Product)<-[:REVIEWS]-(r:Review)
            RETURN a.person_id AS actor_a,b.person_id AS actor_b,c.person_id AS actor_c,
                   a.canonical_name AS name_a,b.canonical_name AS name_b,c.canonical_name AS name_c,
-                  count(DISTINCT m) AS movies,count(DISTINCT r) AS reviews
+                  count(m) AS movies,sum(coalesce(m.n_reviews,0)) AS reviews
            ORDER BY reviews DESC,movies DESC,actor_a,actor_b,actor_c LIMIT $limit''', {'genre': str}),
     'movies_search': (
         '''MATCH (m:Movie) WHERE m.start_year >= $year_from AND m.start_year <= $year_to AND $genre IN m.genre_list
@@ -233,6 +231,13 @@ QUERIES = {
                        ELSE 'review_of_uncrawled_asin' END AS review_scope,
                   count(DISTINCT r) AS logical_review_count
            ORDER BY review_scope''', {}),
+    'movie_pages': (
+        '''MATCH (m:Movie {movie_id:$movie_id})<-[e:EDITION_OF]-(p:Product)
+           OPTIONAL MATCH (p)-[:FROM_SOURCE]->(s:SourceRecord)
+           RETURN p.product_id AS asin, p.title AS title, p.media_format AS media_format,
+                  e.match_confidence AS match_confidence, e.match_basis AS match_basis,
+                  s.source_uri AS source_uri, s.snapshot_hash AS snapshot_hash, s.fetched_at AS fetched_at
+           ORDER BY asin LIMIT $limit''', {'movie_id': str}),
     'franchise_pages': (
         '''MATCH (m:Movie) WHERE m.primary_title STARTS WITH $prefix
            OPTIONAL MATCH (p:Product)-[:EDITION_OF]->(m)

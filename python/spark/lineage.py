@@ -82,7 +82,7 @@ lineage("reviews_by_origin", "Reviews split by what we decided about their page 
 # ---- B. Franchise lineage (default: Harry Potter) ------------------------------------------------
 FRANCHISE_MOVIES = """
     SELECT movie_id, primary_title, start_year FROM movie
-    WHERE title_type = 'movie' AND lower(primary_title) LIKE concat(lower(:franchise), ' and the%')"""
+    WHERE title_type = 'movie' AND lower(primary_title) LIKE concat(lower(:franchise), '%')"""
 
 lineage("franchise_summary", "How many movies, versions and web pages did we find for the franchise?", f"""
     SELECT count(DISTINCT f.movie_id) AS movies,
@@ -105,13 +105,13 @@ lineage("franchise_movies", "For each franchise movie: versions, pages and revie
     LEFT JOIN review r ON r.product_id = pm.product_id
     GROUP BY 1, 2, 3 ORDER BY 1, 3""")
 
-lineage("franchise_first_movie_pages", "Which different pages were consolidated into the first franchise movie?", f"""
+lineage("movie_pages", "Which different pages (ASIN + snapshot) were consolidated into this movie?", """
     SELECT pm.product_id AS asin, p.title, p.media_format, pm.match_confidence, pm.match_basis,
            s.source_uri, s.snapshot_hash, s.fetched_at
-    FROM (SELECT * FROM ({FRANCHISE_MOVIES}) ORDER BY start_year, movie_id LIMIT 1) f
-    JOIN product_movie pm ON pm.movie_id = f.movie_id
+    FROM product_movie pm
     LEFT JOIN product p ON p.product_id = pm.product_id
     LEFT JOIN source_record s ON s.source_record_id = p.source_record_id
+    WHERE pm.movie_id = :movie_id
     ORDER BY pm.product_id""")
 
 lineage("franchise_unmerged_pages", "Franchise pages that were NOT merged into any movie, and why.", """

@@ -83,6 +83,7 @@ class Params(BaseModel):
     date_from: str | None = Field(default=None,pattern=r'^\d{4}-\d{2}-\d{2}$')
     date_to: str | None = Field(default=None,pattern=r'^\d{4}-\d{2}-\d{2}$')
     time_grain: Literal['year','month','quarter','weekday'] | None = None
+    prefix: str | None = Field(default=None,min_length=1,max_length=120)
 
 
 class Request(BaseModel):

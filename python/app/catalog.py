@@ -754,41 +754,30 @@ QUERIES = [
         "note": "这是 review 外键匹配率不足 100% 的根因：评论语料覆盖面远大于爬取到的商品集。",
     },
     {
-        "id": "L04", "category": "lineage", "title": "哈利波特系列共几部电影",
-        "desc": "按系列前缀匹配作品，并给出每部的版本数。",
+        "id": "L04", "category": "lineage", "title": "某系列每部电影合并了多少版本与网页",
+        "desc": "按作品名前缀圈定一个系列（不限哈利波特），逐部列出被合并的 ASIN 版本数与已登记网页数。",
         "params": [_prefix(), _limit(20)],
         "engines": {
-            "A": {"query": "series_lineage"},
-            "B": {"query": "franchise_summary", "params": {"franchise": "prefix"}},
-            "C": {"query": "series_editions", "params": {"prefix": "prefix"}},
-        },
-        "note": "A 端写死 8 部核心候选（CORE_IDS），不吃 prefix；B/C 按前缀匹配。",
-    },
-    {
-        "id": "L05", "category": "lineage", "title": "哈利波特每部有多少版本（ASIN）",
-        "desc": "逐部列出作品名、版本数与已登记网页数。",
-        "params": [_prefix(), _limit(20)],
-        "engines": {
-            "A": {"query": "series_lineage"},
+            "A": {"query": "series_versions", "params": {"prefix": "prefix"}},
             "B": {"query": "franchise_movies", "params": {"franchise": "prefix"}},
             "C": {"query": "series_editions", "params": {"prefix": "prefix"}},
         },
-        "note": "C 端 traced_pages 依赖 Product 上登记的 source_record_id，未登记则为 0。",
+        "note": "前缀可换成任意作品名（Star Wars、The Lord of the Rings 等）；"
+                "C 端 traced_pages 依赖 Product 上登记的 source_record_id，未登记则为 0。",
     },
     {
-        "id": "L06", "category": "lineage", "title": "哈利波特第一部合并了多少个网页",
-        "desc": "第一部名下所有 ASIN 及其网页快照，回答「合并了几个不同网页」。",
-        "params": [_prefix(), _limit(30)],
+        "id": "L05", "category": "lineage", "title": "某部电影合并了哪些网页快照",
+        "desc": "给定 movie_id，列出被并入该片的每个 ASIN 及其原始网页快照（URI、快照哈希、抓取时间）。",
+        "params": [_movie_id(), _limit(30)],
         "engines": {
-            "A": {"query": "series_lineage"},
-            "B": {"query": "franchise_first_movie_pages", "params": {"franchise": "prefix"}},
-            "C": {"query": "franchise_pages", "params": {"prefix": "prefix"}},
+            "A": {"query": "movie_pages", "params": {"movie_id": "movie_id"}},
+            "B": {"query": "movie_pages", "params": {"movie_id": "movie_id"}},
+            "C": {"query": "movie_pages", "params": {"movie_id": "movie_id"}},
         },
-        "note": "当前快照 source_record 仅登记 500 条网页证据（source_html_limit=500），"
-                "已登记数为 0 不代表没爬过网页。",
+        "note": "页面级溯源：一部电影 ← 多个 ASIN ← 各自网页快照；字段级明细见 L06。",
     },
     {
-        "id": "L07", "category": "lineage", "title": "某电影某字段取自哪个网页、为什么",
+        "id": "L06", "category": "lineage", "title": "某电影某字段取自哪个网页、为什么",
         "desc": "字段级血缘：候选值、抽取规则、来源网页与最终选择理由。",
         "params": [
             _movie_id(),
@@ -800,10 +789,10 @@ QUERIES = [
             "B": None,
             "C": {"query": "field_lineage", "params": {"movie_id": "movie_id", "field": "field"}},
         },
-        "note": "B 端 field_provenance 是按系列前缀查的，参数语义不同，故不映射到这里的单电影查询。",
+        "note": "B 端的字段血缘按系列前缀聚合，参数语义与单电影查询不同，故不映射。",
     },
     {
-        "id": "L08", "category": "lineage", "title": "一条评论的溯源",
+        "id": "L07", "category": "lineage", "title": "一条评论的溯源",
         "desc": "给定 review_id，回溯其所在原始评论块与所属商品。",
         "params": [{"name": "review_id", "label": "评论 ID", "type": "str", "default": DEFAULT_REVIEW_ID, "required": True}],
         "engines": {
