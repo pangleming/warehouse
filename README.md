@@ -8,6 +8,26 @@
 
 ---
 
+## 当前验收版本（2026-12-27）
+
+本分支包含完整数据集上的三端查询修复、统计优化、统一网页和实测证据。原有 `doc/` 文档由组员继续维护，本次未修改。
+
+- 实测环境：Windows、Docker Desktop；openGauss 6.0.0、Spark 4.0.0、Neo4j 5.26。
+- 54 项查询，158 次受支持调用通过，0 次报错；A/C 的文本情感和原始 ETL 漏斗共 4 次调用明确不支持。
+- 公共输入：207,720 个商品页面、50,129 个 IMDb 影视条目、303,146 个人物、7,880,399 条原始评论。A/C 保留 6,534,434 条评论，B 按影片跨版本去重为 1,233,347 条。影视条目包含 movie、tvMovie、video；严格电影统计限定 movie。
+- 四组电影类型统计已核对一致。其余查询的范围或评论去重规则有差异，不能直接用耗时作跨引擎排名。
+- A 七组、Spark 五组、Neo4j 三组优化前后成对实验均通过同结果验证。原始轮次、参数、资源配置和执行计划保存在下方证据目录；Spark 有两项优化后稍慢，也如实保留。
+
+完整原始数据、Parquet、数据库卷及凭据不上传 Git。仅克隆代码不会自动获得已装载的数据库。浏览器可以从 Mac 访问已部署的 Web；Mac 本地部署三端尚未验证，Windows 的 `.bat` 和 `Scripts/python.exe` 路径不能直接在 Mac 使用。
+
+| 位置 | 用途 |
+| --- | --- |
+| [运行说明](deployment/README.md) | 启动网页、连接已有三端及环境变量 |
+| [验收证据](artifacts/validation-20261227/README.md) | 数量、同结果与边界核对 |
+| [性能实测](artifacts/performance-20261227/paired-report.md) | Spark / Neo4j 成对实验 |
+| [A 性能实测](python/relational/output/benchmark-report.md) | openGauss 成对实验 |
+| [本机整合脚本](tools/local-integration/README.md) | 已执行装载、刷新和复测流程，需原目录布局 |
+
 ## 1. 目录结构
 
 ```
@@ -44,12 +64,12 @@
     │   ├── schema.py            # 13 张表的列定义（单一事实来源）
     │   └── build_warehouse.py   # 6. 生成 parquet
     │
-    ├── relational/             # A 端：关系型（openGauss 协议，本机以 PG16 执行）
+    ├── relational/             # A 端：关系型（本次使用 openGauss 6.0.0）
     │   └── warehouse/
     │       ├── package_api.py    # FastAPI 查询服务（端口 8001）
     │       ├── package_queries.py
     │       ├── advanced_queries.py
-    │       ├── load_package.py # 把 warehouse parquet 装进 PG
+    │       ├── load_package.py # 把 warehouse parquet 装进关系型数仓
     │       └── prepare_package.py
     │
     ├── spark/                   # B 端：Apache Spark 4.0

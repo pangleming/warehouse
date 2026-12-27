@@ -29,17 +29,16 @@ from app import catalog as catalog_mod           # noqa: E402
 from app import engine_remote as engines         # noqa: E402
 
 WEB_DIR = _HERE / "web"
-MANIFEST = _ROOT / "data" / "full" / "warehouse" / "_manifest.json"
+MANIFEST = Path(os.environ.get("WAREHOUSE_DIR", _ROOT / "data/full/warehouse")) / "_manifest.json"
 VERIFY = _ROOT / "artifacts" / "query-verify.json"      # 55 条查询三端实测记录
 
 # 三端已经产出的基准证据文件（仅用于展示，不参与查询计算）
 EVIDENCE = {
     "A": [(_ROOT / "python/relational/output/benchmark.json", "openGauss 基准报告")],
-    "B": [(_ROOT / "python/spark/benchmark_results/benchmark_baseline_latest.json", "Spark 优化前"),
-          (_ROOT / "python/spark/benchmark_results/benchmark_optimized_latest.json", "Spark 优化后")],
-    "C": [(_ROOT / "python/graph_c/evidence/graph_benchmark.json", "Neo4j 查询计划对比"),
-          (_ROOT / "python/graph_c/evidence/graph_import.json", "Neo4j 装载统计"),
-          (_ROOT / "python/graph_c/evidence/audit.json", "Neo4j 审计分布")],
+    "B": [(Path(os.environ.get("BENCHMARK_B_DIR", _ROOT / "python/spark/benchmark_results")).parent / "paired-benchmarks/spark-paired-summary.json", "Spark 优化前后成对实验"),
+          (Path(os.environ.get("BENCHMARK_B_DIR", _ROOT / "python/spark/benchmark_results")).parent / "p4-spark-build.json", "Spark 存储与统计构建报告")],
+    "C": [(Path(os.environ.get("GRAPH_EVIDENCE_DIR", _ROOT / "python/graph_c/evidence")) / "paired-benchmarks/neo4j-paired-summary.json", "Neo4j 优化前后成对实验"),
+          (Path(os.environ.get("GRAPH_EVIDENCE_DIR", _ROOT / "python/graph_c/evidence")) / "query-repair-graph.json", "Neo4j 数据与统计校验报告")],
 }
 
 
@@ -79,6 +78,8 @@ def api_meta() -> dict:
         try:
             data = json.loads(MANIFEST.read_text(encoding="utf-8"))
             manifest = {
+                "dataset_version": data.get("dataset_version"),
+                "delta_fingerprint": data.get("delta_fingerprint"),
                 "generated_at": data.get("generated_at"),
                 "params": data.get("params", {}),
                 "tables": {k: v.get("rows") for k, v in (data.get("tables") or {}).items()},
@@ -152,6 +153,7 @@ def api_query(payload: dict) -> tuple[int, dict]:
         "note": spec.get("note", ""),
         "results": results,
         "any_success": ok_any,
+        "comparable": spec.get("comparable",False),
     }
 
 
@@ -166,7 +168,7 @@ def api_performance() -> dict:
 
     items, samples = [], {}
     for row in raw:
-        entry = {"id": row.get("id"), "title": row.get("title"), "engines": {}}
+        entry = {"id": row.get("id"), "title": row.get("title"), "engines": {}, "comparable": catalog_mod.by_id().get(row.get("id"),{}).get("comparable",False)}
         for key in ("A", "B", "C"):
             res = (row.get("engines") or {}).get(key) or {}
             ok = res.get("status") == "ok"
@@ -196,21 +198,46 @@ def api_performance() -> dict:
     }
 
 
+def evidence_path(path: Path) -> str:
+    """Display paths outside the source tree without treating them as invalid."""
+    try:
+        return Path(os.path.relpath(path, _ROOT)).as_posix()
+    except ValueError:
+        return path.name
+
+
 def api_evidence() -> dict:
     """汇总三端已落盘的基准/证据文件，供前端性能对比页展示。"""
     out = {}
     for engine, items in EVIDENCE.items():
         entries = []
         for path, title in items:
-            if path.exists():
-                try:
-                    entries.append({"title": title, "path": str(path.relative_to(_ROOT)),
-                                    "data": clean(json.loads(path.read_text(encoding="utf-8")))})
-                except Exception as exc:
-                    entries.append({"title": title, "path": str(path), "error": f"{type(exc).__name__}: {exc}"})
-            else:
-                entries.append({"title": title, "path": str(path.relative_to(_ROOT)), "missing": True})
+            entry = {"title": title, "path": evidence_path(path)}
+            try:
+                entry["data"] = clean(json.loads(path.read_text(encoding="utf-8")))
+            except FileNotFoundError:
+                entry["missing"] = True
+            except (OSError, ValueError) as exc:
+                entry["error"] = f"{type(exc).__name__}: {exc}"
+            entries.append(entry)
         out[engine] = entries
+    if VERIFY.is_file():
+        try:
+            measured = json.loads(VERIFY.read_text(encoding="utf-8"))
+            for engine in out:
+                rows = []
+                for query in measured:
+                    result = (query.get("engines") or {}).get(engine, {})
+                    rows.append({"查询": query.get("id"), "名称": query.get("title"),
+                                 "状态": result.get("status", "unknown"),
+                                 "耗时_ms": result.get("wall_ms") if result.get("status") == "ok" else None,
+                                 "返回行数": result.get("row_count") if result.get("status") == "ok" else None})
+                out[engine].append({"title": "当前数据集查询实测", "path": evidence_path(VERIFY),
+                                    "data": {"metric": "client wall milliseconds", "rows": rows}})
+        except (OSError, ValueError) as exc:
+            for engine in out:
+                out[engine].append({"title": "当前数据集查询实测", "path": evidence_path(VERIFY),
+                                    "error": f"{type(exc).__name__}: {exc}"})
     return out
 
 

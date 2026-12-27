@@ -84,11 +84,7 @@ def write_set_file(values: set[str]) -> None:
 
 
 def run_awk_filter(command: str) -> None:
-    t0 = time.time()
-    proc = subprocess.run(command, shell=True, executable="/bin/zsh")
-    if proc.returncode != 0:
-        raise RuntimeError(f"awk filter failed: {command}")
-    print(f"  filtered in {time.time()-t0:.0f}s", flush=True)
+    raise RuntimeError("POSIX shell filtering is disabled; use the portable TSV filters.")
 
 
 def token_jaccard(a: str, b: str) -> float:
@@ -222,42 +218,40 @@ def pick_nconsts(person: str, role: str, name_index: dict, nconst_info: dict) ->
 # 3. 预过滤 IMDb 大表
 # ---------------------------------------------------------------------------
 
+def _filter_gzip_tsv(source, destination, keep):
+    """Stream UTF-8 IMDb TSV rows; preserve input order and omit the header."""
+    t0 = time.time()
+    kept = 0
+    with gzip.open(source, "rt", encoding="utf-8", errors="replace", newline="") as src:
+        next(src, None)
+        with open(destination, "w", encoding="utf-8", newline="") as dest:
+            for line in src:
+                parts = line.rstrip("\r\n").split("\t")
+                if keep(parts):
+                    dest.write(line if line.endswith("\n") else line + "\n")
+                    kept += 1
+    print(f"  filtered {kept:,} rows in {time.time()-t0:.0f}s", flush=True)
+
+
 def filter_principals(id_set: set[str]) -> None:
     write_set_file(id_set)
-    cmd = (
-        f"gzip -dc {PRINCIPALS!r} | awk -F'\\t' "
-        f"'NR==FNR{{k[$1]=1;next}} FNR==1{{next}} ($3 in k)||($1 in k)' "
-        f"{TMP_SET!r} - > {TMP_PRINCIPALS!r}"
-    )
-    run_awk_filter(cmd)
+    _filter_gzip_tsv(PRINCIPALS, TMP_PRINCIPALS,
+        lambda p: len(p) >= 3 and (p[0] in id_set or p[2] in id_set))
 
 
 def filter_crew(id_set: set[str]) -> None:
     write_set_file(id_set)
-    cmd = (
-        f"gzip -dc {CREW!r} | awk -F'\\t' "
-        f"'NR==FNR{{k[$1]=1;next}} FNR==1{{next}} "
-        f"{{if($1 in k){{print;next}} "
-        f"n=split($2,a,\",\"); for(i=1;i<=n;i++) if(a[i] in k){{print;next}} "
-        f"n=split($3,a,\",\"); for(i=1;i<=n;i++) if(a[i] in k){{print;next}}}}' "
-        f"{TMP_SET!r} - > {TMP_CREW!r}"
-    )
-    run_awk_filter(cmd)
+    _filter_gzip_tsv(CREW, TMP_CREW,
+        lambda p: len(p) >= 3 and (p[0] in id_set
+            or any(n in id_set for n in p[1].split(","))
+            or any(n in id_set for n in p[2].split(","))))
 
 
 def filter_names(id_set: set[str]) -> None:
     write_set_file(id_set)
-    cmd = (
-        f"gzip -dc {NAME_BASICS!r} | awk -F'\\t' "
-        f"'NR==FNR{{k[$1]=1;next}} FNR==1{{next}} ($1 in k)' "
-        f"{TMP_SET!r} - > {TMP_NAMES!r}"
-    )
-    run_awk_filter(cmd)
+    _filter_gzip_tsv(NAME_BASICS, TMP_NAMES,
+        lambda p: bool(p) and p[0] in id_set)
 
-
-# ---------------------------------------------------------------------------
-# 4. 匹配
-# ---------------------------------------------------------------------------
 
 def score_candidate(m: dict, tconst: str, info: dict, crew: dict, cast: dict,
                     name_map: dict, page_dir_nc: set, page_act_nc: set,

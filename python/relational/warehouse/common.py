@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKSPACE = ROOT.parent
+WORKSPACE = Path(os.environ.get("WAREHOUSE_PROJECT_ROOT", ROOT.parent))
 SCHEMA = "dw_a_pilot"
 
 

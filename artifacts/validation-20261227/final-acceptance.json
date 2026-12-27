@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "dataset_version": "baseline-plus-p4-20261227",
+  "checked_at": "2026-12-27T15:40:01.705807+08:00",
+  "checks": {
+    "public_package": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\public-package-verification.json",
+      "sha256": "f1e9a650501b449275a4bc764dadd5b0fa52856f6cc89043d978d26d58a9839e"
+    },
+    "a_load": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\a-load-verification.json",
+      "sha256": "f7f015ea405d1740dae6cda6a45b872afe3830da4d73d6f292398d05eff6636c"
+    },
+    "a_independent_totals": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\a-independent-reconciliation.json",
+      "sha256": "e90c4a6a5d4cda80fe8740b908e8d62ddb8319900bc61e13628730ffc79928c5"
+    },
+    "spark": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\runtime\\p4-spark-build.json",
+      "sha256": "9125d43ae31f1e3bded94ca62a302aacd742d4112467b3e9cf3809bad21cffc0"
+    },
+    "graph": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\runtime\\p4-graph-load.json",
+      "sha256": "6dbbcb572802b4db2891cac755e6504a164174c2b41b230c053ccb44d9924e27"
+    },
+    "queries": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\query-verification.json",
+      "sha256": "a73e0bb4dad8f3e4ddaabbc78bf1df73a2a4b500a9b6ff6ae5c154bacba7de7d"
+    },
+    "same_results": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\result-equivalence.json",
+      "sha256": "a0c4e64d0f583613360d8857844b0f06ef1f67281fb8415809e65e449722e21b"
+    },
+    "boundaries": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\query-repair\\boundary-and-comparison-verification.json",
+      "sha256": "d7ba9ad36340647c4614c3f64ec76f1d490fe4c6a5ba0d6c42880394f959a8c3"
+    },
+    "web": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\web-verification.json",
+      "sha256": "424dff2397cb0c7e990015efd1003a0073d84a6770bac5f731ae773fde02212a"
+    },
+    "spark_neo4j_paired": {
+      "status": "passed",
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\paired-bc-verification.json",
+      "sha256": "0bdece1975ea1ee7072785292f10293da46abb817fcf30c1c1bcf8464a38f9b7"
+    }
+  },
+  "supported_calls": 158,
+  "unsupported_calls": 4,
+  "errors": 0,
+  "delta_fingerprint": "459b6b1486b42c2c861b09cdac2bc296c420104d61084bd084bbd86795c8020c",
+  "web": "http://127.0.0.1:8088",
+  "limits": [
+    "Default catalogue parameters plus recorded boundary and same-result checks; not all arbitrary filters or concurrent loads.",
+    "Only four marked movie-only query groups are comparable across engines. Review dedup scopes differ.",
+    "A/C do not implement VADER text sentiment and original full ETL funnel."
+  ]
+}

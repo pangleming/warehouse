@@ -20,6 +20,8 @@ import engine_remote as engines
 
 only = sys.argv[1:] if len(sys.argv) > 1 else None
 records = []
+out = ROOT / 'artifacts' / 'query-verify.json'
+out.parent.mkdir(parents=True, exist_ok=True)
 
 for spec in catalog.QUERIES:
     if only and spec["id"] not in only:
@@ -37,6 +39,9 @@ for spec in catalog.QUERIES:
         result["native_params"] = native
         record["engines"][engine] = result
     records.append(record)
+    partial=out.with_suffix('.json.partial')
+    partial.write_text(json.dumps(records,ensure_ascii=False,indent=1),encoding='utf-8')
+    partial.replace(out)
 
     line = [record["id"]]
     for engine in ("A", "B", "C"):

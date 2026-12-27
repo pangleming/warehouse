@@ -19,3 +19,17 @@ data/debug/
 
 # Visual Studio local indexes and caches
 .vs/
+
+# Local credentials, databases, and scratch files
+.env
+.env.*
+!.env.example
+runtime/
+backups/
+*.dump
+*.parquet
+*.pkl
+*.jsonl
+*.log
+.pytest_cache/
+python/spark/optimized/

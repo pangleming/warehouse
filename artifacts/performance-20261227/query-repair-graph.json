@@ -1,0 +1,102 @@
+{
+  "status": "complete",
+  "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+  "review_day_total": 6534423,
+  "review_day_count": 5249,
+  "years_done": true,
+  "verification": {
+    "status": "passed",
+    "review_counts": {
+      "n": 6534434,
+      "timed": 6534423
+    },
+    "samples": [
+      {
+        "movie_id": "tt1316020",
+        "stored": 4,
+        "actual": 4,
+        "stored_scores": 4,
+        "actual_scores": 4,
+        "stored_sum": 15.0,
+        "actual_sum": 15.0
+      },
+      {
+        "movie_id": "tt1526335",
+        "stored": 3,
+        "actual": 3,
+        "stored_scores": 3,
+        "actual_scores": 3,
+        "stored_sum": 7.0,
+        "actual_sum": 7.0
+      },
+      {
+        "movie_id": "tt1441953",
+        "stored": 5,
+        "actual": 5,
+        "stored_scores": 5,
+        "actual_scores": 5,
+        "stored_sum": 25.0,
+        "actual_sum": 25.0
+      },
+      {
+        "movie_id": "tt2709938",
+        "stored": 22,
+        "actual": 22,
+        "stored_scores": 22,
+        "actual_scores": 22,
+        "stored_sum": 92.0,
+        "actual_sum": 92.0
+      },
+      {
+        "movie_id": "tt0030910",
+        "stored": 26,
+        "actual": 26,
+        "stored_scores": 26,
+        "actual_scores": 26,
+        "stored_sum": 109.0,
+        "actual_sum": 109.0
+      },
+      {
+        "movie_id": "tt0241527",
+        "stored": 10,
+        "actual": 10,
+        "stored_scores": 10,
+        "actual_scores": 10,
+        "stored_sum": 50.0,
+        "actual_sum": 50.0
+      },
+      {
+        "movie_id": "tt0034583",
+        "stored": 12348,
+        "actual": 12348,
+        "stored_scores": 12348,
+        "actual_scores": 12348,
+        "stored_sum": 58283.0,
+        "actual_sum": 58283.0
+      }
+    ],
+    "classification": {
+      "source_sha256": "376eacccfea38444d8614d86f2b8409821ef01b72ab3b2c935891d7e8323bb2e",
+      "total": 207720,
+      "counts": {
+        "movie": 152742,
+        "non_movie": 45358,
+        "review": 9620
+      }
+    },
+    "node_counts": {
+      "movie": 50129,
+      "product": 207720,
+      "person": 303146,
+      "reviewer": 889176,
+      "review": 6534434,
+      "source_record": 6742159,
+      "field_assertion": 362622,
+      "field_selection": 199850,
+      "merge_decision": 152742,
+      "review_mapping": 6534434,
+      "person_alias": 303722
+    }
+  },
+  "delta_fingerprint": "459b6b1486b42c2c861b09cdac2bc296c420104d61084bd084bbd86795c8020c"
+}

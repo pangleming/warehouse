@@ -33,7 +33,7 @@ import lineage
 import queries
 from common import OPTIMIZED_TABLES, ROOT, SCHEMAS, WAREHOUSE, get_spark
 
-OUT_DIR = os.path.join(ROOT, "python", "spark", "benchmark_results")
+OUT_DIR = os.environ.get("BENCHMARK_DIR") or os.path.join(ROOT, "python", "spark", "benchmark_results")
 
 
 def result_hash(rows):

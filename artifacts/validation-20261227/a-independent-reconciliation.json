@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "delta_eligible_products": 4000,
+  "delta_eligible_reviews": 197440,
+  "delta_valid_scores": 197440,
+  "delta_score_sum": "807049.0",
+  "expected": {
+    "eligible_movie_review_count": "4341867",
+    "eligible_movie_score_count": "4341863",
+    "eligible_movie_score_sum": "17665984.0",
+    "review_score_sum": "26861235.0"
+  },
+  "method": "Original baseline metadata plus an independent scan of immutable P4 raw reviews and unique non-bundle movie mappings"
+}

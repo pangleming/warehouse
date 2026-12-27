@@ -1,76 +1,77 @@
-Limit  (cost=68627.54..68627.54 rows=1 width=144) (actual time=1978.501..1978.519 rows=100 loops=1)
+Limit  (cost=427715.89..427715.90 rows=2 width=144) (actual time=11743.776..11743.796 rows=100 loops=1)
   CTE credits
-    ->  HashAggregate  (cost=29586.05..33891.80 rows=344460 width=28) (actual time=727.740..879.573 rows=336772 loops=1)
+    ->  HashAggregate  (cost=32722.28..37382.16 rows=372790 width=28) (actual time=852.687..1029.592 rows=367207 loops=1)
           Group By Key: b.movie_id, b.person_id, CASE WHEN (b.role = ANY ('{actor,actress}'::text[])) THEN 'actor'::text ELSE 'director'::text END
-          (Buffers: shared hit=9509)
-          ->  Hash Join  (cost=1549.31..27002.60 rows=344460 width=28) (actual time=20.640..448.804 rows=336772 loops=1)
+          (Buffers: shared hit=2981 read=7809)
+          ->  Hash Join  (cost=1821.16..29926.36 rows=372790 width=28) (actual time=23.892..547.931 rows=367207 loops=1)
                 Hash Cond: (b.movie_id = m.movie_id)
-                (Buffers: shared hit=9509)
-                ->  Seq Scan on bridge_movie_person b  (cost=0.00..19590.22 rows=415288 width=28) (actual time=0.034..197.688 rows=416293 loops=1)
+                (Buffers: shared hit=2981 read=7809)
+                ->  Seq Scan on bridge_movie_person b  (cost=0.00..21730.31 rows=457335 width=28) (actual time=0.125..267.754 rows=456199 loops=1)
                       Filter: (role = ANY ('{actor,actress,director}'::text[]))
-                      Rows Removed by Filter: 364959
-                      (Buffers: shared hit=8848)
-                ->  Hash  (cost=1116.17..1116.17 rows=34651 width=10) (actual time=19.795..19.795 rows=34714 loops=1)
-                       Buckets: 65536  Batches: 1  Memory Usage: 1937kB
-                      (Buffers: shared hit=661)
-                      ->  Seq Scan on dim_movie m  (cost=0.00..1116.17 rows=34651 width=10) (actual time=0.008..10.659 rows=34714 loops=1)
+                      Rows Removed by Filter: 400769
+                      (Buffers: shared hit=2138 read=7809)
+                ->  Hash  (cost=1344.29..1344.29 rows=38150 width=10) (actual time=23.008..23.008 rows=38016 loops=1)
+                       Buckets: 65536  Batches: 1  Memory Usage: 2073kB
+                      (Buffers: shared hit=843)
+                      ->  Seq Scan on dim_movie m  (cost=0.00..1344.29 rows=38150 width=10) (actual time=0.010..12.043 rows=38016 loops=1)
                             Filter: is_movie_eligible
-                            Rows Removed by Filter: 10803
-                            (Buffers: shared hit=661)
-  ->  Sort  (cost=34735.74..34735.74 rows=1 width=144) (actual time=1978.499..1978.504 rows=100 loops=1)
-        Sort Key: (sum((count(f.logical_review_id)))) DESC, a.person_id, b.person_id
+                            Rows Removed by Filter: 12113
+                            (Buffers: shared hit=843)
+  ->  Sort  (cost=390333.74..390333.74 rows=2 width=144) (actual time=11743.773..11743.778 rows=100 loops=1)
+        Sort Key: (sum(r.logical_review_count)) DESC, a.person_id, b.person_id
         Sort Method: top-N heapsort  Memory: 40kB
-        (Buffers: shared hit=11241)
-        ->  HashAggregate  (cost=34735.71..34735.73 rows=1 width=144) (actual time=1976.139..1977.153 rows=2314 loops=1)
+        (Buffers: shared hit=27716 read=115991)
+        ->  HashAggregate  (cost=390333.70..390333.73 rows=2 width=144) (actual time=11478.391..11644.489 rows=245400 loops=1)
               Group By Key: a.person_id, b.person_id
-              Filter: (sum((count(f.logical_review_id))) >= 1::numeric)
-              (Buffers: shared hit=11241)
-              ->  Hash Join  (cost=20148.09..27706.19 rows=562362 width=72) (actual time=1937.821..1966.549 rows=2314 loops=1)
-                    Hash Cond: (m.movie_id = b.movie_id)
-                    (Buffers: shared hit=11241)
-                    ->  HashAggregate  (cost=3447.36..4130.12 rows=45517 width=112) (actual time=157.461..179.744 rows=236 loops=1)
-                          Group By Key: m.movie_id
-                          Filter: (count(f.logical_review_id) > 0)
-                          Rows Removed by Filter: 45281
-                          (Buffers: shared hit=1087)
-                          ->  Hash Right Join  (cost=1685.13..2537.02 rows=45517 width=40) (actual time=22.918..44.012 rows=57411 loops=1)
-                                Hash Cond: (f.movie_id = m.movie_id)
-                                (Buffers: shared hit=1087)
-                                ->  Seq Scan on fact_review f  (cost=0.00..647.52 rows=22152 width=40) (actual time=0.004..3.746 rows=22152 loops=1)
-                                      (Buffers: shared hit=426)
-                                ->  Hash  (cost=1116.17..1116.17 rows=45517 width=10) (actual time=22.103..22.103 rows=45517 loops=1)
-                                       Buckets: 65536  Batches: 1  Memory Usage: 2381kB
-                                      (Buffers: shared hit=661)
-                                      ->  Seq Scan on dim_movie m  (cost=0.00..1116.17 rows=45517 width=10) (actual time=0.011..9.281 rows=45517 loops=1)
-                                            (Buffers: shared hit=661)
-                    ->  Hash  (cost=16669.84..16669.84 rows=2471 width=138) (actual time=1773.020..1773.020 rows=235531 loops=1)
-                           Buckets: 262144  Batches: 1  Memory Usage: 20915kB
-                          (Buffers: shared hit=10154)
-                          ->  Hash Join  (cost=8795.50..16669.84 rows=2471 width=138) (actual time=1264.576..1631.930 rows=235531 loops=1)
-                                Hash Cond: (a.movie_id = b.movie_id)
-                                Join Filter: (a.person_id < b.person_id)
-                                Rows Removed by Join Filter: 288651
-                                (Buffers: shared hit=10154)
-                                ->  Hash Semi Join  (cost=1023.63..8793.46 rows=861 width=74) (actual time=733.143..882.434 rows=53120 loops=1)
-                                      Hash Cond: (a.movie_id = g.movie_id)
-                                      (Buffers: shared hit=10154)
-                                      ->  CTE Scan on credits a  (cost=0.00..7750.35 rows=1722 width=64) (actual time=727.768..804.662 rows=298612 loops=1)
-                                            Filter: (credit_role = 'actor'::text)
-                                            Rows Removed by Filter: 38160
-                                            (Buffers: shared hit=9509)
-                                      ->  Hash  (cost=941.04..941.04 rows=6607 width=10) (actual time=4.912..4.912 rows=6752 loops=1)
-                                             Buckets: 32768  Batches: 1  Memory Usage: 534kB
-                                            (Buffers: shared hit=645)
-                                            ->  Bitmap Heap Scan on bridge_movie_genre g  (cost=279.45..941.04 rows=6607 width=10) (actual time=0.982..3.421 rows=6752 loops=1)
-                                                  Recheck Cond: (genre = 'Action'::text)
-                                                  Heap Blocks: exact=579
-                                                  (Buffers: shared hit=645)
-                                                  ->  Bitmap Index Scan on idx_v2_genre_movie  (cost=0.00..277.80 rows=6607 width=0) (actual time=0.857..0.857 rows=6752 loops=1)
-                                                        Index Cond: (genre = 'Action'::text)
-                                                        (Buffers: shared hit=66)
-                                ->  Hash  (cost=7750.35..7750.35 rows=1722 width=64) (actual time=530.942..530.942 rows=298612 loops=1)
-                                       Buckets: 524288  Batches: 1  Memory Usage: 19264kB
-                                      ->  CTE Scan on credits b  (cost=0.00..7750.35 rows=1722 width=64) (actual time=0.014..408.951 rows=298612 loops=1)
-                                            Filter: (credit_role = 'actor'::text)
-                                            Rows Removed by Filter: 38160
-Total runtime: 2006.850 ms
+              Filter: (sum(r.logical_review_count) >= 1::numeric)
+              (Buffers: shared hit=27716 read=115991)
+              ->  Hash Join  (cost=364555.97..381261.93 rows=725742 width=72) (actual time=10561.719..11144.749 rows=254483 loops=1)
+                    Hash Cond: (b.movie_id = r.movie_id)
+                    (Buffers: shared hit=27716 read=115991)
+                    ->  Hash Join  (cost=9554.33..18085.75 rows=2896 width=138) (actual time=1421.865..1872.795 rows=254483 loops=1)
+                          Hash Cond: (a.movie_id = b.movie_id)
+                          Join Filter: (a.person_id < b.person_id)
+                          Rows Removed by Join Filter: 311874
+                          (Buffers: shared hit=2983 read=8524)
+                          ->  Hash Semi Join  (cost=1143.26..9553.28 rows=932 width=74) (actual time=864.285..1038.002 rows=57391 loops=1)
+                                Hash Cond: (a.movie_id = g.movie_id)
+                                (Buffers: shared hit=2983 read=8524)
+                                ->  CTE Scan on credits a  (cost=0.00..8387.77 rows=1864 width=64) (actual time=852.716..939.741 rows=325469 loops=1)
+                                      Filter: (credit_role = 'actor'::text)
+                                      Rows Removed by Filter: 41738
+                                      (Buffers: shared hit=2981 read=7809)
+                                ->  Hash  (cost=1050.51..1050.51 rows=7420 width=10) (actual time=11.173..11.173 rows=7322 loops=1)
+                                       Buckets: 32768  Batches: 1  Memory Usage: 557kB
+                                      (Buffers: shared hit=2 read=715)
+                                      ->  Bitmap Heap Scan on bridge_movie_genre g  (cost=309.75..1050.51 rows=7420 width=10) (actual time=1.717..9.490 rows=7322 loops=1)
+                                            Recheck Cond: (genre = 'Action'::text)
+                                            Heap Blocks: exact=633
+                                            (Buffers: shared hit=2 read=715)
+                                            ->  Bitmap Index Scan on idx_v2_genre_movie  (cost=0.00..307.90 rows=7420 width=0) (actual time=1.502..1.502 rows=7482 loops=1)
+                                                  Index Cond: (genre = 'Action'::text)
+                                                  (Buffers: shared read=69)
+                          ->  Hash  (cost=8387.77..8387.77 rows=1864 width=64) (actual time=557.146..557.146 rows=325469 loops=1)
+                                 Buckets: 524288  Batches: 1  Memory Usage: 20628kB
+                                ->  CTE Scan on credits b  (cost=0.00..8387.77 rows=1864 width=64) (actual time=0.009..436.688 rows=325469 loops=1)
+                                      Filter: (credit_role = 'actor'::text)
+                                      Rows Removed by Filter: 41738
+                    ->  Hash  (cost=354375.03..354375.03 rows=50129 width=18) (actual time=9132.883..9132.883 rows=38016 loops=1)
+                           Buckets: 65536  Batches: 1  Memory Usage: 2370kB
+                          (Buffers: shared hit=24733 read=107467)
+                          ->  Subquery Scan on r  (cost=353121.80..354375.03 rows=50129 width=18) (actual time=9065.848..9117.366 rows=38016 loops=1)
+                                ->  HashAggregate  (cost=353121.80..353873.74 rows=50129 width=112) (actual time=9065.845..9109.232 rows=38016 loops=1)
+                                      Group By Key: m.movie_id
+                                      Filter: (count(f.logical_review_id) > 0)
+                                      Rows Removed by Filter: 12113
+                                      (Buffers: shared hit=24733 read=107467)
+                                      ->  Hash Right Join  (cost=1970.90..266451.04 rows=4333538 width=40) (actual time=25.153..4341.175 rows=4353980 loops=1)
+                                            Hash Cond: (f.movie_id = m.movie_id)
+                                            (Buffers: shared hit=24733 read=107467)
+                                            ->  Seq Scan on fact_review f  (cost=0.00..196657.19 rows=6530019 width=40) (actual time=0.119..1730.028 rows=6534434 loops=1)
+                                                  (Buffers: shared hit=23890 read=107467)
+                                            ->  Hash  (cost=1344.29..1344.29 rows=50129 width=10) (actual time=24.252..24.252 rows=50129 loops=1)
+                                                   Buckets: 65536  Batches: 1  Memory Usage: 2570kB
+                                                  (Buffers: shared hit=843)
+                                                  ->  Seq Scan on dim_movie m  (cost=0.00..1344.29 rows=50129 width=10) (actual time=0.023..9.410 rows=50129 loops=1)
+                                                        (Buffers: shared hit=843)
+Total runtime: 11786.104 ms

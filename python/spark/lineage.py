@@ -44,7 +44,7 @@ lineage("review_funnel", "How many records survive each ETL stage (reviews and p
     UNION ALL SELECT 4, 'reviews of ASINs matched to a movie', count(*)
       FROM review r WHERE r.product_id IN (SELECT product_id FROM product_movie)
     UNION ALL SELECT 5, 'unique reviews per movie (repeats across editions counted once)', count(*)
-      FROM (SELECT DISTINCT pm.movie_id, r.reviewer_id, r.review_time, r.summary, r.review_text
+      FROM (SELECT DISTINCT pm.movie_id, r.reviewer_id, r.review_time, r.score, r.summary, r.review_text
             FROM review r JOIN (SELECT DISTINCT product_id, movie_id FROM product_movie) pm
               ON pm.product_id = r.product_id)
     UNION ALL SELECT 6, 'Amazon pages in product', count(*) FROM product
@@ -98,7 +98,7 @@ lineage("franchise_movies", "For each franchise movie: versions, pages and revie
            count(DISTINCT p.source_record_id) AS pages_with_snapshot,
            count(DISTINCT r.review_id) AS reviews_on_pages,
            count(DISTINCT CASE WHEN r.review_id IS NOT NULL THEN
-               concat_ws('|', r.reviewer_id, r.review_time, r.summary, r.review_text) END) AS unique_reviews
+               concat_ws('|', r.reviewer_id, r.review_time, r.score, r.summary, r.review_text) END) AS unique_reviews
     FROM ({FRANCHISE_MOVIES}) f
     LEFT JOIN product_movie pm ON pm.movie_id = f.movie_id
     LEFT JOIN product p ON p.product_id = pm.product_id
@@ -147,7 +147,15 @@ lineage("field_conflicts", "How often do the IMDb and Amazon candidate strings d
           FROM field_assertion WHERE entity_type = 'movie' GROUP BY 1, 2)
     WHERE imdb IS NOT NULL AND amazon IS NOT NULL GROUP BY 1 ORDER BY pct_disagree DESC""")
 
-DEFAULTS = {"franchise": "Harry Potter"}
+from lineage_extra import install
+install(lineage)
+
+from lineage_optimized import install as install_optimized
+install_optimized(LINEAGE,FRANCHISE_MOVIES)
+
+OPTIMIZED_FUNNEL = LINEAGE['review_funnel']['sql'].replace('      FROM (SELECT DISTINCT pm.movie_id, r.reviewer_id, r.review_time, r.score, r.summary, r.review_text\n            FROM review r JOIN (SELECT DISTINCT product_id, movie_id FROM product_movie) pm\n              ON pm.product_id = r.product_id)', ' FROM fact_review')
+
+DEFAULTS = {"franchise": "Harry Potter", "limit":50}
 
 
 def setup(spark, classification=CLASSIFICATION):
@@ -162,9 +170,11 @@ def run(spark, name, **params):
     entry = LINEAGE[name]
     if entry["requires"] and not spark.catalog.tableExists(entry["requires"]):
         return {"skipped": f"needs {entry['requires']}.csv ({CLASSIFICATION})", "rows": [], "ms": 0}
-    args = {k: v for k, v in {**DEFAULTS, **params}.items() if f":{k}" in entry["sql"]}
+    mode=params.pop('mode','baseline')
+    sql = (OPTIMIZED_FUNNEL if name=='review_funnel' else entry.get('optimized_sql',entry['sql'])) if mode=='optimized' else entry['sql']
+    args = {k: v for k, v in {**DEFAULTS, **params}.items() if f":{k}" in sql}
     start = time.perf_counter()
-    rows = [r.asDict() for r in spark.sql(entry["sql"], args=args).collect()]
+    rows = [r.asDict() for r in spark.sql(sql, args=args).collect()]
     return {"rows": rows, "ms": (time.perf_counter() - start) * 1000}
 
 

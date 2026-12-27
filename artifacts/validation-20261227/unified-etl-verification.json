@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "display_name": "电影数据仓库",
+  "created_at": "2026-12-27T13:45:53.491177+08:00",
+  "files": {
+    "pages.jsonl": {
+      "rows": 207720,
+      "sha256": "4907eeb714e5eb0da2ba201d6f8df2272dec89bdac8991e422b3fcba26ef4d2d"
+    },
+    "matched.csv": {
+      "rows": 108824,
+      "sha256": "b413db295c232babb59d75b375db2ab2a07fb2f9d5aa8c337a9604788394125a"
+    },
+    "movies.csv": {
+      "rows": 152742,
+      "sha256": "703e2cfd2f0ce0359b6edb125394337dc340ffb6d93544f00d0f848c9884362d"
+    },
+    "review.csv": {
+      "rows": 9620,
+      "sha256": "05bdef077c5343f6045da5b3a82620de0d67709f7d14c9a130d4f70136610192"
+    },
+    "ambiguous.csv": {
+      "rows": 14109,
+      "sha256": "88eb0b5f5a77b553b7fc80fe6de0165616169f92bb3bbf75a51bb3d2857ba405"
+    },
+    "unmatched.csv": {
+      "rows": 29809,
+      "sha256": "620623cdf8860a95e96b0716f01b929cfbe9a46f0291103aa949b373e80be3da"
+    },
+    "person_roles.csv": {
+      "rows": 856968,
+      "sha256": "a245ad6509e390de93533af29f91d7d5c44c1ebde40e3bab224f6a9618cba725"
+    },
+    "persons.csv": {
+      "rows": 303146,
+      "sha256": "3ea227cd46c40e994dc5f0302e50b909288f0458036613e0522b58430d58e228"
+    },
+    "classification.csv": {
+      "rows": 207720,
+      "sha256": "376eacccfea38444d8614d86f2b8409821ef01b72ab3b2c935891d7e8323bb2e"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "status": "passed",
+  "fingerprint": "459b6b1486b42c2c861b09cdac2bc296c420104d61084bd084bbd86795c8020c",
+  "source_counts": {
+    "movie": 50129,
+    "product": 207720,
+    "person": 303146,
+    "product_movie": 108824,
+    "person_alias": 303722,
+    "movie_person": 856968,
+    "reviewer": 889176,
+    "review": 6534434,
+    "review_mapping": 6534434,
+    "source_record": 6742159,
+    "field_assertion": 362622,
+    "field_selection": 199850,
+    "merge_decision": 152742
+  },
+  "metadata": {
+    "dataset_version": "baseline-plus-p4-20261227",
+    "scope": "all_reviews_for_products_with_supplied_pages",
+    "generated_at": "2026-12-27T12:44:31.054199+08:00",
+    "source_params": {
+      "review_max_lines": 0,
+      "source_html_limit": 0
+    },
+    "review_coverage": "Full SNAP corpus parsed; only reviews whose product page exists are loaded.",
+    "movie_policy": "title_type='movie'; tvMovie and video retained but excluded from default film analysis",
+    "rating_policy": "One source logical review; unique non-bundle product mapping to eligible movie only.",
+    "title_type_counts": {
+      "movie": 38016,
+      "tvMovie": 5688,
+      "video": 6425
+    },
+    "orphan_counts": {
+      "product_movie.product_id": 0,
+      "product_movie.movie_id": 0,
+      "movie_person.movie_id": 0,
+      "movie_person.person_id": 0,
+      "review.product_id": 0,
+      "review.reviewer_id": 0
+    },
+    "unresolved_product_source_records": 0,
+    "unresolved_assertion_sources": 0,
+    "unresolved_chosen_assertions": 0,
+    "review_score_sum": 26861235.0,
+    "eligible_movie_review_count": 4341867,
+    "eligible_movie_score_count": 4341863,
+    "eligible_movie_score_sum": 17665984.0,
+    "unregistered_review_product_ids": 0,
+    "fingerprint": "459b6b1486b42c2c861b09cdac2bc296c420104d61084bd084bbd86795c8020c",
+    "counts": {
+      "movie": 50129,
+      "product": 207720,
+      "person": 303146,
+      "product_movie": 108824,
+      "person_alias": 303722,
+      "movie_person": 856968,
+      "reviewer": 889176,
+      "review": 6534434,
+      "review_mapping": 6534434,
+      "source_record": 6742159,
+      "field_assertion": 362622,
+      "field_selection": 199850,
+      "merge_decision": 152742
+    },
+    "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+    "base_fingerprint": "9996dcd37544c6923a8824340284de93a99c0dce44000372fdb464c98db8ddb1",
+    "source_manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+    "delta_fingerprint": "459b6b1486b42c2c861b09cdac2bc296c420104d61084bd084bbd86795c8020c",
+    "base_manifest_sha256": "fdb2bbe0de19fe2420ba1b7c570f2fa6239bbfe54cb7d4f3633f1b64bb008007"
+  },
+  "transaction_committed": true
+}

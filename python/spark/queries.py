@@ -18,6 +18,7 @@ Definitions:
   review              counted once per movie, even if Amazon repeats it across editions
   positive review     VADER compound score >= 0.05 on summary + text
 """
+import os
 import sys
 import time
 
@@ -202,7 +203,7 @@ query("rating_by_year", "time", [],
       "GROUP BY 1 ORDER BY 1 LIMIT :limit", "")
 query("review_trend", "time", ["rev"],
       "SELECT year(from_unixtime(review_time)) AS year, count(*) AS reviews FROM rev "
-      "WHERE review_time IS NOT NULL GROUP BY 1 ORDER BY 1 LIMIT :limit", "")
+      "WHERE review_time IS NOT NULL AND review_time>=unix_timestamp(:date_from,'yyyy-MM-dd') AND review_time<unix_timestamp(:date_to,'yyyy-MM-dd') GROUP BY 1 ORDER BY 1 LIMIT :limit", "")
 
 query("editions_by_movie", "title", [],
       """SELECT p.product_id AS asin, p.title, p.media_format AS format, p.release_date_raw,
@@ -335,7 +336,51 @@ query("movie_filters", "review", ["rev", "mg"],
       WHERE logical_review_count >= :min_reviews AND average_score >= :min_score
       ORDER BY logical_review_count DESC, movie_id LIMIT :limit""", "")
 
-DEFAULTS = {"year": 2000, "weekday": "Tuesday", "title": "Harry Potter",
+# Same deduplicated review rows as rev, already built by optimize.py.
+QUERIES["review_trend"]["optimized_sql"] = """SELECT year(from_unixtime(review_time)) AS year,
+ count(*) AS reviews FROM fact_review WHERE review_time IS NOT NULL AND review_time>=unix_timestamp(:date_from,'yyyy-MM-dd') AND review_time<unix_timestamp(:date_to,'yyyy-MM-dd')
+ GROUP BY 1 ORDER BY 1 LIMIT :limit"""
+QUERIES["movie_rating"]["optimized_sql"] = """SELECT m.movie_id,
+ count(r.movie_id) AS logical_review_count,count(r.score) AS score_count,
+ round(coalesce(avg(r.score),0),3) AS average_score
+ FROM movie m LEFT JOIN fact_review r ON r.movie_id=m.movie_id
+ WHERE m.movie_id=:movie_id GROUP BY 1 LIMIT :limit"""
+QUERIES["genre_top_movies"]["optimized_sql"] = """SELECT m.movie_id,m.primary_title AS title,
+ m.start_year AS year,m.n_reviews AS reviews FROM dim_movie m
+ WHERE array_contains(m.genre_list,:genre) AND m.n_reviews>0
+ ORDER BY reviews DESC,m.movie_id LIMIT :limit"""
+QUERIES["top_movies_by_reviews"]["optimized_sql"] = """SELECT movie_id,primary_title AS title,
+ start_year AS year,n_reviews AS reviews,round(mean_score,3) AS average_score FROM dim_movie
+ WHERE n_reviews>0 ORDER BY reviews DESC,movie_id LIMIT :limit"""
+QUERIES["movies_high_score"]["optimized_sql"] = """SELECT count(DISTINCT movie_id) AS movies
+ FROM fact_review WHERE score>=4"""
+QUERIES["movie_filters"]["optimized_sql"] = """SELECT movie_id,primary_title AS title,
+ start_year AS year,n_reviews AS logical_review_count,round(mean_score,3) AS average_score
+ FROM dim_movie WHERE array_contains(genre_list,:genre) AND n_reviews>0
+ AND n_reviews>=:min_reviews AND round(mean_score,3)>=:min_score
+ ORDER BY logical_review_count DESC,movie_id LIMIT :limit"""
+
+# COMMON_COMPARISON_V1
+query('compare_years',"comparison",[],"SELECT start_year AS year,count(*) AS movies FROM movie WHERE title_type='movie' AND start_year IS NOT NULL GROUP BY 1 ORDER BY 1 LIMIT :limit","SELECT start_year AS year,count(*) AS movies FROM movie WHERE title_type='movie' AND start_year IS NOT NULL GROUP BY 1 ORDER BY 1 LIMIT :limit")
+query('compare_year_count',"comparison",[],"SELECT min(start_year) AS year,count(*) AS movies FROM movie WHERE title_type='movie' AND start_year=:year","SELECT min(start_year) AS year,count(*) AS movies FROM movie WHERE title_type='movie' AND start_year=:year")
+query('compare_genres',"comparison",[],"SELECT genre,count(*) AS movies FROM movie LATERAL VIEW explode(split(genres,',')) e AS genre WHERE title_type='movie' GROUP BY genre ORDER BY movies DESC,genre LIMIT :limit","SELECT genre,count(*) AS movies FROM movie LATERAL VIEW explode(split(genres,',')) e AS genre WHERE title_type='movie' GROUP BY genre ORDER BY movies DESC,genre LIMIT :limit")
+query('compare_genre_count',"comparison",[],"SELECT min(genre) AS genre,count(*) AS movies FROM movie LATERAL VIEW explode(split(genres,',')) e AS genre WHERE title_type='movie' AND genre=:genre","SELECT min(genre) AS genre,count(*) AS movies FROM movie LATERAL VIEW explode(split(genres,',')) e AS genre WHERE title_type='movie' AND genre=:genre")
+
+query('rating_filters','review',[],
+ """WITH ratings AS (SELECT movie_id,count(*) AS n,avg(score) AS average_score FROM fact_review GROUP BY movie_id)
+ SELECT m.movie_id,m.primary_title AS title,m.start_year AS year,r.n AS logical_review_count,
+ round(r.average_score,3) AS average_score FROM movie m JOIN ratings r ON r.movie_id=m.movie_id
+ WHERE r.n>=:min_reviews AND r.average_score>=:min_score ORDER BY logical_review_count DESC,m.movie_id LIMIT :limit""",
+ """SELECT movie_id,primary_title AS title,start_year AS year,n_reviews AS logical_review_count,
+ round(mean_score,3) AS average_score FROM dim_movie WHERE n_reviews>0
+ AND n_reviews>=:min_reviews AND mean_score>=:min_score ORDER BY logical_review_count DESC,movie_id LIMIT :limit""")
+
+
+for _key in ('compare_genres','compare_genre_count'):
+    for _mode in ('sql','warm_sql','optimized_sql'):
+        QUERIES[_key][_mode]=QUERIES[_key][_mode].replace("WHERE title_type='movie'", "WHERE title_type='movie' AND genre RLIKE '^[A-Za-z].*'")
+
+DEFAULTS = {"date_from":"1900-01-01","date_to":"2200-01-01","year": 2000, "weekday": "Tuesday", "title": "Harry Potter",
             "director": "Steven Spielberg", "actor": "Tom Hanks", "genre": "Action",
             "score": 3.0, "ratio": 0.5,
             "movie_id": "tt0241527", "actor2": "Tim Robbins",
@@ -350,13 +395,14 @@ def _sentiment(text: pd.Series) -> pd.Series:
     return text.map(lambda t: analyzer.polarity_scores(t[:2000])["compound"])
 
 
-def setup(spark, mode="baseline"):
+def setup(spark, mode="baseline", warm=True):
     """Register the raw tables (always) and the optimized ones when mode == 'optimized'."""
     register_tables(spark)
     spark.udf.register("sentiment", _sentiment)
     if mode == "optimized":
         register_optimized(spark)
-    _warm(spark)
+    if warm and os.environ.get('SPARK_WARM_CTES', '1') != '0':
+        _warm(spark)
 
 
 # rev 是 539 万条评论 JOIN + 含长文本的 DISTINCT，每条查询重算约 26 秒；其余 CTE 同理但更便宜。

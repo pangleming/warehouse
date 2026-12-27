@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-27T15:38:53.345456+08:00",
+  "dataset_version": "baseline-plus-p4-20261227",
+  "web": "http://127.0.0.1:8088",
+  "calls": {
+    "ok": 158,
+    "unsupported": 4
+  },
+  "public_counts": {
+    "movie": 50129,
+    "product": 207720,
+    "product_movie": 108824,
+    "person": 303146,
+    "person_alias": 303722,
+    "movie_person": 856968,
+    "reviewer": 889176,
+    "review": 7880399,
+    "review_mapping": 7880399,
+    "source_record": 8088124,
+    "field_assertion": 362622,
+    "field_selection": 199850,
+    "merge_decision": 152742
+  },
+  "engines_online": [
+    "A",
+    "B",
+    "C"
+  ],
+  "evidence_reports": {
+    "A": 2,
+    "B": 3,
+    "C": 3
+  }
+}

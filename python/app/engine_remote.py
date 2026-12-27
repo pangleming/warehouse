@@ -113,6 +113,9 @@ def build_params(mapping: dict, unified: dict, engine: str, declared: set | None
 # ---------------------------------------------------------------------------
 
 def _call_a(query_name: str, params: dict, variant: str = "baseline") -> dict:
+    if query_name in ('movie_filters','actor_collaborations','director_actor_collaborations',
+                      'actor_combinations','review_window','genre_top_movies','reviews_without_movie','classification_scope'):
+        variant=os.environ.get('A_VARIANT','optimized')
     body = json.dumps({"query_id": query_name, "params": params, "variant": variant}).encode()
     _, payload = _request(ENGINES["A"]["base"] + "/query", data=body,
                                timeout=ENGINES["A"]["timeout"])
@@ -162,7 +165,7 @@ def _call_c(query_name: str, params: dict) -> dict:
         "engine_ms": payload.get("elapsed_ms"),
         "service_ms": None,
         "query": query_name,
-        "variant": "baseline",
+        "variant": payload.get("variant","baseline"),
         "semantics": {},
         "truncated": False,
     }

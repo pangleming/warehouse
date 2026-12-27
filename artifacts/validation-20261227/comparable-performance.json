@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "metric": "client wall milliseconds",
+  "repeats": 3,
+  "warm_services": true,
+  "note": "Sequential local requests; shared host and native query implementations. No distributed-scale ranking.",
+  "queries": [
+    {
+      "query": "compare_years",
+      "params": {
+        "limit": 500
+      },
+      "same_results": true,
+      "row_count": 120,
+      "samples_ms": {
+        "A": [
+          134.2,
+          18.3,
+          35.6
+        ],
+        "B": [
+          516.0,
+          397.6,
+          338.0
+        ],
+        "C": [
+          124.1,
+          130.1,
+          139.1
+        ]
+      },
+      "median_ms": {
+        "A": 35.6,
+        "B": 397.6,
+        "C": 130.1
+      }
+    },
+    {
+      "query": "compare_year_count",
+      "params": {
+        "year": 2001,
+        "limit": 500
+      },
+      "same_results": true,
+      "row_count": 1,
+      "samples_ms": {
+        "A": [
+          7.7,
+          24.0,
+          23.5
+        ],
+        "B": [
+          164.5,
+          182.7,
+          187.6
+        ],
+        "C": [
+          36.0,
+          13.7,
+          35.0
+        ]
+      },
+      "median_ms": {
+        "A": 23.5,
+        "B": 182.7,
+        "C": 35.0
+      }
+    },
+    {
+      "query": "compare_genres",
+      "params": {
+        "limit": 500
+      },
+      "same_results": true,
+      "row_count": 26,
+      "samples_ms": {
+        "A": [
+          60.9,
+          70.4,
+          57.3
+        ],
+        "B": [
+          394.0,
+          345.2,
+          532.6
+        ],
+        "C": [
+          302.3,
+          313.6,
+          592.2
+        ]
+      },
+      "median_ms": {
+        "A": 60.9,
+        "B": 394.0,
+        "C": 313.6
+      }
+    },
+    {
+      "query": "compare_genre_count",
+      "params": {
+        "genre": "Action",
+        "limit": 500
+      },
+      "same_results": true,
+      "row_count": 1,
+      "samples_ms": {
+        "A": [
+          71.9,
+          46.3,
+          46.2
+        ],
+        "B": [
+          386.8,
+          422.0,
+          467.1
+        ],
+        "C": [
+          79.0,
+          56.8,
+          64.9
+        ]
+      },
+      "median_ms": {
+        "A": 46.3,
+        "B": 422.0,
+        "C": 64.9
+      }
+    }
+  ]
+}

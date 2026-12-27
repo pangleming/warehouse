@@ -1,0 +1,214 @@
+{
+  "generated_at": "2026-12-27T12:44:31.054199+08:00",
+  "params": {
+    "review_max_lines": 0,
+    "source_html_limit": 0
+  },
+  "tables": {
+    "movie": {
+      "rows": 50129,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\movie.parquet",
+      "description": "电影主表，movie_id = IMDb tconst。只收录已确定性匹配（matched）的作品。",
+      "columns": [
+        "movie_id",
+        "primary_title",
+        "original_title",
+        "start_year",
+        "runtime_minutes",
+        "genres",
+        "title_type",
+        "imdb_rating",
+        "n_product_editions"
+      ]
+    },
+    "product": {
+      "rows": 207720,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\product.parquet",
+      "description": "商品表，product_id = Amazon ASIN。一行一个商品页面。",
+      "columns": [
+        "product_id",
+        "title",
+        "media_format",
+        "format_values",
+        "studio",
+        "release_date_raw",
+        "amazon_rating",
+        "breadcrumb",
+        "source_record_id",
+        "source"
+      ]
+    },
+    "product_movie": {
+      "rows": 108824,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\product_movie.parquet",
+      "description": "商品-电影关系表（product_id, movie_id），记录匹配类型与依据，支持合集多对多。",
+      "columns": [
+        "product_id",
+        "movie_id",
+        "match_basis",
+        "match_confidence",
+        "title_similarity",
+        "director_matches",
+        "actor_matches",
+        "supports_bundle",
+        "source"
+      ]
+    },
+    "person": {
+      "rows": 303146,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\person.parquet",
+      "description": "人员主表，person_id = IMDb nconst。来自将 IMDb 投影到已匹配电影。",
+      "columns": [
+        "person_id",
+        "canonical_name",
+        "birth_year",
+        "death_year",
+        "professions",
+        "external_id",
+        "external_id_source",
+        "n_titles",
+        "n_director",
+        "n_writer",
+        "n_cast",
+        "n_other"
+      ]
+    },
+    "person_alias": {
+      "rows": 303722,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\person_alias.parquet",
+      "description": "人员别名表：同一 person_id 的不同写法及来源。",
+      "columns": [
+        "person_id",
+        "alias",
+        "alias_norm",
+        "alias_type",
+        "source",
+        "observed_count"
+      ]
+    },
+    "movie_person": {
+      "rows": 856968,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\movie_person.parquet",
+      "description": "电影-人员关系表（movie_id, person_id），带角色、署名顺序与来源。",
+      "columns": [
+        "movie_id",
+        "person_id",
+        "role",
+        "signing_order",
+        "character_name",
+        "source"
+      ]
+    },
+    "reviewer": {
+      "rows": 889176,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\reviewer.parquet",
+      "description": "评论用户表，reviewer_id 为原始 userId 的匿名哈希。",
+      "columns": [
+        "reviewer_id",
+        "display_name",
+        "review_count"
+      ]
+    },
+    "review": {
+      "rows": 7880399,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\review.parquet",
+      "description": "评论事实表：逻辑评论 ID、商品、评论人、文本、评分与时间。",
+      "columns": [
+        "review_id",
+        "product_id",
+        "reviewer_id",
+        "summary",
+        "review_text",
+        "score",
+        "review_time",
+        "review_datetime",
+        "helpfulness"
+      ]
+    },
+    "review_mapping": {
+      "rows": 7880399,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\review_mapping.parquet",
+      "description": "逻辑评论与原始评论块映射，附回溯证据（同一评论多次抓取时可多对一合并）。",
+      "columns": [
+        "logical_review_id",
+        "raw_review_id",
+        "product_id",
+        "reviewer_id",
+        "match_evidence"
+      ]
+    },
+    "source_record": {
+      "rows": 8088124,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\source_record.parquet",
+      "description": "源记录登记表：每个原始抓取/文件快照的物理定位与哈希，供字段级溯源。",
+      "columns": [
+        "source_record_id",
+        "source_type",
+        "source_uri",
+        "snapshot_hash",
+        "raw_locator",
+        "fetched_at",
+        "entity_hint"
+      ]
+    },
+    "field_assertion": {
+      "rows": 362622,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\field_assertion.parquet",
+      "description": "字段候选值表：某实体某字段的各来源候选、抽取规则、置信度与质量状态。",
+      "columns": [
+        "assertion_id",
+        "entity_type",
+        "entity_id",
+        "field_name",
+        "candidate_value",
+        "source_type",
+        "source_record_id",
+        "extract_rule",
+        "confidence",
+        "quality_status"
+      ]
+    },
+    "field_selection": {
+      "rows": 199850,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\field_selection.parquet",
+      "description": "字段最终取值：从候选断言中选择的最终值、候选集合与选择理由。",
+      "columns": [
+        "selection_id",
+        "entity_type",
+        "entity_id",
+        "field_name",
+        "chosen_value",
+        "chosen_assertion_id",
+        "candidate_count",
+        "selection_rule",
+        "reason",
+        "confidence"
+      ]
+    },
+    "merge_decision": {
+      "rows": 152742,
+      "path": "D:\\learning\\Database\\outputs\\integration\\p4-release-20261227\\data\\full\\warehouse\\merge_decision.parquet",
+      "description": "实体合并/匹配决策：商品与电影匹配的接受、歧义或拒绝证据。",
+      "columns": [
+        "decision_id",
+        "entity_type",
+        "target_entity_id",
+        "source_entity_id",
+        "decision",
+        "rule",
+        "evidence",
+        "confidence"
+      ]
+    }
+  },
+  "source_coverage": {
+    "html_snapshot_records": 31796,
+    "parsed_jsonl_records": 166608,
+    "notes": "JSONL hashes identify supplied parsed files, not HTML snapshots. Unknown scrape times remain blank."
+  },
+  "dataset_version": "baseline-plus-p4-20261227",
+  "base_dataset_version": "baseline-20261226",
+  "base_manifest_sha256": "fdb2bbe0de19fe2420ba1b7c570f2fa6239bbfe54cb7d4f3633f1b64bb008007",
+  "delta_fingerprint": "459b6b1486b42c2c861b09cdac2bc296c420104d61084bd084bbd86795c8020c",
+  "merge_policy": "Keyed insert/update metadata; original raw review/reviewer IDs and total counts reused"
+}

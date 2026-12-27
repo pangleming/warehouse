@@ -1,0 +1,332 @@
+{
+  "status": "passed",
+  "engine": "spark",
+  "started_at": "2026-12-27T06:39:42.935258+00:00",
+  "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+  "dataset_version": "baseline-plus-p4-20261227",
+  "table_rows": {
+    "movie": 50129,
+    "product": 207720,
+    "product_movie": 108824,
+    "person": 303146,
+    "person_alias": 303722,
+    "movie_person": 856968,
+    "reviewer": 889176,
+    "review": 7880399,
+    "review_mapping": 7880399,
+    "source_record": 8088124,
+    "field_assertion": 362622,
+    "field_selection": 199850,
+    "merge_decision": 152742
+  },
+  "runs_per_variant": 3,
+  "environment": {
+    "python": "3.10.12",
+    "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "spark": "4.0.0",
+    "master": "local[2]",
+    "driver_memory": "2g",
+    "shuffle_partitions": "16"
+  },
+  "method": "One warm-up per variant, alternating timed order, same session and parameters; no index removal or cache eviction. Every measured result checked as a multiset.",
+  "timing": "Client execute plus collect/fetch; plans collected separately; local shared host, no cross-engine ranking.",
+  "cost_note": "Optimized structures require preprocessing and extra storage; their build cost is excluded from query timing.",
+  "cases": [
+    {
+      "name": "movies_by_year",
+      "parameters": {
+        "year": 2001
+      },
+      "same_results": true,
+      "result_sha256": "1ebad4c4586c919eaa5a7240fdf16c31d05bdad8b8570eaa4b1d552b6d01ac74",
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "movies": 1456
+        }
+      ],
+      "baseline": {
+        "median_ms": 406.651,
+        "min_ms": 379.032,
+        "max_ms": 443.549,
+        "runs_ms": [
+          443.549,
+          406.651,
+          379.032
+        ]
+      },
+      "optimized": {
+        "median_ms": 432.417,
+        "min_ms": 377.296,
+        "max_ms": 464.98,
+        "runs_ms": [
+          464.98,
+          432.417,
+          377.296
+        ]
+      },
+      "speedup": 0.9404139985245724,
+      "sql": {
+        "baseline": "SELECT count(*) AS movies FROM movie WHERE start_year = :year",
+        "optimized": "SELECT count(*) AS movies FROM dim_movie WHERE start_year = :year"
+      },
+      "plans": {
+        "baseline": "== Parsed Logical Plan ==\n'NameParameterizedQuery [year], [2001]\n+- 'Project ['count(1) AS movies#272]\n   +- 'Filter ('start_year = namedparameter(year))\n      +- 'UnresolvedRelation [movie], [], false\n\n== Analyzed Logical Plan ==\nmovies: bigint\nAggregate [count(1) AS movies#272L]\n+- Filter (start_year#12 = 2001)\n   +- SubqueryAlias movie\n      +- View (`movie`, [movie_id#9, primary_title#10, original_title#11, start_year#12, runtime_minutes#13, genres#14, title_type#15, imdb_rating#16])\n         +- Project [cast(CASE WHEN NOT (cast(movie_id#0 as string) = ) THEN cast(movie_id#0 as string) END as string) AS movie_id#9, cast(CASE WHEN NOT (cast(primary_title#1 as string) = ) THEN cast(primary_title#1 as string) END as string) AS primary_title#10, cast(CASE WHEN NOT (cast(original_title#2 as string) = ) THEN cast(original_title#2 as string) END as string) AS original_title#11, cast(start_year#3 as int) AS start_year#12, cast(runtime_minutes#4 as int) AS runtime_minutes#13, cast(CASE WHEN NOT (cast(genres#5 as string) = ) THEN cast(genres#5 as string) END as string) AS genres#14, cast(CASE WHEN NOT (cast(title_type#6 as string) = ) THEN cast(title_type#6 as string) END as string) AS title_type#15, cast(imdb_rating#7 as double) AS imdb_rating#16]\n            +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n\n== Optimized Logical Plan ==\nAggregate [count(1) AS movies#272L]\n+- Project\n   +- Filter (isnotnull(start_year#3) AND (cast(start_year#3 as int) = 2001))\n      +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- HashAggregate(keys=[], functions=[count(1)], output=[movies#272L])\n   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=530]\n      +- HashAggregate(keys=[], functions=[partial_count(1)], output=[count#275L])\n         +- Project\n            +- Filter (isnotnull(start_year#3) AND (cast(start_year#3 as int) = 2001))\n               +- FileScan parquet [start_year#3] Batched: true, DataFilters: [isnotnull(start_year#3), (cast(start_year#3 as int) = 2001)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/movie.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(start_year)], ReadSchema: struct<start_year:double>\n",
+        "optimized": "== Parsed Logical Plan ==\n'NameParameterizedQuery [year], [2001]\n+- 'Project ['count(1) AS movies#276]\n   +- 'Filter ('start_year = namedparameter(year))\n      +- 'UnresolvedRelation [dim_movie], [], false\n\n== Analyzed Logical Plan ==\nmovies: bigint\nAggregate [count(1) AS movies#276L]\n+- Filter (start_year#179 = 2001)\n   +- SubqueryAlias dim_movie\n      +- View (`dim_movie`, [movie_id#176, primary_title#177, title_lower#178, start_year#179, genres#180, genre_list#181, n_versions#182L, release_date#183, release_year#184, release_month#185, release_quarter#186, release_weekday#187, n_reviews#188L, mean_score#189, n_positive#190L])\n         +- Relation [movie_id#176,primary_title#177,title_lower#178,start_year#179,genres#180,genre_list#181,n_versions#182L,release_date#183,release_year#184,release_month#185,release_quarter#186,release_weekday#187,n_reviews#188L,mean_score#189,n_positive#190L] parquet\n\n== Optimized Logical Plan ==\nAggregate [count(1) AS movies#276L]\n+- Project\n   +- Filter (isnotnull(start_year#179) AND (start_year#179 = 2001))\n      +- Relation [movie_id#176,primary_title#177,title_lower#178,start_year#179,genres#180,genre_list#181,n_versions#182L,release_date#183,release_year#184,release_month#185,release_quarter#186,release_weekday#187,n_reviews#188L,mean_score#189,n_positive#190L] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- HashAggregate(keys=[], functions=[count(1)], output=[movies#276L])\n   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=547]\n      +- HashAggregate(keys=[], functions=[partial_count(1)], output=[count#279L])\n         +- Project\n            +- Filter (isnotnull(start_year#179) AND (start_year#179 = 2001))\n               +- FileScan parquet [start_year#179] Batched: true, DataFilters: [isnotnull(start_year#179), (start_year#179 = 2001)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/runtime/spark-optimized/dim_movie], PartitionFilters: [], PushedFilters: [IsNotNull(start_year), EqualTo(start_year,2001)], ReadSchema: struct<start_year:int>\n"
+      },
+      "environment": {
+        "python": "3.10.12",
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+        "spark": "4.0.0",
+        "master": "local[2]",
+        "driver_memory": "2g",
+        "shuffle_partitions": "16"
+      }
+    },
+    {
+      "name": "movies_by_genre",
+      "parameters": {
+        "genre": "Action"
+      },
+      "same_results": true,
+      "result_sha256": "4eff47f7b37ceba26541a3369dafa1f28d6bf0fcf47edbb3b338bf2c9cfc749c",
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "movies": 7322
+        }
+      ],
+      "baseline": {
+        "median_ms": 410.205,
+        "min_ms": 402.375,
+        "max_ms": 484.569,
+        "runs_ms": [
+          484.569,
+          410.205,
+          402.375
+        ]
+      },
+      "optimized": {
+        "median_ms": 500.174,
+        "min_ms": 456.959,
+        "max_ms": 506.844,
+        "runs_ms": [
+          500.174,
+          506.844,
+          456.959
+        ]
+      },
+      "speedup": 0.8201245966403692,
+      "sql": {
+        "baseline": "WITH mg AS (\n        SELECT movie_id, explode(split(genres, ',')) AS genre FROM movie)\nSELECT count(*) AS movies FROM mg WHERE genre = :genre",
+        "optimized": "SELECT count(*) AS movies FROM bridge_movie_genre WHERE genre = :genre"
+      },
+      "plans": {
+        "baseline": "== Parsed Logical Plan ==\n'NameParameterizedQuery [genre], [Action]\n+- CTE [mg]\n   :  +- 'SubqueryAlias mg\n   :     +- 'Project ['movie_id, 'explode('split('genres, ,)) AS genre#321]\n   :        +- 'UnresolvedRelation [movie], [], false\n   +- 'Project ['count(1) AS movies#320]\n      +- 'Filter ('genre = namedparameter(genre))\n         +- 'UnresolvedRelation [mg], [], false\n\n== Analyzed Logical Plan ==\nmovies: bigint\nWithCTE\n:- CTERelationDef 4, false\n:  +- SubqueryAlias mg\n:     +- Project [movie_id#9, genre#323]\n:        +- Generate explode(split(genres#14, ,, -1)), false, [genre#323]\n:           +- SubqueryAlias movie\n:              +- View (`movie`, [movie_id#9, primary_title#10, original_title#11, start_year#12, runtime_minutes#13, genres#14, title_type#15, imdb_rating#16])\n:                 +- Project [cast(CASE WHEN NOT (cast(movie_id#0 as string) = ) THEN cast(movie_id#0 as string) END as string) AS movie_id#9, cast(CASE WHEN NOT (cast(primary_title#1 as string) = ) THEN cast(primary_title#1 as string) END as string) AS primary_title#10, cast(CASE WHEN NOT (cast(original_title#2 as string) = ) THEN cast(original_title#2 as string) END as string) AS original_title#11, cast(start_year#3 as int) AS start_year#12, cast(runtime_minutes#4 as int) AS runtime_minutes#13, cast(CASE WHEN NOT (cast(genres#5 as string) = ) THEN cast(genres#5 as string) END as string) AS genres#14, cast(CASE WHEN NOT (cast(title_type#6 as string) = ) THEN cast(title_type#6 as string) END as string) AS title_type#15, cast(imdb_rating#7 as double) AS imdb_rating#16]\n:                    +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n+- Aggregate [count(1) AS movies#320L]\n   +- Filter (genre#323 = Action)\n      +- SubqueryAlias mg\n         +- CTERelationRef 4, true, [movie_id#9, genre#323], false, false\n\n== Optimized Logical Plan ==\nAggregate [count(1) AS movies#320L]\n+- Project\n   +- Filter (genre#323 = Action)\n      +- Generate explode(split(genres#14, ,, -1)), [0], false, [genre#323]\n         +- Project [CASE WHEN NOT (genres#5 = ) THEN genres#5 END AS genres#14]\n            +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- HashAggregate(keys=[], functions=[count(1)], output=[movies#320L])\n   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1046]\n      +- HashAggregate(keys=[], functions=[partial_count(1)], output=[count#325L])\n         +- Project\n            +- Filter (genre#323 = Action)\n               +- Generate explode(split(genres#14, ,, -1)), false, [genre#323]\n                  +- Project [CASE WHEN NOT (genres#5 = ) THEN genres#5 END AS genres#14]\n                     +- FileScan parquet [genres#5] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/movie.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<genres:string>\n",
+        "optimized": "== Parsed Logical Plan ==\n'NameParameterizedQuery [genre], [Action]\n+- 'Project ['count(1) AS movies#326]\n   +- 'Filter ('genre = namedparameter(genre))\n      +- 'UnresolvedRelation [bridge_movie_genre], [], false\n\n== Analyzed Logical Plan ==\nmovies: bigint\nAggregate [count(1) AS movies#326L]\n+- Filter (genre#202 = Action)\n   +- SubqueryAlias bridge_movie_genre\n      +- View (`bridge_movie_genre`, [movie_id#200, n_reviews#201L, genre#202])\n         +- Relation [movie_id#200,n_reviews#201L,genre#202] parquet\n\n== Optimized Logical Plan ==\nAggregate [count(1) AS movies#326L]\n+- Project\n   +- Filter (isnotnull(genre#202) AND (genre#202 = Action))\n      +- Relation [movie_id#200,n_reviews#201L,genre#202] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- HashAggregate(keys=[], functions=[count(1)], output=[movies#326L])\n   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1061]\n      +- HashAggregate(keys=[], functions=[partial_count(1)], output=[count#329L])\n         +- Project\n            +- FileScan parquet [genre#202] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/runtime/spark-optimized/bridge_movie_genre], PartitionFilters: [isnotnull(genre#202), (genre#202 = Action)], PushedFilters: [], ReadSchema: struct<>\n"
+      },
+      "environment": {
+        "python": "3.10.12",
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+        "spark": "4.0.0",
+        "master": "local[2]",
+        "driver_memory": "2g",
+        "shuffle_partitions": "16"
+      }
+    },
+    {
+      "name": "versions_by_title",
+      "parameters": {
+        "title": "Harry Potter"
+      },
+      "same_results": true,
+      "result_sha256": "4f1f229f9f4507a8a4e3994b4c45614c090ca8211fbc561f61395eb094694120",
+      "row_count": 11,
+      "sample_rows": [
+        {
+          "movie_id": "tt0241527",
+          "primary_title": "Harry Potter and the Sorcerer's Stone",
+          "start_year": 2001,
+          "versions": 5
+        },
+        {
+          "movie_id": "tt0301380",
+          "primary_title": "Harry Potter: Witchcraft Repackaged",
+          "start_year": 2001,
+          "versions": 1
+        },
+        {
+          "movie_id": "tt0443483",
+          "primary_title": "Discovering the Real World of Harry Potter",
+          "start_year": 2001,
+          "versions": 2
+        }
+      ],
+      "baseline": {
+        "median_ms": 2273.154,
+        "min_ms": 2242.804,
+        "max_ms": 2440.389,
+        "runs_ms": [
+          2440.389,
+          2273.154,
+          2242.804
+        ]
+      },
+      "optimized": {
+        "median_ms": 948.856,
+        "min_ms": 867.073,
+        "max_ms": 950.416,
+        "runs_ms": [
+          948.856,
+          867.073,
+          950.416
+        ]
+      },
+      "speedup": 2.3956785855809524,
+      "sql": {
+        "baseline": "\n      SELECT m.movie_id, m.primary_title, m.start_year,\n             count(DISTINCT pm.product_id) AS versions\n      FROM movie m LEFT JOIN product_movie pm ON pm.movie_id = m.movie_id\n      WHERE instr(lower(m.primary_title), lower(:title)) > 0\n      GROUP BY 1, 2, 3 ORDER BY 3, 1",
+        "optimized": "\n      SELECT movie_id, primary_title, start_year, n_versions AS versions\n      FROM dim_movie WHERE instr(title_lower, lower(:title)) > 0\n      ORDER BY start_year, movie_id"
+      },
+      "plans": {
+        "baseline": "== Parsed Logical Plan ==\n'NameParameterizedQuery [title], [Harry Potter]\n+- 'Sort [3 ASC NULLS FIRST, 1 ASC NULLS FIRST], true\n   +- 'Aggregate [1, 2, 3], ['m.movie_id, 'm.primary_title, 'm.start_year, 'count(distinct 'pm.product_id) AS versions#398]\n      +- 'Filter ('instr('lower('m.primary_title), 'lower(namedparameter(title))) > 0)\n         +- 'Join LeftOuter, ('pm.movie_id = 'm.movie_id)\n            :- 'SubqueryAlias m\n            :  +- 'UnresolvedRelation [movie], [], false\n            +- 'SubqueryAlias pm\n               +- 'UnresolvedRelation [product_movie], [], false\n\n== Analyzed Logical Plan ==\nmovie_id: string, primary_title: string, start_year: int, versions: bigint\nSort [start_year#12 ASC NULLS FIRST, movie_id#9 ASC NULLS FIRST], true\n+- Aggregate [movie_id#9, primary_title#10, start_year#12], [movie_id#9, primary_title#10, start_year#12, count(distinct product_id#44) AS versions#398L]\n   +- Filter (instr(lower(primary_title#10), lower(Harry Potter)) > 0)\n      +- Join LeftOuter, (movie_id#45 = movie_id#9)\n         :- SubqueryAlias m\n         :  +- SubqueryAlias movie\n         :     +- View (`movie`, [movie_id#9, primary_title#10, original_title#11, start_year#12, runtime_minutes#13, genres#14, title_type#15, imdb_rating#16])\n         :        +- Project [cast(CASE WHEN NOT (cast(movie_id#0 as string) = ) THEN cast(movie_id#0 as string) END as string) AS movie_id#9, cast(CASE WHEN NOT (cast(primary_title#1 as string) = ) THEN cast(primary_title#1 as string) END as string) AS primary_title#10, cast(CASE WHEN NOT (cast(original_title#2 as string) = ) THEN cast(original_title#2 as string) END as string) AS original_title#11, cast(start_year#3 as int) AS start_year#12, cast(runtime_minutes#4 as int) AS runtime_minutes#13, cast(CASE WHEN NOT (cast(genres#5 as string) = ) THEN cast(genres#5 as string) END as string) AS genres#14, cast(CASE WHEN NOT (cast(title_type#6 as string) = ) THEN cast(title_type#6 as string) END as string) AS title_type#15, cast(imdb_rating#7 as double) AS imdb_rating#16]\n         :           +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n         +- SubqueryAlias pm\n            +- SubqueryAlias product_movie\n               +- View (`product_movie`, [product_id#44, movie_id#45, match_confidence#46, match_basis#47])\n                  +- Project [cast(CASE WHEN NOT (cast(product_id#35 as string) = ) THEN cast(product_id#35 as string) END as string) AS product_id#44, cast(CASE WHEN NOT (cast(movie_id#36 as string) = ) THEN cast(movie_id#36 as string) END as string) AS movie_id#45, cast(CASE WHEN NOT (cast(match_confidence#38 as string) = ) THEN cast(match_confidence#38 as string) END as string) AS match_confidence#46, cast(CASE WHEN NOT (cast(match_basis#37 as string) = ) THEN cast(match_basis#37 as string) END as string) AS match_basis#47]\n                     +- Relation [product_id#35,movie_id#36,match_basis#37,match_confidence#38,title_similarity#39,director_matches#40L,actor_matches#41L,supports_bundle#42,source#43] parquet\n\n== Optimized Logical Plan ==\nSort [start_year#12 ASC NULLS FIRST, movie_id#9 ASC NULLS FIRST], true\n+- Aggregate [movie_id#9, primary_title#10, start_year#12], [movie_id#9, primary_title#10, start_year#12, count(distinct product_id#44) AS versions#398L]\n   +- Project [movie_id#9, primary_title#10, start_year#12, product_id#44]\n      +- Join LeftOuter, (movie_id#45 = movie_id#9)\n         :- Project [CASE WHEN NOT (movie_id#0 = ) THEN movie_id#0 END AS movie_id#9, CASE WHEN NOT (primary_title#1 = ) THEN primary_title#1 END AS primary_title#10, cast(start_year#3 as int) AS start_year#12]\n         :  +- Filter (instr(CASE WHEN NOT (primary_title#1 = ) THEN lower(primary_title#1) END, harry potter) > 0)\n         :     +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n         +- Project [CASE WHEN NOT (product_id#35 = ) THEN product_id#35 END AS product_id#44, CASE WHEN NOT (movie_id#36 = ) THEN movie_id#36 END AS movie_id#45]\n            +- Filter CASE WHEN NOT (movie_id#36 = ) THEN isnotnull(movie_id#36) ELSE false END\n               +- Relation [product_id#35,movie_id#36,match_basis#37,match_confidence#38,title_similarity#39,director_matches#40L,actor_matches#41L,supports_bundle#42,source#43] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- Sort [start_year#12 ASC NULLS FIRST, movie_id#9 ASC NULLS FIRST], true, 0\n   +- Exchange rangepartitioning(start_year#12 ASC NULLS FIRST, movie_id#9 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=2456]\n      +- HashAggregate(keys=[movie_id#9, primary_title#10, start_year#12], functions=[count(distinct product_id#44)], output=[movie_id#9, primary_title#10, start_year#12, versions#398L])\n         +- Exchange hashpartitioning(movie_id#9, primary_title#10, start_year#12, 16), ENSURE_REQUIREMENTS, [plan_id=2453]\n            +- HashAggregate(keys=[movie_id#9, primary_title#10, start_year#12], functions=[partial_count(distinct product_id#44)], output=[movie_id#9, primary_title#10, start_year#12, count#402L])\n               +- HashAggregate(keys=[movie_id#9, primary_title#10, start_year#12, product_id#44], functions=[], output=[movie_id#9, primary_title#10, start_year#12, product_id#44])\n                  +- Exchange hashpartitioning(movie_id#9, primary_title#10, start_year#12, product_id#44, 16), ENSURE_REQUIREMENTS, [plan_id=2449]\n                     +- HashAggregate(keys=[movie_id#9, primary_title#10, start_year#12, product_id#44], functions=[], output=[movie_id#9, primary_title#10, start_year#12, product_id#44])\n                        +- Project [movie_id#9, primary_title#10, start_year#12, product_id#44]\n                           +- BroadcastHashJoin [movie_id#9], [movie_id#45], LeftOuter, BuildRight, false\n                              :- Project [CASE WHEN NOT (movie_id#0 = ) THEN movie_id#0 END AS movie_id#9, CASE WHEN NOT (primary_title#1 = ) THEN primary_title#1 END AS primary_title#10, cast(start_year#3 as int) AS start_year#12]\n                              :  +- Filter (instr(CASE WHEN NOT (primary_title#1 = ) THEN lower(primary_title#1) END, harry potter) > 0)\n                              :     +- FileScan parquet [movie_id#0,primary_title#1,start_year#3] Batched: true, DataFilters: [(instr(CASE WHEN NOT (primary_title#1 = ) THEN lower(primary_title#1) END, harry potter) > 0)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/movie.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<movie_id:string,primary_title:string,start_year:double>\n                              +- BroadcastExchange HashedRelationBroadcastMode(List(input[1, string, true]),false), [plan_id=2444]\n                                 +- Project [CASE WHEN NOT (product_id#35 = ) THEN product_id#35 END AS product_id#44, CASE WHEN NOT (movie_id#36 = ) THEN movie_id#36 END AS movie_id#45]\n                                    +- Filter CASE WHEN NOT (movie_id#36 = ) THEN isnotnull(movie_id#36) ELSE false END\n                                       +- FileScan parquet [product_id#35,movie_id#36] Batched: true, DataFilters: [CASE WHEN NOT (movie_id#36 = ) THEN isnotnull(movie_id#36) ELSE false END], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/product_movie.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,movie_id:string>\n",
+        "optimized": "== Parsed Logical Plan ==\n'NameParameterizedQuery [title], [Harry Potter]\n+- 'Sort ['start_year ASC NULLS FIRST, 'movie_id ASC NULLS FIRST], true\n   +- 'Project ['movie_id, 'primary_title, 'start_year, 'n_versions AS versions#404]\n      +- 'Filter ('instr('title_lower, 'lower(namedparameter(title))) > 0)\n         +- 'UnresolvedRelation [dim_movie], [], false\n\n== Analyzed Logical Plan ==\nmovie_id: string, primary_title: string, start_year: int, versions: bigint\nSort [start_year#179 ASC NULLS FIRST, movie_id#176 ASC NULLS FIRST], true\n+- Project [movie_id#176, primary_title#177, start_year#179, n_versions#182L AS versions#404L]\n   +- Filter (instr(title_lower#178, lower(Harry Potter)) > 0)\n      +- SubqueryAlias dim_movie\n         +- View (`dim_movie`, [movie_id#176, primary_title#177, title_lower#178, start_year#179, genres#180, genre_list#181, n_versions#182L, release_date#183, release_year#184, release_month#185, release_quarter#186, release_weekday#187, n_reviews#188L, mean_score#189, n_positive#190L])\n            +- Relation [movie_id#176,primary_title#177,title_lower#178,start_year#179,genres#180,genre_list#181,n_versions#182L,release_date#183,release_year#184,release_month#185,release_quarter#186,release_weekday#187,n_reviews#188L,mean_score#189,n_positive#190L] parquet\n\n== Optimized Logical Plan ==\nSort [start_year#179 ASC NULLS FIRST, movie_id#176 ASC NULLS FIRST], true\n+- Project [movie_id#176, primary_title#177, start_year#179, n_versions#182L AS versions#404L]\n   +- Filter (isnotnull(title_lower#178) AND (instr(title_lower#178, harry potter) > 0))\n      +- Relation [movie_id#176,primary_title#177,title_lower#178,start_year#179,genres#180,genre_list#181,n_versions#182L,release_date#183,release_year#184,release_month#185,release_quarter#186,release_weekday#187,n_reviews#188L,mean_score#189,n_positive#190L] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- Sort [start_year#179 ASC NULLS FIRST, movie_id#176 ASC NULLS FIRST], true, 0\n   +- Exchange rangepartitioning(start_year#179 ASC NULLS FIRST, movie_id#176 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=2470]\n      +- Project [movie_id#176, primary_title#177, start_year#179, n_versions#182L AS versions#404L]\n         +- Filter (isnotnull(title_lower#178) AND (instr(title_lower#178, harry potter) > 0))\n            +- FileScan parquet [movie_id#176,primary_title#177,title_lower#178,start_year#179,n_versions#182L] Batched: true, DataFilters: [isnotnull(title_lower#178), (instr(title_lower#178, harry potter) > 0)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/runtime/spark-optimized/dim_movie], PartitionFilters: [], PushedFilters: [IsNotNull(title_lower)], ReadSchema: struct<movie_id:string,primary_title:string,title_lower:string,start_year:int,n_versions:bigint>\n"
+      },
+      "environment": {
+        "python": "3.10.12",
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+        "spark": "4.0.0",
+        "master": "local[2]",
+        "driver_memory": "2g",
+        "shuffle_partitions": "16"
+      }
+    },
+    {
+      "name": "movies_by_director",
+      "parameters": {
+        "director": "Steven Spielberg"
+      },
+      "same_results": true,
+      "result_sha256": "b67dc8c9be3eb139b31390747ac2766c10bd2ec313c8daee3ea0673cfbec7281",
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "person_id": "nm0000229",
+          "name": "Steven Spielberg",
+          "movies": 29
+        }
+      ],
+      "baseline": {
+        "median_ms": 1486.007,
+        "min_ms": 1485.402,
+        "max_ms": 1910.64,
+        "runs_ms": [
+          1910.64,
+          1486.007,
+          1485.402
+        ]
+      },
+      "optimized": {
+        "median_ms": 488.555,
+        "min_ms": 476.545,
+        "max_ms": 522.225,
+        "runs_ms": [
+          522.225,
+          476.545,
+          488.555
+        ]
+      },
+      "speedup": 3.041637072591622,
+      "sql": {
+        "baseline": "WITH mp AS (\n        SELECT DISTINCT m.movie_id, m.person_id, p.canonical_name AS name,\n               CASE WHEN m.role = 'director' THEN 'director' ELSE 'actor' END AS kind\n        FROM movie_person m JOIN person p ON p.person_id = m.person_id\n        WHERE m.role IN ('director', 'actor', 'actress'))\n\n          SELECT person_id, name, count(*) AS movies FROM mp\n          WHERE kind = 'director' AND lower(name) = lower(:director)\n          GROUP BY 1, 2 ORDER BY 1",
+        "optimized": "\n          SELECT person_id, name, movies FROM agg_person_movies\n          WHERE kind = 'director' AND name_lower = lower(:director) ORDER BY 1"
+      },
+      "plans": {
+        "baseline": "== Parsed Logical Plan ==\n'NameParameterizedQuery [director], [Steven Spielberg]\n+- CTE [mp]\n   :  +- 'SubqueryAlias mp\n   :     +- 'Distinct\n   :        +- 'Project ['m.movie_id, 'm.person_id, 'p.canonical_name AS name#430, CASE WHEN ('m.role = director) THEN director ELSE actor END AS kind#431]\n   :           +- 'Filter 'm.role IN (director,actor,actress)\n   :              +- 'Join Inner, ('p.person_id = 'm.person_id)\n   :                 :- 'SubqueryAlias m\n   :                 :  +- 'UnresolvedRelation [movie_person], [], false\n   :                 +- 'SubqueryAlias p\n   :                    +- 'UnresolvedRelation [person], [], false\n   +- 'Sort [1 ASC NULLS FIRST], true\n      +- 'Aggregate [1, 2], ['person_id, 'name, 'count(1) AS movies#429]\n         +- 'Filter (('kind = director) AND ('lower('name) = 'lower(namedparameter(director))))\n            +- 'UnresolvedRelation [mp], [], false\n\n== Analyzed Logical Plan ==\nperson_id: string, name: string, movies: bigint\nWithCTE\n:- CTERelationDef 9, false\n:  +- SubqueryAlias mp\n:     +- Distinct\n:        +- Project [movie_id#70, person_id#71, canonical_name#62 AS name#430, CASE WHEN (role#72 = director) THEN director ELSE actor END AS kind#431]\n:           +- Filter role#72 IN (director,actor,actress)\n:              +- Join Inner, (person_id#61 = person_id#71)\n:                 :- SubqueryAlias m\n:                 :  +- SubqueryAlias movie_person\n:                 :     +- View (`movie_person`, [movie_id#70, person_id#71, role#72, signing_order#73])\n:                 :        +- Project [cast(CASE WHEN NOT (cast(movie_id#64 as string) = ) THEN cast(movie_id#64 as string) END as string) AS movie_id#70, cast(CASE WHEN NOT (cast(person_id#65 as string) = ) THEN cast(person_id#65 as string) END as string) AS person_id#71, cast(CASE WHEN NOT (cast(role#66 as string) = ) THEN cast(role#66 as string) END as string) AS role#72, cast(signing_order#67 as int) AS signing_order#73]\n:                 :           +- Relation [movie_id#64,person_id#65,role#66,signing_order#67,character_name#68,source#69] parquet\n:                 +- SubqueryAlias p\n:                    +- SubqueryAlias person\n:                       +- View (`person`, [person_id#61, canonical_name#62])\n:                          +- Project [cast(CASE WHEN NOT (cast(person_id#49 as string) = ) THEN cast(person_id#49 as string) END as string) AS person_id#61, cast(CASE WHEN NOT (cast(canonical_name#50 as string) = ) THEN cast(canonical_name#50 as string) END as string) AS canonical_name#62]\n:                             +- Relation [person_id#49,canonical_name#50,birth_year#51,death_year#52,professions#53,external_id#54,external_id_source#55,n_titles#56L,n_director#57L,n_writer#58L,n_cast#59L,n_other#60L] parquet\n+- Sort [person_id#71 ASC NULLS FIRST], true\n   +- Aggregate [person_id#71, name#430], [person_id#71, name#430, count(1) AS movies#429L]\n      +- Filter ((kind#431 = director) AND (lower(name#430) = lower(Steven Spielberg)))\n         +- SubqueryAlias mp\n            +- CTERelationRef 9, true, [movie_id#70, person_id#71, name#430, kind#431], false, false\n\n== Optimized Logical Plan ==\nSort [person_id#71 ASC NULLS FIRST], true\n+- Aggregate [person_id#71, name#430], [person_id#71, name#430, count(1) AS movies#429L]\n   +- Aggregate [movie_id#70, person_id#71, name#430, kind#431], [person_id#71, name#430]\n      +- Project [movie_id#70, person_id#71, canonical_name#62 AS name#430, CASE WHEN (role#72 = director) THEN director ELSE actor END AS kind#431]\n         +- Join Inner, (person_id#61 = person_id#71)\n            :- Project [CASE WHEN NOT (movie_id#64 = ) THEN movie_id#64 END AS movie_id#70, CASE WHEN NOT (person_id#65 = ) THEN person_id#65 END AS person_id#71, CASE WHEN NOT (role#66 = ) THEN role#66 END AS role#72]\n            :  +- Filter ((CASE WHEN NOT (role#66 = ) THEN role#66 END IN (director,actor,actress) AND CASE WHEN NOT (role#66 = ) THEN ((role#66 = director) <=> true) ELSE false END) AND CASE WHEN NOT (person_id#65 = ) THEN isnotnull(person_id#65) ELSE false END)\n            :     +- Relation [movie_id#64,person_id#65,role#66,signing_order#67,character_name#68,source#69] parquet\n            +- Project [CASE WHEN NOT (person_id#49 = ) THEN person_id#49 END AS person_id#61, CASE WHEN NOT (canonical_name#50 = ) THEN canonical_name#50 END AS canonical_name#62]\n               +- Filter (CASE WHEN NOT (canonical_name#50 = ) THEN (lower(canonical_name#50) = steven spielberg) ELSE false END AND CASE WHEN NOT (person_id#49 = ) THEN isnotnull(person_id#49) ELSE false END)\n                  +- Relation [person_id#49,canonical_name#50,birth_year#51,death_year#52,professions#53,external_id#54,external_id_source#55,n_titles#56L,n_director#57L,n_writer#58L,n_cast#59L,n_other#60L] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- Sort [person_id#71 ASC NULLS FIRST], true, 0\n   +- Exchange rangepartitioning(person_id#71 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=3742]\n      +- HashAggregate(keys=[person_id#71, name#430], functions=[count(1)], output=[person_id#71, name#430, movies#429L])\n         +- Exchange hashpartitioning(person_id#71, name#430, 16), ENSURE_REQUIREMENTS, [plan_id=3739]\n            +- HashAggregate(keys=[person_id#71, name#430], functions=[partial_count(1)], output=[person_id#71, name#430, count#434L])\n               +- HashAggregate(keys=[movie_id#70, person_id#71, name#430, kind#431], functions=[], output=[person_id#71, name#430])\n                  +- Exchange hashpartitioning(movie_id#70, person_id#71, name#430, kind#431, 16), ENSURE_REQUIREMENTS, [plan_id=3735]\n                     +- HashAggregate(keys=[movie_id#70, person_id#71, name#430, kind#431], functions=[], output=[movie_id#70, person_id#71, name#430, kind#431])\n                        +- Project [movie_id#70, person_id#71, canonical_name#62 AS name#430, CASE WHEN (role#72 = director) THEN director ELSE actor END AS kind#431]\n                           +- BroadcastHashJoin [person_id#71], [person_id#61], Inner, BuildRight, false\n                              :- Project [CASE WHEN NOT (movie_id#64 = ) THEN movie_id#64 END AS movie_id#70, CASE WHEN NOT (person_id#65 = ) THEN person_id#65 END AS person_id#71, CASE WHEN NOT (role#66 = ) THEN role#66 END AS role#72]\n                              :  +- Filter ((CASE WHEN NOT (role#66 = ) THEN role#66 END IN (director,actor,actress) AND CASE WHEN NOT (role#66 = ) THEN ((role#66 = director) <=> true) ELSE false END) AND CASE WHEN NOT (person_id#65 = ) THEN isnotnull(person_id#65) ELSE false END)\n                              :     +- FileScan parquet [movie_id#64,person_id#65,role#66] Batched: true, DataFilters: [CASE WHEN NOT (role#66 = ) THEN role#66 END IN (director,actor,actress), CASE WHEN NOT (role#66 ..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/movie_person.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<movie_id:string,person_id:string,role:string>\n                              +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=3730]\n                                 +- Project [CASE WHEN NOT (person_id#49 = ) THEN person_id#49 END AS person_id#61, CASE WHEN NOT (canonical_name#50 = ) THEN canonical_name#50 END AS canonical_name#62]\n                                    +- Filter (CASE WHEN NOT (canonical_name#50 = ) THEN (lower(canonical_name#50) = steven spielberg) ELSE false END AND CASE WHEN NOT (person_id#49 = ) THEN isnotnull(person_id#49) ELSE false END)\n                                       +- FileScan parquet [person_id#49,canonical_name#50] Batched: true, DataFilters: [CASE WHEN NOT (canonical_name#50 = ) THEN (lower(canonical_name#50) = steven spielberg) ELSE fal..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/person.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<person_id:string,canonical_name:string>\n",
+        "optimized": "== Parsed Logical Plan ==\n'NameParameterizedQuery [director], [Steven Spielberg]\n+- 'Sort [1 ASC NULLS FIRST], true\n   +- 'Project ['person_id, 'name, 'movies]\n      +- 'Filter (('kind = director) AND ('name_lower = 'lower(namedparameter(director))))\n         +- 'UnresolvedRelation [agg_person_movies], [], false\n\n== Analyzed Logical Plan ==\nperson_id: string, name: string, movies: bigint\nSort [person_id#203 ASC NULLS FIRST], true\n+- Project [person_id#203, name#204, movies#206L]\n   +- Filter ((kind#207 = director) AND (name_lower#205 = lower(Steven Spielberg)))\n      +- SubqueryAlias agg_person_movies\n         +- View (`agg_person_movies`, [person_id#203, name#204, name_lower#205, movies#206L, kind#207])\n            +- Relation [person_id#203,name#204,name_lower#205,movies#206L,kind#207] parquet\n\n== Optimized Logical Plan ==\nSort [person_id#203 ASC NULLS FIRST], true\n+- Project [person_id#203, name#204, movies#206L]\n   +- Filter ((isnotnull(kind#207) AND isnotnull(name_lower#205)) AND ((kind#207 = director) AND (name_lower#205 = steven spielberg)))\n      +- Relation [person_id#203,name#204,name_lower#205,movies#206L,kind#207] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- Sort [person_id#203 ASC NULLS FIRST], true, 0\n   +- Exchange rangepartitioning(person_id#203 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=3756]\n      +- Project [person_id#203, name#204, movies#206L]\n         +- Filter (isnotnull(name_lower#205) AND (name_lower#205 = steven spielberg))\n            +- FileScan parquet [person_id#203,name#204,name_lower#205,movies#206L,kind#207] Batched: true, DataFilters: [isnotnull(name_lower#205), (name_lower#205 = steven spielberg)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/runtime/spark-optimized/agg_person_movies], PartitionFilters: [isnotnull(kind#207), (kind#207 = director)], PushedFilters: [IsNotNull(name_lower), EqualTo(name_lower,steven spielberg)], ReadSchema: struct<person_id:string,name:string,name_lower:string,movies:bigint>\n"
+      },
+      "environment": {
+        "python": "3.10.12",
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+        "spark": "4.0.0",
+        "master": "local[2]",
+        "driver_memory": "2g",
+        "shuffle_partitions": "16"
+      }
+    },
+    {
+      "name": "movie_rating",
+      "parameters": {
+        "movie_id": "tt0034583",
+        "limit": 100
+      },
+      "same_results": true,
+      "result_sha256": "fac7e0d949607a980644e62f64ab84a173bb1a5e150e788226edffc703b3fec2",
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "movie_id": "tt0034583",
+          "logical_review_count": 475,
+          "score_count": 475,
+          "average_score": 4.72
+        }
+      ],
+      "baseline": {
+        "median_ms": 167606.381,
+        "min_ms": 121872.908,
+        "max_ms": 184412.958,
+        "runs_ms": [
+          184412.958,
+          167606.381,
+          121872.908
+        ]
+      },
+      "optimized": {
+        "median_ms": 1308.68,
+        "min_ms": 1173.181,
+        "max_ms": 1963.741,
+        "runs_ms": [
+          1963.741,
+          1173.181,
+          1308.68
+        ]
+      },
+      "speedup": 128.07285279823944,
+      "sql": {
+        "baseline": "WITH rev AS (\n        SELECT DISTINCT pm.movie_id, r.reviewer_id, r.review_time, r.score,\n               r.summary, r.review_text\n        FROM review r\n        JOIN (SELECT DISTINCT product_id, movie_id FROM product_movie) pm\n          ON pm.product_id = r.product_id)\nSELECT m.movie_id, count(r.movie_id) AS logical_review_count,\n             count(r.score) AS score_count, round(coalesce(avg(r.score), 0), 3) AS average_score\n      FROM movie m LEFT JOIN rev r ON r.movie_id = m.movie_id\n      WHERE m.movie_id = :movie_id GROUP BY 1 LIMIT :limit",
+        "optimized": "SELECT m.movie_id,\n count(r.movie_id) AS logical_review_count,count(r.score) AS score_count,\n round(coalesce(avg(r.score),0),3) AS average_score\n FROM movie m LEFT JOIN fact_review r ON r.movie_id=m.movie_id\n WHERE m.movie_id=:movie_id GROUP BY 1 LIMIT :limit"
+      },
+      "plans": {
+        "baseline": "== Parsed Logical Plan ==\n'NameParameterizedQuery [limit, movie_id], [100, tt0034583]\n+- CTE [rev]\n   :  +- 'SubqueryAlias rev\n   :     +- 'Distinct\n   :        +- 'Project ['pm.movie_id, 'r.reviewer_id, 'r.review_time, 'r.score, 'r.summary, 'r.review_text]\n   :           +- 'Join Inner, ('pm.product_id = 'r.product_id)\n   :              :- 'SubqueryAlias r\n   :              :  +- 'UnresolvedRelation [review], [], false\n   :              +- 'SubqueryAlias pm\n   :                 +- 'Distinct\n   :                    +- 'Project ['product_id, 'movie_id]\n   :                       +- 'UnresolvedRelation [product_movie], [], false\n   +- 'GlobalLimit namedparameter(limit)\n      +- 'LocalLimit namedparameter(limit)\n         +- 'Aggregate [1], ['m.movie_id, 'count('r.movie_id) AS logical_review_count#380, 'count('r.score) AS score_count#381, 'round('coalesce('avg('r.score), 0), 3) AS average_score#382]\n            +- 'Filter ('m.movie_id = namedparameter(movie_id))\n               +- 'Join LeftOuter, ('r.movie_id = 'm.movie_id)\n                  :- 'SubqueryAlias m\n                  :  +- 'UnresolvedRelation [movie], [], false\n                  +- 'SubqueryAlias r\n                     +- 'UnresolvedRelation [rev], [], false\n\n== Analyzed Logical Plan ==\nmovie_id: string, logical_review_count: bigint, score_count: bigint, average_score: double\nWithCTE\n:- CTERelationDef 5, false\n:  +- SubqueryAlias rev\n:     +- Distinct\n:        +- Project [movie_id#45, reviewer_id#170, review_time#174L, score#173, summary#171, review_text#172]\n:           +- Join Inner, (product_id#44 = product_id#169)\n:              :- SubqueryAlias r\n:              :  +- SubqueryAlias review\n:              :     +- View (`review`, [review_id#168, product_id#169, reviewer_id#170, summary#171, review_text#172, score#173, review_time#174L])\n:              :        +- Project [cast(CASE WHEN NOT (cast(review_id#159 as string) = ) THEN cast(review_id#159 as string) END as string) AS review_id#168, cast(CASE WHEN NOT (cast(product_id#160 as string) = ) THEN cast(product_id#160 as string) END as string) AS product_id#169, cast(CASE WHEN NOT (cast(reviewer_id#161 as string) = ) THEN cast(reviewer_id#161 as string) END as string) AS reviewer_id#170, cast(CASE WHEN NOT (cast(summary#162 as string) = ) THEN cast(summary#162 as string) END as string) AS summary#171, cast(CASE WHEN NOT (cast(review_text#163 as string) = ) THEN cast(review_text#163 as string) END as string) AS review_text#172, cast(score#164 as double) AS score#173, cast(review_time#165L as bigint) AS review_time#174L]\n:              :           +- Relation [review_id#159,product_id#160,reviewer_id#161,summary#162,review_text#163,score#164,review_time#165L,review_datetime#166,helpfulness#167] parquet\n:              +- SubqueryAlias pm\n:                 +- Distinct\n:                    +- Project [product_id#44, movie_id#45]\n:                       +- SubqueryAlias product_movie\n:                          +- View (`product_movie`, [product_id#44, movie_id#45, match_confidence#46, match_basis#47])\n:                             +- Project [cast(CASE WHEN NOT (cast(product_id#35 as string) = ) THEN cast(product_id#35 as string) END as string) AS product_id#44, cast(CASE WHEN NOT (cast(movie_id#36 as string) = ) THEN cast(movie_id#36 as string) END as string) AS movie_id#45, cast(CASE WHEN NOT (cast(match_confidence#38 as string) = ) THEN cast(match_confidence#38 as string) END as string) AS match_confidence#46, cast(CASE WHEN NOT (cast(match_basis#37 as string) = ) THEN cast(match_basis#37 as string) END as string) AS match_basis#47]\n:                                +- Relation [product_id#35,movie_id#36,match_basis#37,match_confidence#38,title_similarity#39,director_matches#40L,actor_matches#41L,supports_bundle#42,source#43] parquet\n+- GlobalLimit 100\n   +- LocalLimit 100\n      +- Aggregate [movie_id#9], [movie_id#9, count(movie_id#45) AS logical_review_count#380L, count(score#173) AS score_count#381L, round(coalesce(avg(score#173), cast(0 as double)), 3) AS average_score#382]\n         +- Filter (movie_id#9 = tt0034583)\n            +- Join LeftOuter, (movie_id#45 = movie_id#9)\n               :- SubqueryAlias m\n               :  +- SubqueryAlias movie\n               :     +- View (`movie`, [movie_id#9, primary_title#10, original_title#11, start_year#12, runtime_minutes#13, genres#14, title_type#15, imdb_rating#16])\n               :        +- Project [cast(CASE WHEN NOT (cast(movie_id#0 as string) = ) THEN cast(movie_id#0 as string) END as string) AS movie_id#9, cast(CASE WHEN NOT (cast(primary_title#1 as string) = ) THEN cast(primary_title#1 as string) END as string) AS primary_title#10, cast(CASE WHEN NOT (cast(original_title#2 as string) = ) THEN cast(original_title#2 as string) END as string) AS original_title#11, cast(start_year#3 as int) AS start_year#12, cast(runtime_minutes#4 as int) AS runtime_minutes#13, cast(CASE WHEN NOT (cast(genres#5 as string) = ) THEN cast(genres#5 as string) END as string) AS genres#14, cast(CASE WHEN NOT (cast(title_type#6 as string) = ) THEN cast(title_type#6 as string) END as string) AS title_type#15, cast(imdb_rating#7 as double) AS imdb_rating#16]\n               :           +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n               +- SubqueryAlias r\n                  +- SubqueryAlias rev\n                     +- CTERelationRef 5, true, [movie_id#45, reviewer_id#170, review_time#174L, score#173, summary#171, review_text#172], false, false\n\n== Optimized Logical Plan ==\nGlobalLimit 100\n+- LocalLimit 100\n   +- Aggregate [movie_id#9], [movie_id#9, count(movie_id#45) AS logical_review_count#380L, count(score#164) AS score_count#381L, round(coalesce(avg(score#164), 0.0), 3) AS average_score#382]\n      +- Join LeftOuter, (movie_id#45 = movie_id#9)\n         :- Project [CASE WHEN NOT (movie_id#0 = ) THEN movie_id#0 END AS movie_id#9]\n         :  +- Filter CASE WHEN NOT (movie_id#0 = ) THEN (movie_id#0 = tt0034583) END\n         :     +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n         +- Aggregate [movie_id#45, reviewer_id#170, review_time#165L, score#164, summary#171, review_text#172], [movie_id#45, score#164]\n            +- Project [movie_id#45, reviewer_id#170, review_time#165L, score#164, summary#171, review_text#172]\n               +- Join Inner, (product_id#44 = product_id#169)\n                  :- Project [CASE WHEN NOT (product_id#160 = ) THEN product_id#160 END AS product_id#169, CASE WHEN NOT (reviewer_id#161 = ) THEN reviewer_id#161 END AS reviewer_id#170, CASE WHEN NOT (summary#162 = ) THEN summary#162 END AS summary#171, CASE WHEN NOT (review_text#163 = ) THEN review_text#163 END AS review_text#172, score#164, review_time#165L]\n                  :  +- Filter CASE WHEN NOT (product_id#160 = ) THEN isnotnull(product_id#160) ELSE false END\n                  :     +- Relation [review_id#159,product_id#160,reviewer_id#161,summary#162,review_text#163,score#164,review_time#165L,review_datetime#166,helpfulness#167] parquet\n                  +- Aggregate [product_id#44, movie_id#45], [product_id#44, movie_id#45]\n                     +- Project [CASE WHEN NOT (product_id#35 = ) THEN product_id#35 END AS product_id#44, CASE WHEN NOT (movie_id#36 = ) THEN movie_id#36 END AS movie_id#45]\n                        +- Filter (CASE WHEN NOT (product_id#35 = ) THEN isnotnull(product_id#35) ELSE false END AND CASE WHEN NOT (movie_id#36 = ) THEN isnotnull(movie_id#36) ELSE false END)\n                           +- Relation [product_id#35,movie_id#36,match_basis#37,match_confidence#38,title_similarity#39,director_matches#40L,actor_matches#41L,supports_bundle#42,source#43] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- CollectLimit 100\n   +- HashAggregate(keys=[movie_id#9], functions=[count(movie_id#45), count(score#164), avg(score#164)], output=[movie_id#9, logical_review_count#380L, score_count#381L, average_score#382])\n      +- HashAggregate(keys=[movie_id#9], functions=[partial_count(movie_id#45), partial_count(score#164), partial_avg(score#164)], output=[movie_id#9, count#390L, count#391L, sum#392, count#393L])\n         +- SortMergeJoin [movie_id#9], [movie_id#45], LeftOuter\n            :- Sort [movie_id#9 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(movie_id#9, 64), ENSURE_REQUIREMENTS, [plan_id=2850]\n            :     +- Project [CASE WHEN NOT (movie_id#0 = ) THEN movie_id#0 END AS movie_id#9]\n            :        +- Filter CASE WHEN NOT (movie_id#0 = ) THEN (movie_id#0 = tt0034583) END\n            :           +- FileScan parquet [movie_id#0] Batched: true, DataFilters: [CASE WHEN NOT (movie_id#0 = ) THEN (movie_id#0 = tt0034583) END], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/movie.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<movie_id:string>\n            +- Sort [movie_id#45 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(movie_id#45, 64), ENSURE_REQUIREMENTS, [plan_id=2851]\n                  +- HashAggregate(keys=[movie_id#45, reviewer_id#170, review_time#165L, score#164, summary#171, review_text#172], functions=[], output=[movie_id#45, score#164])\n                     +- Exchange hashpartitioning(movie_id#45, reviewer_id#170, review_time#165L, score#164, summary#171, review_text#172, 64), ENSURE_REQUIREMENTS, [plan_id=2846]\n                        +- HashAggregate(keys=[movie_id#45, reviewer_id#170, review_time#165L, knownfloatingpointnormalized(normalizenanandzero(score#164)) AS score#164, summary#171, review_text#172], functions=[], output=[movie_id#45, reviewer_id#170, review_time#165L, score#164, summary#171, review_text#172])\n                           +- Project [movie_id#45, reviewer_id#170, review_time#165L, score#164, summary#171, review_text#172]\n                              +- BroadcastHashJoin [product_id#169], [product_id#44], Inner, BuildRight, false\n                                 :- Project [CASE WHEN NOT (product_id#160 = ) THEN product_id#160 END AS product_id#169, CASE WHEN NOT (reviewer_id#161 = ) THEN reviewer_id#161 END AS reviewer_id#170, CASE WHEN NOT (summary#162 = ) THEN summary#162 END AS summary#171, CASE WHEN NOT (review_text#163 = ) THEN review_text#163 END AS review_text#172, score#164, review_time#165L]\n                                 :  +- Filter CASE WHEN NOT (product_id#160 = ) THEN isnotnull(product_id#160) ELSE false END\n                                 :     +- FileScan parquet [product_id#160,reviewer_id#161,summary#162,review_text#163,score#164,review_time#165L] Batched: true, DataFilters: [CASE WHEN NOT (product_id#160 = ) THEN isnotnull(product_id#160) ELSE false END], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/review.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,reviewer_id:string,summary:string,review_text:string,score:double,review...\n                                 +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2841]\n                                    +- HashAggregate(keys=[product_id#44, movie_id#45], functions=[], output=[product_id#44, movie_id#45])\n                                       +- Exchange hashpartitioning(product_id#44, movie_id#45, 64), ENSURE_REQUIREMENTS, [plan_id=2838]\n                                          +- HashAggregate(keys=[product_id#44, movie_id#45], functions=[], output=[product_id#44, movie_id#45])\n                                             +- Project [CASE WHEN NOT (product_id#35 = ) THEN product_id#35 END AS product_id#44, CASE WHEN NOT (movie_id#36 = ) THEN movie_id#36 END AS movie_id#45]\n                                                +- Filter (CASE WHEN NOT (product_id#35 = ) THEN isnotnull(product_id#35) ELSE false END AND CASE WHEN NOT (movie_id#36 = ) THEN isnotnull(movie_id#36) ELSE false END)\n                                                   +- FileScan parquet [product_id#35,movie_id#36] Batched: true, DataFilters: [CASE WHEN NOT (product_id#35 = ) THEN isnotnull(product_id#35) ELSE false END, CASE WHEN NOT (mo..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/product_movie.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<product_id:string,movie_id:string>\n",
+        "optimized": "== Parsed Logical Plan ==\n'NameParameterizedQuery [limit, movie_id], [100, tt0034583]\n+- 'GlobalLimit namedparameter(limit)\n   +- 'LocalLimit namedparameter(limit)\n      +- 'Aggregate [1], ['m.movie_id, 'count('r.movie_id) AS logical_review_count#394, 'count('r.score) AS score_count#395, 'round('coalesce('avg('r.score), 0), 3) AS average_score#396]\n         +- 'Filter ('m.movie_id = namedparameter(movie_id))\n            +- 'Join LeftOuter, ('r.movie_id = 'm.movie_id)\n               :- 'SubqueryAlias m\n               :  +- 'UnresolvedRelation [movie], [], false\n               +- 'SubqueryAlias r\n                  +- 'UnresolvedRelation [fact_review], [], false\n\n== Analyzed Logical Plan ==\nmovie_id: string, logical_review_count: bigint, score_count: bigint, average_score: double\nGlobalLimit 100\n+- LocalLimit 100\n   +- Aggregate [movie_id#9], [movie_id#9, count(movie_id#191) AS logical_review_count#394L, count(score#194) AS score_count#395L, round(coalesce(avg(score#194), cast(0 as double)), 3) AS average_score#396]\n      +- Filter (movie_id#9 = tt0034583)\n         +- Join LeftOuter, (movie_id#191 = movie_id#9)\n            :- SubqueryAlias m\n            :  +- SubqueryAlias movie\n            :     +- View (`movie`, [movie_id#9, primary_title#10, original_title#11, start_year#12, runtime_minutes#13, genres#14, title_type#15, imdb_rating#16])\n            :        +- Project [cast(CASE WHEN NOT (cast(movie_id#0 as string) = ) THEN cast(movie_id#0 as string) END as string) AS movie_id#9, cast(CASE WHEN NOT (cast(primary_title#1 as string) = ) THEN cast(primary_title#1 as string) END as string) AS primary_title#10, cast(CASE WHEN NOT (cast(original_title#2 as string) = ) THEN cast(original_title#2 as string) END as string) AS original_title#11, cast(start_year#3 as int) AS start_year#12, cast(runtime_minutes#4 as int) AS runtime_minutes#13, cast(CASE WHEN NOT (cast(genres#5 as string) = ) THEN cast(genres#5 as string) END as string) AS genres#14, cast(CASE WHEN NOT (cast(title_type#6 as string) = ) THEN cast(title_type#6 as string) END as string) AS title_type#15, cast(imdb_rating#7 as double) AS imdb_rating#16]\n            :           +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n            +- SubqueryAlias r\n               +- SubqueryAlias fact_review\n                  +- View (`fact_review`, [movie_id#191, reviewer_id#192, review_time#193L, score#194, sentiment#195])\n                     +- Relation [movie_id#191,reviewer_id#192,review_time#193L,score#194,sentiment#195] parquet\n\n== Optimized Logical Plan ==\nGlobalLimit 100\n+- LocalLimit 100\n   +- Aggregate [movie_id#9], [movie_id#9, count(movie_id#191) AS logical_review_count#394L, count(score#194) AS score_count#395L, round(coalesce(avg(score#194), 0.0), 3) AS average_score#396]\n      +- Join LeftOuter, (movie_id#191 = movie_id#9)\n         :- Project [CASE WHEN NOT (movie_id#0 = ) THEN movie_id#0 END AS movie_id#9]\n         :  +- Filter CASE WHEN NOT (movie_id#0 = ) THEN (movie_id#0 = tt0034583) END\n         :     +- Relation [movie_id#0,primary_title#1,original_title#2,start_year#3,runtime_minutes#4,genres#5,title_type#6,imdb_rating#7,n_product_editions#8L] parquet\n         +- Project [movie_id#191, score#194]\n            +- Filter isnotnull(movie_id#191)\n               +- Relation [movie_id#191,reviewer_id#192,review_time#193L,score#194,sentiment#195] parquet\n\n== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- CollectLimit 100\n   +- HashAggregate(keys=[movie_id#9], functions=[count(movie_id#191), count(score#194), avg(score#194)], output=[movie_id#9, logical_review_count#394L, score_count#395L, average_score#396])\n      +- HashAggregate(keys=[movie_id#9], functions=[partial_count(movie_id#191), partial_count(score#194), partial_avg(score#194)], output=[movie_id#9, count#404L, count#405L, sum#406, count#407L])\n         +- SortMergeJoin [movie_id#9], [movie_id#191], LeftOuter\n            :- Sort [movie_id#9 ASC NULLS FIRST], false, 0\n            :  +- Exchange hashpartitioning(movie_id#9, 64), ENSURE_REQUIREMENTS, [plan_id=2893]\n            :     +- Project [CASE WHEN NOT (movie_id#0 = ) THEN movie_id#0 END AS movie_id#9]\n            :        +- Filter CASE WHEN NOT (movie_id#0 = ) THEN (movie_id#0 = tt0034583) END\n            :           +- FileScan parquet [movie_id#0] Batched: true, DataFilters: [CASE WHEN NOT (movie_id#0 = ) THEN (movie_id#0 = tt0034583) END], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/dataset/full/warehouse/movie.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<movie_id:string>\n            +- Sort [movie_id#191 ASC NULLS FIRST], false, 0\n               +- Exchange hashpartitioning(movie_id#191, 64), ENSURE_REQUIREMENTS, [plan_id=2894]\n                  +- Filter isnotnull(movie_id#191)\n                     +- FileScan parquet [movie_id#191,score#194] Batched: true, DataFilters: [isnotnull(movie_id#191)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/runtime/spark-optimized/fact_review], PartitionFilters: [], PushedFilters: [IsNotNull(movie_id)], ReadSchema: struct<movie_id:string,score:double>\n"
+      },
+      "environment": {
+        "python": "3.10.12",
+        "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+        "spark": "4.0.0",
+        "master": "local[2]",
+        "driver_memory": "4g",
+        "shuffle_partitions": "64",
+        "spark_local_dirs": "/tmp/warehouse-rating-shuffle",
+        "query_module_sha256": "ffd4a95694fce52940ddf1d79553c9002a86c4d08028211a28f5d9a7c53d16d7"
+      }
+    }
+  ],
+  "finished_at": "2026-12-27T15:35:02.642915+08:00",
+  "excluded_cases": [],
+  "coverage": "Five completed three-run paired cases",
+  "retry_source": {
+    "file": "spark-rating-retry.json",
+    "sha256": "9d2e8862f022b26c6e6dc4d3fe4b8b57412eadb3f9b4959e05dc1d43ae605e7f",
+    "environment": {
+      "python": "3.10.12",
+      "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+      "spark": "4.0.0",
+      "master": "local[2]",
+      "driver_memory": "4g",
+      "shuffle_partitions": "64",
+      "spark_local_dirs": "/tmp/warehouse-rating-shuffle",
+      "query_module_sha256": "ffd4a95694fce52940ddf1d79553c9002a86c4d08028211a28f5d9a7c53d16d7"
+    }
+  },
+  "resource_note": "First four cases used 2g driver/16 shuffle partitions and Windows-shared temporary storage; movie_rating used a separate 4g driver/64-partition session with container-local shuffle storage. Each baseline/optimized pair used the same resources and parameters. Interrupted attempts retained separately."
+}

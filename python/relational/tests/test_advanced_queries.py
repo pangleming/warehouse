@@ -10,9 +10,14 @@ def test_filter_bindings_and_no_person_join_fanout():
     assert 'EXISTS' in sql
 
 
-def test_partition_filter_uses_partition_key_and_half_open_range():
-    sql,args=compile_query('review_window',dict(date_from='2011-01-01',date_to='2012-01-01'), 'optimized')
-    assert 'f.partition_date_key>=%s' in sql and 'f.partition_date_key<%s' in sql
+@pytest.mark.parametrize('variant,table,key',[
+    ('baseline','dw_a_v2.fact_review','date_key'),
+    ('optimized','opt_a_v2.review_daily','date_key'),
+])
+def test_review_window_preserves_half_open_range(variant,table,key):
+    sql,args=compile_query('review_window',dict(date_from='2011-01-01',date_to='2012-01-01'),variant)
+    assert table in sql
+    assert f'f.{key}>=%s' in sql and f'f.{key}<%s' in sql
     assert args==(20110101,20120101,100)
 
 

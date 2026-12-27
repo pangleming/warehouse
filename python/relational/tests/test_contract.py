@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 from psycopg2.pool import PoolError
 
 from warehouse.contract import contract,catalog,row_schema
+from warehouse.package_queries import REGISTRY
+from warehouse.advanced_queries import NAMES
 from warehouse.package_api import app
 from warehouse.api import run
 
@@ -16,7 +18,7 @@ def checker():
 
 
 def test_catalog_and_variable_response_shapes():
-    assert len(catalog())==16
+    assert set(catalog())==set(REGISTRY)|set(NAMES)
     assert catalog()['review_window']['required_parameters']==['date_from','date_to']
     assert 'actor_3' in row_schema('actor_combinations',dict(combination_size=3))['required']
     assert 'actor_3' not in row_schema('actor_combinations',dict(combination_size=2))['required']

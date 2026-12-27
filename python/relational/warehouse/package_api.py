@@ -137,7 +137,7 @@ def query(request:Request,http_request:HttpRequest):
         advanced=request.query_id in NAMES
         if request.query_id not in REGISTRY and not advanced:
             raise HTTPException(422,'Unknown query_id')
-        if not advanced and request.variant!='baseline':
+        if not advanced and request.variant!='baseline' and request.query_id not in ('genre_top_movies','reviews_without_movie'):
             raise HTTPException(422,'This query supports baseline only; use movie_filters for optimized ratings')
         required = REGISTRY[request.query_id][0] if not advanced else 'none'
         if required!='none' and not params.get(required):
@@ -155,7 +155,7 @@ def query(request:Request,http_request:HttpRequest):
                 sql,args=compile_query(request.query_id,params,request.variant)
                 rows=fetch(c,sql,args)
             else:
-                rows = execute(c,request.query_id,params)
+                rows = execute(c,request.query_id,params,request.variant)
         except ValueError as error:
             raise HTTPException(422,str(error)) from None
         elapsed = (time.perf_counter()-before)*1000

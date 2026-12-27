@@ -1,0 +1,67 @@
+{
+  "checked_at": "2026-12-27T13:38:29.918774+08:00",
+  "checks": [
+    {
+      "engine": "A",
+      "check": "UTC half-open adjacent intervals",
+      "full": 874,
+      "left": 388,
+      "right": 486
+    },
+    {
+      "engine": "B",
+      "check": "UTC half-open adjacent intervals",
+      "full": 171,
+      "left": 79,
+      "right": 92
+    },
+    {
+      "engine": "C",
+      "check": "UTC half-open adjacent intervals",
+      "full": 1236,
+      "left": 537,
+      "right": 699
+    },
+    {
+      "check": "compare_years",
+      "equal": true,
+      "rows": 120,
+      "times_ms": {
+        "A": 45.433,
+        "B": 1068.26,
+        "C": 293.443
+      }
+    },
+    {
+      "check": "compare_year_count",
+      "equal": true,
+      "rows": 1,
+      "times_ms": {
+        "A": 4.616,
+        "B": 471.228,
+        "C": 24.037
+      }
+    },
+    {
+      "check": "compare_genres",
+      "equal": true,
+      "rows": 26,
+      "times_ms": {
+        "A": 87.74,
+        "B": 968.535,
+        "C": 772.937
+      }
+    },
+    {
+      "check": "compare_genre_count",
+      "equal": true,
+      "rows": 1,
+      "times_ms": {
+        "A": 34.708,
+        "B": 710.804,
+        "C": 63.897
+      }
+    }
+  ],
+  "status": "passed"
+}

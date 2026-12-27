@@ -82,15 +82,13 @@ def run_query(query_id, params, variant):
     is_lineage = query_id in lineage.LINEAGE
     if not is_lineage and query_id not in queries.QUERIES:
         raise KeyError(query_id)
-    if is_lineage:
-        variant = "baseline"
 
     def execute():
         with LOCK:  # Spark 会话同一时刻只跑一个作业，避免多线程互相干扰
             spark = ENGINE.session(variant)
             started = time.perf_counter()
             if is_lineage:
-                result = lineage.run(spark, query_id, **params)
+                result = lineage.run(spark, query_id, mode=variant, **params)
                 elapsed = (time.perf_counter() - started) * 1000
             else:
                 result = queries.run(spark, query_id, mode=variant, **params)
@@ -188,6 +186,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.getenv("SPARK_PORT", "8002"))
-    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
+    with ThreadingHTTPServer((os.getenv("SPARK_HOST", "127.0.0.1"), port), Handler) as server:
         print(f"Spark API at http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()

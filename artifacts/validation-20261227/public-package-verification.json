@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "dataset_version": "baseline-plus-p4-20261227",
+  "delta_fingerprint": "459b6b1486b42c2c861b09cdac2bc296c420104d61084bd084bbd86795c8020c",
+  "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+  "tables": {
+    "movie": {
+      "rows": 50129,
+      "sha256": "afc16af334a21836079ead07fe6f211f6bf27f3984ad63cf26dfb9d04d2c7803",
+      "inserted": 1278,
+      "updated": 3321
+    },
+    "product": {
+      "rows": 207720,
+      "sha256": "594d3585264a184a90d1f819bd30732f0288f469a1ef46f41a70c0d32589f710",
+      "inserted": 9316,
+      "updated": 0
+    },
+    "person": {
+      "rows": 303146,
+      "sha256": "9d514cb31556de182390a5777eabc0d77c2406efa0ec1739b0e72f64cf8893b5",
+      "inserted": 6408,
+      "updated": 11561
+    },
+    "product_movie": {
+      "rows": 108824,
+      "sha256": "4b16f5ceb10d5da961f3a8d44882848591e2194651b981617d92672e9c2a7791",
+      "inserted": 4921,
+      "updated": 0
+    },
+    "person_alias": {
+      "rows": 303722,
+      "sha256": "f20743fe4e5cccad16093d5706cde33a90a9b783c8c65a52e83e2933bbf8e3ee",
+      "inserted": 6420,
+      "updated": 11
+    },
+    "movie_person": {
+      "rows": 856968,
+      "sha256": "f69bb823ae77de40296fed5c1dffc5014ead88148d27343901f3c8a2d788be5b",
+      "inserted": 21271,
+      "updated": 0
+    },
+    "reviewer": {
+      "rows": 889176,
+      "sha256": "cfa45924a85357f94cf647c07a7516725b74b8d542ea47aceed383cbc90dafdd",
+      "inserted": 0,
+      "updated": 0
+    },
+    "review": {
+      "rows": 7880399,
+      "sha256": "4edfd1b8c56daa70ca285cf104037c4eb3b37e78764003d9e1873b4ba665539d",
+      "inserted": 0,
+      "updated": 0
+    },
+    "review_mapping": {
+      "rows": 7880399,
+      "sha256": "72da4d4c4a3d9eedd50c698d3a032037ce2320fd5165804da27e4b4fbde27cf7",
+      "inserted": 0,
+      "updated": 0
+    },
+    "source_record": {
+      "rows": 8088124,
+      "sha256": "fb9ca757ab26296e56453c3cc3b5b4a2fa4719441c37b99a686061b5ca809fe4",
+      "inserted": 9316,
+      "updated": 0
+    },
+    "field_assertion": {
+      "rows": 362622,
+      "sha256": "d68637182a153b97e0b6146ddac8b6525876a686699e8c0404c06b49faf32c46",
+      "inserted": 18392,
+      "updated": 0
+    },
+    "field_selection": {
+      "rows": 199850,
+      "sha256": "620d799c82d828a9039766bec488824cfecade10a02ee5b3b9f8952c318b4f80",
+      "inserted": 5102,
+      "updated": 9527
+    },
+    "merge_decision": {
+      "rows": 152742,
+      "sha256": "202bc8b6bb4db826bdf70eb40cd322143994e5ed1ad62a9c7bc818f3d876faf6",
+      "inserted": 6866,
+      "updated": 0
+    }
+  },
+  "classification": {
+    "movie": 152742,
+    "non_movie": 45358,
+    "review": 9620
+  },
+  "baseline_evidence_preserved": true
+}

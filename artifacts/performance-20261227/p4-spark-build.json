@@ -1,0 +1,96 @@
+{
+  "status": "complete",
+  "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+  "tables": [
+    {
+      "table": "fact_review",
+      "rows": 1233347
+    },
+    {
+      "table": "dim_movie",
+      "rows": 50129,
+      "size_mb": 2.4,
+      "seconds": 10.2,
+      "partitioned_by": null,
+      "files_requested": 1,
+      "sorted_by": "start_year"
+    },
+    {
+      "table": "bridge_movie_person",
+      "rows": 456199,
+      "size_mb": 7.92,
+      "seconds": 11.8,
+      "partitioned_by": "kind",
+      "files_requested": 4,
+      "sorted_by": "movie_id"
+    },
+    {
+      "table": "bridge_movie_genre",
+      "rows": 104660,
+      "size_mb": 0.9,
+      "seconds": 46.7,
+      "partitioned_by": "genre",
+      "files_requested": 4,
+      "sorted_by": null
+    },
+    {
+      "table": "agg_person_movies",
+      "rows": 190234,
+      "size_mb": 5.98,
+      "seconds": 6.7,
+      "partitioned_by": "kind",
+      "files_requested": 2,
+      "sorted_by": "name_lower"
+    },
+    {
+      "table": "agg_person_participation",
+      "rows": 303146,
+      "size_mb": 7.46,
+      "seconds": 11.3,
+      "partitioned_by": null,
+      "files_requested": 1,
+      "sorted_by": "name_lower"
+    },
+    {
+      "table": "agg_actor_pair",
+      "rows": 1668677,
+      "size_mb": 50.54,
+      "seconds": 16.2,
+      "partitioned_by": null,
+      "files_requested": 4,
+      "sorted_by": null
+    },
+    {
+      "table": "agg_director_actor",
+      "rows": 407811,
+      "size_mb": 8.83,
+      "seconds": 6.5,
+      "partitioned_by": null,
+      "files_requested": 2,
+      "sorted_by": null
+    },
+    {
+      "table": "agg_genre_actor_pair",
+      "rows": 3787426,
+      "size_mb": 76.7,
+      "seconds": 145.8,
+      "partitioned_by": "genre",
+      "files_requested": 8,
+      "sorted_by": null
+    },
+    {
+      "table": "agg_genre_actor_trio",
+      "rows": 10139089,
+      "size_mb": 176.8,
+      "seconds": 295.3,
+      "partitioned_by": "genre",
+      "files_requested": 8,
+      "sorted_by": null
+    }
+  ],
+  "affected_movies": 4599,
+  "unchanged_review_rows": 1023321,
+  "affected_deduplicated_review_rows": 210026,
+  "fact_review_rows": 1233347,
+  "dim_movie_reviews_reconciled": true
+}

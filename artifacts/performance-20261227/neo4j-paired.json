@@ -1,0 +1,898 @@
+{
+  "status": "passed",
+  "engine": "neo4j",
+  "started_at": "2026-12-27T06:50:16.641864+00:00",
+  "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+  "dataset_version": "baseline-plus-p4-20261227",
+  "table_rows": {
+    "movie": 50129,
+    "product": 207720,
+    "product_movie": 108824,
+    "person": 303146,
+    "person_alias": 303722,
+    "movie_person": 856968,
+    "reviewer": 889176,
+    "review": 7880399,
+    "review_mapping": 7880399,
+    "source_record": 8088124,
+    "field_assertion": 362622,
+    "field_selection": 199850,
+    "merge_decision": 152742
+  },
+  "runs_per_variant": 3,
+  "environment": {
+    "python": "3.10.12",
+    "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "neo4j": "5.26.26"
+  },
+  "method": "One warm-up per variant, alternating timed order, same session and parameters; no index removal or cache eviction. Every measured result checked as a multiset.",
+  "timing": "Client execute plus collect/fetch; plans collected separately; local shared host, no cross-engine ranking.",
+  "cost_note": "Optimized structures require preprocessing and extra storage; their build cost is excluded from query timing.",
+  "cases": [
+    {
+      "name": "genre_relationship",
+      "parameters": {
+        "genre": "Action",
+        "limit": 100
+      },
+      "same_results": true,
+      "result_sha256": "69cb5e3b024afdefcb5b22a53e2693a7297a16181cc4fc5a3cc922e7f48c5df1",
+      "row_count": 100,
+      "sample_rows": [
+        {
+          "movie_id": "tt0074080",
+          "title": "'Gator Bait"
+        },
+        {
+          "movie_id": "tt0073697",
+          "title": "'Sheba, Baby'"
+        },
+        {
+          "movie_id": "tt0382508",
+          "title": "1 ichi"
+        }
+      ],
+      "baseline": {
+        "median_ms": 524.166,
+        "min_ms": 504.381,
+        "max_ms": 529.122,
+        "runs_ms": [
+          529.122,
+          524.166,
+          504.381
+        ]
+      },
+      "optimized": {
+        "median_ms": 67.483,
+        "min_ms": 62.979,
+        "max_ms": 173.104,
+        "runs_ms": [
+          173.104,
+          62.979,
+          67.483
+        ]
+      },
+      "speedup": 7.767378450869108,
+      "sql": {
+        "baseline": "MATCH(m:Movie) WHERE $genre IN m.genre_list RETURN m.movie_id AS movie_id,m.primary_title AS title ORDER BY title,movie_id LIMIT $limit",
+        "optimized": "MATCH (:Genre {name:$genre})<-[:IN_GENRE]-(m:Movie)\n           RETURN m.movie_id AS movie_id, m.primary_title AS title ORDER BY title, movie_id LIMIT $limit"
+      },
+      "plans": {
+        "baseline": {
+          "db_hits": 114903,
+          "tree": {
+            "operator": "ProduceResults@neo4j",
+            "db_hits": 0,
+            "rows": 100,
+            "arguments": {
+              "Order": "title ASC, movie_id ASC",
+              "GlobalMemory": 36632,
+              "planner-impl": "IDP",
+              "Memory": 0,
+              "string-representation": "Cypher 5\n\nPlanner COST\n\nRuntime SLOTTED\n\nRuntime version 5.26.26\n\n+------------------+----+----------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-------------------------+\n| Operator         | Id | Details                                                        | Estimated Rows | Rows  | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Ordered by              |\n+------------------+----+----------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-------------------------+\n| +ProduceResults  |  0 | movie_id, title                                                |             75 |   100 |       0 |              0 |                    0/0 |                         |\n| |                +----+----------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+                         |\n| +Top             |  1 | title ASC, movie_id ASC LIMIT $limit                           |             75 |   100 |       0 |          36552 |                    0/0 | title ASC, movie_id ASC |\n| |                +----+----------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-------------------------+\n| +Projection      |  2 | cache[m.primary_title] AS title, cache[m.movie_id] AS movie_id |          37597 |  7322 |       0 |                |                    0/0 |                         |\n| |                +----+----------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-------------------------+\n| +CacheProperties |  3 | cache[m.primary_title], cache[m.movie_id]                      |          37597 |  7322 |   14644 |                |                    0/0 |                         |\n| |                +----+----------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-------------------------+\n| +Filter          |  4 | $genre IN m.genre_list                                         |          37597 |  7322 |   50129 |              0 |                    0/0 |                         |\n| |                +----+----------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-------------------------+\n| +NodeByLabelScan |  5 | m:Movie                                                        |          50129 | 50129 |   50130 |                |                    0/0 |                         |\n+------------------+----+----------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+-------------------------+\n\nTotal database accesses: 114903, total allocated memory: 36632\n",
+              "runtime": "SLOTTED",
+              "runtime-impl": "SLOTTED",
+              "version": "5",
+              "DbHits": 0,
+              "Details": "movie_id, title",
+              "planner-version": "5.26.26",
+              "runtime-version": "5.26.26",
+              "Id": 0,
+              "EstimatedRows": 75.0,
+              "planner": "COST",
+              "PageCacheMisses": 0,
+              "Rows": 100,
+              "PageCacheHits": 0
+            },
+            "children": [
+              {
+                "operator": "Top@neo4j",
+                "db_hits": 0,
+                "rows": 100,
+                "arguments": {
+                  "Order": "title ASC, movie_id ASC",
+                  "Details": "title ASC, movie_id ASC LIMIT $limit",
+                  "Memory": 36552,
+                  "Id": 1,
+                  "EstimatedRows": 75.0,
+                  "PageCacheMisses": 0,
+                  "DbHits": 0,
+                  "Rows": 100,
+                  "PageCacheHits": 0
+                },
+                "children": [
+                  {
+                    "operator": "Projection@neo4j",
+                    "db_hits": 0,
+                    "rows": 7322,
+                    "arguments": {
+                      "Details": "cache[m.primary_title] AS title, cache[m.movie_id] AS movie_id",
+                      "Id": 2,
+                      "PageCacheMisses": 0,
+                      "EstimatedRows": 37596.75,
+                      "DbHits": 0,
+                      "Rows": 7322,
+                      "PageCacheHits": 0
+                    },
+                    "children": [
+                      {
+                        "operator": "CacheProperties@neo4j",
+                        "db_hits": 14644,
+                        "rows": 7322,
+                        "arguments": {
+                          "Details": "cache[m.primary_title], cache[m.movie_id]",
+                          "Id": 3,
+                          "PageCacheMisses": 0,
+                          "EstimatedRows": 37596.75,
+                          "DbHits": 14644,
+                          "Rows": 7322,
+                          "PageCacheHits": 0
+                        },
+                        "children": [
+                          {
+                            "operator": "Filter@neo4j",
+                            "db_hits": 50129,
+                            "rows": 7322,
+                            "arguments": {
+                              "Details": "$genre IN m.genre_list",
+                              "Memory": 0,
+                              "Id": 4,
+                              "EstimatedRows": 37596.75,
+                              "PageCacheMisses": 0,
+                              "DbHits": 50129,
+                              "Rows": 7322,
+                              "PageCacheHits": 0
+                            },
+                            "children": [
+                              {
+                                "operator": "NodeByLabelScan@neo4j",
+                                "db_hits": 50130,
+                                "rows": 50129,
+                                "arguments": {
+                                  "Details": "m:Movie",
+                                  "Id": 5,
+                                  "PageCacheMisses": 0,
+                                  "EstimatedRows": 50129.0,
+                                  "DbHits": 50130,
+                                  "Rows": 50129,
+                                  "PageCacheHits": 0
+                                },
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "optimized": {
+          "db_hits": 29292,
+          "tree": {
+            "operator": "ProduceResults@neo4j",
+            "db_hits": 0,
+            "rows": 100,
+            "arguments": {
+              "Order": "title ASC, movie_id ASC",
+              "GlobalMemory": 38344,
+              "planner-impl": "IDP",
+              "Memory": 0,
+              "string-representation": "Cypher 5\n\nPlanner COST\n\nRuntime SLOTTED\n\nRuntime version 5.26.26\n\n+----------------------+----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+-------------------------+\n| Operator             | Id | Details                                                        | Estimated Rows | Rows | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Ordered by              |\n+----------------------+----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+-------------------------+\n| +ProduceResults      |  0 | movie_id, title                                                |             75 |  100 |       0 |              0 |                    0/0 |                         |\n| |                    +----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+                         |\n| +Top                 |  1 | title ASC, movie_id ASC LIMIT $limit                           |             75 |  100 |       0 |          38280 |                    0/0 | title ASC, movie_id ASC |\n| |                    +----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+-------------------------+\n| +Projection          |  2 | cache[m.primary_title] AS title, cache[m.movie_id] AS movie_id |           3738 | 7322 |       0 |                |                    0/0 |                         |\n| |                    +----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+-------------------------+\n| +CacheProperties     |  3 | cache[m.primary_title], cache[m.movie_id]                      |           3738 | 7322 |   14644 |                |                    0/0 |                         |\n| |                    +----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+-------------------------+\n| +Filter              |  4 | m:Movie                                                        |           3738 | 7322 |    7322 |                |                    0/0 |                         |\n| |                    +----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+-------------------------+\n| +Expand(All)         |  5 | (anon_0)<-[anon_1:IN_GENRE]-(m)                                |           3738 | 7322 |    7324 |                |                    0/0 |                         |\n| |                    +----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+-------------------------+\n| +NodeUniqueIndexSeek |  6 | UNIQUE anon_0:Genre(name) WHERE name = $genre                  |              1 |    1 |       2 |                |                    0/0 |                         |\n+----------------------+----+----------------------------------------------------------------+----------------+------+---------+----------------+------------------------+-------------------------+\n\nTotal database accesses: 29292, total allocated memory: 38344\n",
+              "runtime": "SLOTTED",
+              "runtime-impl": "SLOTTED",
+              "version": "5",
+              "DbHits": 0,
+              "Details": "movie_id, title",
+              "planner-version": "5.26.26",
+              "runtime-version": "5.26.26",
+              "Id": 0,
+              "EstimatedRows": 75.0,
+              "planner": "COST",
+              "PageCacheMisses": 0,
+              "Rows": 100,
+              "PageCacheHits": 0
+            },
+            "children": [
+              {
+                "operator": "Top@neo4j",
+                "db_hits": 0,
+                "rows": 100,
+                "arguments": {
+                  "Order": "title ASC, movie_id ASC",
+                  "Details": "title ASC, movie_id ASC LIMIT $limit",
+                  "Memory": 38280,
+                  "Id": 1,
+                  "EstimatedRows": 75.0,
+                  "PageCacheMisses": 0,
+                  "DbHits": 0,
+                  "Rows": 100,
+                  "PageCacheHits": 0
+                },
+                "children": [
+                  {
+                    "operator": "Projection@neo4j",
+                    "db_hits": 0,
+                    "rows": 7322,
+                    "arguments": {
+                      "Details": "cache[m.primary_title] AS title, cache[m.movie_id] AS movie_id",
+                      "Id": 2,
+                      "PageCacheMisses": 0,
+                      "EstimatedRows": 3737.8571428571427,
+                      "DbHits": 0,
+                      "Rows": 7322,
+                      "PageCacheHits": 0
+                    },
+                    "children": [
+                      {
+                        "operator": "CacheProperties@neo4j",
+                        "db_hits": 14644,
+                        "rows": 7322,
+                        "arguments": {
+                          "Details": "cache[m.primary_title], cache[m.movie_id]",
+                          "Id": 3,
+                          "PageCacheMisses": 0,
+                          "EstimatedRows": 3737.8571428571427,
+                          "DbHits": 14644,
+                          "Rows": 7322,
+                          "PageCacheHits": 0
+                        },
+                        "children": [
+                          {
+                            "operator": "Filter@neo4j",
+                            "db_hits": 7322,
+                            "rows": 7322,
+                            "arguments": {
+                              "Details": "m:Movie",
+                              "Id": 4,
+                              "PageCacheMisses": 0,
+                              "EstimatedRows": 3737.8571428571427,
+                              "DbHits": 7322,
+                              "Rows": 7322,
+                              "PageCacheHits": 0
+                            },
+                            "children": [
+                              {
+                                "operator": "Expand(All)@neo4j",
+                                "db_hits": 7324,
+                                "rows": 7322,
+                                "arguments": {
+                                  "Details": "(anon_0)<-[anon_1:IN_GENRE]-(m)",
+                                  "Id": 5,
+                                  "PageCacheMisses": 0,
+                                  "EstimatedRows": 3737.8571428571427,
+                                  "DbHits": 7324,
+                                  "Rows": 7322,
+                                  "PageCacheHits": 0
+                                },
+                                "children": [
+                                  {
+                                    "operator": "NodeUniqueIndexSeek@neo4j",
+                                    "db_hits": 2,
+                                    "rows": 1,
+                                    "arguments": {
+                                      "Details": "UNIQUE anon_0:Genre(name) WHERE name = $genre",
+                                      "Id": 6,
+                                      "PageCacheMisses": 0,
+                                      "EstimatedRows": 1.0,
+                                      "DbHits": 2,
+                                      "Rows": 1,
+                                      "PageCacheHits": 0
+                                    },
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "movie_rating",
+      "parameters": {
+        "movie_id": "tt0034583"
+      },
+      "same_results": true,
+      "result_sha256": "3e10d3b2a93ff603ce297a5f5e3c4e8a271ed7dda9e098885c00817aa5ddb15c",
+      "row_count": 1,
+      "sample_rows": [
+        {
+          "movie_id": "tt0034583",
+          "logical_review_count": 12348,
+          "score_count": 12348,
+          "average_score": 4.72
+        }
+      ],
+      "baseline": {
+        "median_ms": 63.576,
+        "min_ms": 61.168,
+        "max_ms": 67.935,
+        "runs_ms": [
+          67.935,
+          63.576,
+          61.168
+        ]
+      },
+      "optimized": {
+        "median_ms": 4.269,
+        "min_ms": 4.18,
+        "max_ms": 4.426,
+        "runs_ms": [
+          4.426,
+          4.18,
+          4.269
+        ]
+      },
+      "speedup": 14.892480674631061,
+      "sql": {
+        "baseline": "MATCH (m:Movie {movie_id:$movie_id})\n           OPTIONAL MATCH (r:Review)-[:REVIEWS]->(:Product)-[:EDITION_OF]->(m)\n           RETURN m.movie_id AS movie_id, count(DISTINCT r) AS logical_review_count,\n                  count(r.score) AS score_count,\n                  coalesce(round(avg(r.score),3),0) AS average_score",
+        "optimized": "MATCH (m:Movie {movie_id:$movie_id}) RETURN m.movie_id AS movie_id,\n            m.q_review_count AS logical_review_count,m.q_score_count AS score_count,\n            coalesce(round(m.q_average_score,3),0) AS average_score"
+      },
+      "plans": {
+        "baseline": {
+          "db_hits": 37205,
+          "tree": {
+            "operator": "ProduceResults@neo4j",
+            "db_hits": 0,
+            "rows": 1,
+            "arguments": {
+              "Order": "movie_id ASC",
+              "GlobalMemory": 491888,
+              "planner-impl": "IDP",
+              "Memory": 0,
+              "string-representation": "Cypher 5\n\nPlanner COST\n\nRuntime SLOTTED\n\nRuntime version 5.26.26\n\n+----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| Operator             | Id | Details                                                                                              | Estimated Rows | Rows  | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Ordered by     |\n+----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| +ProduceResults      |  0 | movie_id, logical_review_count, score_count, average_score                                           |              8 |     1 |       0 |              0 |                    0/0 |                |\n| |                    +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+                |\n| +Projection          |  1 | coalesce(round(anon_3, $autoint_0), $autoint_1) AS average_score                                     |              8 |     1 |       0 |                |                    0/0 |                |\n| |                    +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+                |\n| +OrderedAggregation  |  2 | cache[m.movie_id] AS movie_id, avg(cache[r.score]) AS anon_3, count(DISTINCT r) AS logical_review_co |              8 |     1 |   12348 |         491824 |                    0/0 | movie_id ASC   |\n| |                    |    | unt, count(cache[r.score]) AS score_count                                                            |                |       |         |                |                        |                |\n| |                    +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| +Apply               |  3 |                                                                                                      |             68 | 12348 |       0 |                |                    0/0 | m.movie_id ASC |\n| |\\                   +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| | +Optional          |  4 | m                                                                                                    |             68 | 12348 |       0 |                |                    0/0 |                |\n| | |                  +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| | +Filter            |  5 | r:Review                                                                                             |             68 | 12348 |   12348 |                |                    0/0 |                |\n| | |                  +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| | +Expand(All)       |  6 | (anon_1)<-[anon_0:REVIEWS]-(r)                                                                       |             68 | 12348 |   12452 |                |                    0/0 |                |\n| | |                  +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| | +Filter            |  7 | anon_1:Product                                                                                       |              2 |    26 |      26 |                |                    0/0 |                |\n| | |                  +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| | +Expand(All)       |  8 | (m)<-[anon_2:EDITION_OF]-(anon_1)                                                                    |              2 |    26 |      29 |                |                    0/0 |                |\n| | |                  +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| | +Argument          |  9 | m                                                                                                    |              1 |     1 |       0 |                |                    0/0 |                |\n| |                    +----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n| +NodeUniqueIndexSeek | 10 | UNIQUE m:Movie(movie_id) WHERE movie_id = $movie_id, cache[m.movie_id]                               |              1 |     1 |       2 |                |                    0/0 | m.movie_id ASC |\n+----------------------+----+------------------------------------------------------------------------------------------------------+----------------+-------+---------+----------------+------------------------+----------------+\n\nTotal database accesses: 37205, total allocated memory: 491888\n",
+              "runtime": "SLOTTED",
+              "runtime-impl": "SLOTTED",
+              "version": "5",
+              "DbHits": 0,
+              "Details": "movie_id, logical_review_count, score_count, average_score",
+              "planner-version": "5.26.26",
+              "runtime-version": "5.26.26",
+              "Id": 0,
+              "EstimatedRows": 8.263854325672085,
+              "planner": "COST",
+              "PageCacheMisses": 0,
+              "Rows": 1,
+              "PageCacheHits": 0
+            },
+            "children": [
+              {
+                "operator": "Projection@neo4j",
+                "db_hits": 0,
+                "rows": 1,
+                "arguments": {
+                  "Order": "movie_id ASC",
+                  "Details": "coalesce(round(anon_3, $autoint_0), $autoint_1) AS average_score",
+                  "Id": 1,
+                  "PageCacheMisses": 0,
+                  "EstimatedRows": 8.263854325672085,
+                  "DbHits": 0,
+                  "Rows": 1,
+                  "PageCacheHits": 0
+                },
+                "children": [
+                  {
+                    "operator": "OrderedAggregation@neo4j",
+                    "db_hits": 12348,
+                    "rows": 1,
+                    "arguments": {
+                      "Order": "movie_id ASC",
+                      "Details": "cache[m.movie_id] AS movie_id, avg(cache[r.score]) AS anon_3, count(DISTINCT r) AS logical_review_count, count(cache[r.score]) AS score_count",
+                      "Memory": 491824,
+                      "Id": 2,
+                      "EstimatedRows": 8.263854325672085,
+                      "PageCacheMisses": 0,
+                      "DbHits": 12348,
+                      "Rows": 1,
+                      "PageCacheHits": 0
+                    },
+                    "children": [
+                      {
+                        "operator": "Apply@neo4j",
+                        "db_hits": 0,
+                        "rows": 12348,
+                        "arguments": {
+                          "Order": "m.movie_id ASC",
+                          "Id": 3,
+                          "PageCacheMisses": 0,
+                          "EstimatedRows": 68.29128831592922,
+                          "DbHits": 0,
+                          "Rows": 12348,
+                          "PageCacheHits": 0
+                        },
+                        "children": [
+                          {
+                            "operator": "NodeUniqueIndexSeek@neo4j",
+                            "db_hits": 2,
+                            "rows": 1,
+                            "arguments": {
+                              "Order": "m.movie_id ASC",
+                              "Details": "UNIQUE m:Movie(movie_id) WHERE movie_id = $movie_id, cache[m.movie_id]",
+                              "Id": 10,
+                              "PageCacheMisses": 0,
+                              "EstimatedRows": 1.0,
+                              "DbHits": 2,
+                              "Rows": 1,
+                              "PageCacheHits": 0
+                            },
+                            "children": []
+                          },
+                          {
+                            "operator": "Optional@neo4j",
+                            "db_hits": 0,
+                            "rows": 12348,
+                            "arguments": {
+                              "Details": "m",
+                              "Id": 4,
+                              "PageCacheMisses": 0,
+                              "EstimatedRows": 68.29128831592922,
+                              "DbHits": 0,
+                              "Rows": 12348,
+                              "PageCacheHits": 0
+                            },
+                            "children": [
+                              {
+                                "operator": "Filter@neo4j",
+                                "db_hits": 12348,
+                                "rows": 12348,
+                                "arguments": {
+                                  "Details": "r:Review",
+                                  "Id": 5,
+                                  "PageCacheMisses": 0,
+                                  "EstimatedRows": 68.29128831592922,
+                                  "DbHits": 12348,
+                                  "Rows": 12348,
+                                  "PageCacheHits": 0
+                                },
+                                "children": [
+                                  {
+                                    "operator": "Expand(All)@neo4j",
+                                    "db_hits": 12452,
+                                    "rows": 12348,
+                                    "arguments": {
+                                      "Details": "(anon_1)<-[anon_0:REVIEWS]-(r)",
+                                      "Id": 6,
+                                      "PageCacheMisses": 0,
+                                      "EstimatedRows": 68.29128831592922,
+                                      "DbHits": 12452,
+                                      "Rows": 12348,
+                                      "PageCacheHits": 0
+                                    },
+                                    "children": [
+                                      {
+                                        "operator": "Filter@neo4j",
+                                        "db_hits": 26,
+                                        "rows": 26,
+                                        "arguments": {
+                                          "Details": "anon_1:Product",
+                                          "Id": 7,
+                                          "PageCacheMisses": 0,
+                                          "EstimatedRows": 2.170879131839853,
+                                          "DbHits": 26,
+                                          "Rows": 26,
+                                          "PageCacheHits": 0
+                                        },
+                                        "children": [
+                                          {
+                                            "operator": "Expand(All)@neo4j",
+                                            "db_hits": 29,
+                                            "rows": 26,
+                                            "arguments": {
+                                              "Details": "(m)<-[anon_2:EDITION_OF]-(anon_1)",
+                                              "Id": 8,
+                                              "PageCacheMisses": 0,
+                                              "EstimatedRows": 2.170879131839853,
+                                              "DbHits": 29,
+                                              "Rows": 26,
+                                              "PageCacheHits": 0
+                                            },
+                                            "children": [
+                                              {
+                                                "operator": "Argument@neo4j",
+                                                "db_hits": 0,
+                                                "rows": 1,
+                                                "arguments": {
+                                                  "Details": "m",
+                                                  "Id": 9,
+                                                  "PageCacheMisses": 0,
+                                                  "EstimatedRows": 1.0,
+                                                  "DbHits": 0,
+                                                  "Rows": 1,
+                                                  "PageCacheHits": 0
+                                                },
+                                                "children": []
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "optimized": {
+          "db_hits": 5,
+          "tree": {
+            "operator": "ProduceResults@neo4j",
+            "db_hits": 0,
+            "rows": 1,
+            "arguments": {
+              "GlobalMemory": 64,
+              "planner-impl": "IDP",
+              "Memory": 0,
+              "string-representation": "Cypher 5\n\nPlanner COST\n\nRuntime SLOTTED\n\nRuntime version 5.26.26\n\n+----------------------+----+------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+\n| Operator             | Id | Details                                                                            | Estimated Rows | Rows | DB Hits | Memory (Bytes) | Page Cache Hits/Misses |\n+----------------------+----+------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+\n| +ProduceResults      |  0 | movie_id, logical_review_count, score_count, average_score                         |              1 |    1 |       0 |              0 |                    0/0 |\n| |                    +----+------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+\n| +Projection          |  1 | cache[m.movie_id] AS movie_id, cache[m.q_review_count] AS logical_review_count,    |              1 |    1 |       0 |                |                    0/0 |\n| |                    |    | cache[m.q_score_count] AS score_count,                                             |                |      |         |                |                        |\n| |                    |    | coalesce(round(cache[m.q_average_score], $autoint_0), $autoint_1) AS average_score |                |      |         |                |                        |\n| |                    +----+------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+\n| +CacheProperties     |  2 | cache[m.q_review_count], cache[m.q_score_count], cache[m.q_average_score]          |              1 |    1 |       3 |                |                    0/0 |\n| |                    +----+------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+\n| +NodeUniqueIndexSeek |  3 | UNIQUE m:Movie(movie_id) WHERE movie_id = $movie_id, cache[m.movie_id]             |              1 |    1 |       2 |                |                    0/0 |\n+----------------------+----+------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+\n\nTotal database accesses: 5, total allocated memory: 64\n",
+              "runtime": "SLOTTED",
+              "runtime-impl": "SLOTTED",
+              "version": "5",
+              "DbHits": 0,
+              "Details": "movie_id, logical_review_count, score_count, average_score",
+              "planner-version": "5.26.26",
+              "runtime-version": "5.26.26",
+              "Id": 0,
+              "EstimatedRows": 1.0,
+              "planner": "COST",
+              "PageCacheMisses": 0,
+              "Rows": 1,
+              "PageCacheHits": 0
+            },
+            "children": [
+              {
+                "operator": "Projection@neo4j",
+                "db_hits": 0,
+                "rows": 1,
+                "arguments": {
+                  "Details": "cache[m.movie_id] AS movie_id, cache[m.q_review_count] AS logical_review_count, cache[m.q_score_count] AS score_count, coalesce(round(cache[m.q_average_score], $autoint_0), $autoint_1) AS average_score",
+                  "Id": 1,
+                  "PageCacheMisses": 0,
+                  "EstimatedRows": 1.0,
+                  "DbHits": 0,
+                  "Rows": 1,
+                  "PageCacheHits": 0
+                },
+                "children": [
+                  {
+                    "operator": "CacheProperties@neo4j",
+                    "db_hits": 3,
+                    "rows": 1,
+                    "arguments": {
+                      "Details": "cache[m.q_review_count], cache[m.q_score_count], cache[m.q_average_score]",
+                      "Id": 2,
+                      "PageCacheMisses": 0,
+                      "EstimatedRows": 1.0,
+                      "DbHits": 3,
+                      "Rows": 1,
+                      "PageCacheHits": 0
+                    },
+                    "children": [
+                      {
+                        "operator": "NodeUniqueIndexSeek@neo4j",
+                        "db_hits": 2,
+                        "rows": 1,
+                        "arguments": {
+                          "Details": "UNIQUE m:Movie(movie_id) WHERE movie_id = $movie_id, cache[m.movie_id]",
+                          "Id": 3,
+                          "PageCacheMisses": 0,
+                          "EstimatedRows": 1.0,
+                          "DbHits": 2,
+                          "Rows": 1,
+                          "PageCacheHits": 0
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "review_trend",
+      "parameters": {
+        "date_from": "1990-01-01",
+        "date_to": "2030-01-01",
+        "limit": 100
+      },
+      "same_results": true,
+      "result_sha256": "c46ad1293fb834c58b0da3eb941d526f8b71a8b187ea6368905df9216c6069a0",
+      "row_count": 16,
+      "sample_rows": [
+        {
+          "year": 1997,
+          "reviews": 99
+        },
+        {
+          "year": 1998,
+          "reviews": 4262
+        },
+        {
+          "year": 1999,
+          "reviews": 66945
+        }
+      ],
+      "baseline": {
+        "median_ms": 22359.467,
+        "min_ms": 22115.808,
+        "max_ms": 23476.016,
+        "runs_ms": [
+          22359.467,
+          22115.808,
+          23476.016
+        ]
+      },
+      "optimized": {
+        "median_ms": 79.721,
+        "min_ms": 39.098,
+        "max_ms": 84.891,
+        "runs_ms": [
+          79.721,
+          39.098,
+          84.891
+        ]
+      },
+      "speedup": 280.47148179275223,
+      "sql": {
+        "baseline": "MATCH (r:Review) WHERE r.review_time IS NOT NULL\n           WITH date(datetime({epochSeconds: toInteger(r.review_time)})) AS d\n           WHERE d >= date($date_from) AND d < date($date_to) RETURN d.year AS year, count(*) AS reviews ORDER BY year LIMIT $limit",
+        "optimized": "MATCH (d:ReviewDay) WHERE d.day >= $date_from AND d.day < $date_to RETURN toInteger(substring(d.day,0,4)) AS year,sum(d.reviews) AS reviews ORDER BY year LIMIT $limit"
+      },
+      "plans": {
+        "baseline": {
+          "db_hits": 26137717,
+          "tree": {
+            "operator": "ProduceResults@neo4j",
+            "db_hits": 0,
+            "rows": 16,
+            "arguments": {
+              "Order": "year ASC",
+              "GlobalMemory": 3488,
+              "planner-impl": "IDP",
+              "Memory": 0,
+              "string-representation": "Cypher 5\n\nPlanner COST\n\nRuntime SLOTTED\n\nRuntime version 5.26.26\n\n+-------------------+----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+------------+\n| Operator          | Id | Details                                                                        | Estimated Rows | Rows    | DB Hits  | Memory (Bytes) | Page Cache Hits/Misses | Ordered by |\n+-------------------+----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+------------+\n| +ProduceResults   |  0 | year, reviews                                                                  |             75 |      16 |        0 |              0 |                    0/0 |            |\n| |                 +----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+            |\n| +Top              |  1 | year ASC LIMIT $limit                                                          |             75 |      16 |        0 |           2136 |                    0/0 | year ASC   |\n| |                 +----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+------------+\n| +EagerAggregation |  2 | d.year AS year, count(*) AS reviews                                            |            542 |      16 |        0 |           1584 |                    0/0 |            |\n| |                 +----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+------------+\n| +Filter           |  3 | d >= RuntimeConstant(date($date_from)) AND d < RuntimeConstant(date($date_to)) |         294050 | 6534423 |        2 |              0 |                    0/0 |            |\n| |                 +----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+------------+\n| +Projection       |  4 | date(datetime({epochSeconds: toInteger(cache[r.review_time])})) AS d           |        3267217 | 6534423 | 13068846 |              0 |                    0/0 |            |\n| |                 +----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+------------+\n| +Filter           |  5 | cache[r.review_time] IS NOT NULL                                               |        3267217 | 6534423 |  6534434 |                |                    0/0 |            |\n| |                 +----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+------------+\n| +NodeByLabelScan  |  6 | r:Review                                                                       |        6534434 | 6534434 |  6534435 |                |                    0/0 |            |\n+-------------------+----+--------------------------------------------------------------------------------+----------------+---------+----------+----------------+------------------------+------------+\n\nTotal database accesses: 26137717, total allocated memory: 3488\n",
+              "runtime": "SLOTTED",
+              "runtime-impl": "SLOTTED",
+              "version": "5",
+              "DbHits": 0,
+              "Details": "year, reviews",
+              "planner-version": "5.26.26",
+              "runtime-version": "5.26.26",
+              "Id": 0,
+              "EstimatedRows": 75.0,
+              "planner": "COST",
+              "PageCacheMisses": 0,
+              "Rows": 16,
+              "PageCacheHits": 0
+            },
+            "children": [
+              {
+                "operator": "Top@neo4j",
+                "db_hits": 0,
+                "rows": 16,
+                "arguments": {
+                  "Order": "year ASC",
+                  "Details": "year ASC LIMIT $limit",
+                  "Memory": 2136,
+                  "Id": 1,
+                  "EstimatedRows": 75.0,
+                  "PageCacheMisses": 0,
+                  "DbHits": 0,
+                  "Rows": 16,
+                  "PageCacheHits": 0
+                },
+                "children": [
+                  {
+                    "operator": "EagerAggregation@neo4j",
+                    "db_hits": 0,
+                    "rows": 16,
+                    "arguments": {
+                      "Details": "d.year AS year, count(*) AS reviews",
+                      "Memory": 1584,
+                      "Id": 2,
+                      "EstimatedRows": 542.2633400848705,
+                      "PageCacheMisses": 0,
+                      "DbHits": 0,
+                      "Rows": 16,
+                      "PageCacheHits": 0
+                    },
+                    "children": [
+                      {
+                        "operator": "Filter@neo4j",
+                        "db_hits": 2,
+                        "rows": 6534423,
+                        "arguments": {
+                          "Details": "d >= RuntimeConstant(date($date_from)) AND d < RuntimeConstant(date($date_to))",
+                          "Memory": 0,
+                          "Id": 3,
+                          "EstimatedRows": 294049.52999999997,
+                          "PageCacheMisses": 0,
+                          "DbHits": 2,
+                          "Rows": 6534423,
+                          "PageCacheHits": 0
+                        },
+                        "children": [
+                          {
+                            "operator": "Projection@neo4j",
+                            "db_hits": 13068846,
+                            "rows": 6534423,
+                            "arguments": {
+                              "Details": "date(datetime({epochSeconds: toInteger(cache[r.review_time])})) AS d",
+                              "Memory": 0,
+                              "Id": 4,
+                              "EstimatedRows": 3267217.0,
+                              "PageCacheMisses": 0,
+                              "DbHits": 13068846,
+                              "Rows": 6534423,
+                              "PageCacheHits": 0
+                            },
+                            "children": [
+                              {
+                                "operator": "Filter@neo4j",
+                                "db_hits": 6534434,
+                                "rows": 6534423,
+                                "arguments": {
+                                  "Details": "cache[r.review_time] IS NOT NULL",
+                                  "Id": 5,
+                                  "PageCacheMisses": 0,
+                                  "EstimatedRows": 3267217.0,
+                                  "DbHits": 6534434,
+                                  "Rows": 6534423,
+                                  "PageCacheHits": 0
+                                },
+                                "children": [
+                                  {
+                                    "operator": "NodeByLabelScan@neo4j",
+                                    "db_hits": 6534435,
+                                    "rows": 6534434,
+                                    "arguments": {
+                                      "Details": "r:Review",
+                                      "Id": 6,
+                                      "PageCacheMisses": 0,
+                                      "EstimatedRows": 6534434.0,
+                                      "DbHits": 6534435,
+                                      "Rows": 6534434,
+                                      "PageCacheHits": 0
+                                    },
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "optimized": {
+          "db_hits": 10499,
+          "tree": {
+            "operator": "ProduceResults@neo4j",
+            "db_hits": 0,
+            "rows": 16,
+            "arguments": {
+              "Order": "year ASC",
+              "GlobalMemory": 3984,
+              "planner-impl": "IDP",
+              "Memory": 0,
+              "string-representation": "Cypher 5\n\nPlanner COST\n\nRuntime SLOTTED\n\nRuntime version 5.26.26\n\n+-----------------------------+----+-----------------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+------------+\n| Operator                    | Id | Details                                                                                       | Estimated Rows | Rows | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Ordered by |\n+-----------------------------+----+-----------------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+------------+\n| +ProduceResults             |  0 | year, reviews                                                                                 |              9 |   16 |       0 |              0 |                    0/0 |            |\n| |                           +----+-----------------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+            |\n| +Top                        |  1 | year ASC LIMIT $limit                                                                         |              9 |   16 |       0 |           2264 |                    0/0 | year ASC   |\n| |                           +----+-----------------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+------------+\n| +EagerAggregation           |  2 | toInteger(substring(cache[d.day], $autoint_0, $autoint_1)) AS year, sum(d.reviews) AS reviews |              9 |   16 |    5249 |           1968 |                    0/0 |            |\n| |                           +----+-----------------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+------------+\n| +NodeUniqueIndexSeekByRange |  3 | UNIQUE d:ReviewDay(day) WHERE day >= $date_from AND day < $date_to, cache[d.day]              |             80 | 5249 |    5250 |                |                    0/0 |            |\n+-----------------------------+----+-----------------------------------------------------------------------------------------------+----------------+------+---------+----------------+------------------------+------------+\n\nTotal database accesses: 10499, total allocated memory: 3984\n",
+              "runtime": "SLOTTED",
+              "runtime-impl": "SLOTTED",
+              "version": "5",
+              "DbHits": 0,
+              "Details": "year, reviews",
+              "planner-version": "5.26.26",
+              "runtime-version": "5.26.26",
+              "Id": 0,
+              "EstimatedRows": 8.927765677928605,
+              "planner": "COST",
+              "PageCacheMisses": 0,
+              "Rows": 16,
+              "PageCacheHits": 0
+            },
+            "children": [
+              {
+                "operator": "Top@neo4j",
+                "db_hits": 0,
+                "rows": 16,
+                "arguments": {
+                  "Order": "year ASC",
+                  "Details": "year ASC LIMIT $limit",
+                  "Memory": 2264,
+                  "Id": 1,
+                  "EstimatedRows": 8.927765677928605,
+                  "PageCacheMisses": 0,
+                  "DbHits": 0,
+                  "Rows": 16,
+                  "PageCacheHits": 0
+                },
+                "children": [
+                  {
+                    "operator": "EagerAggregation@neo4j",
+                    "db_hits": 5249,
+                    "rows": 16,
+                    "arguments": {
+                      "Details": "toInteger(substring(cache[d.day], $autoint_0, $autoint_1)) AS year, sum(d.reviews) AS reviews",
+                      "Memory": 1968,
+                      "Id": 2,
+                      "EstimatedRows": 8.927765677928605,
+                      "PageCacheMisses": 0,
+                      "DbHits": 5249,
+                      "Rows": 16,
+                      "PageCacheHits": 0
+                    },
+                    "children": [
+                      {
+                        "operator": "NodeUniqueIndexSeekByRange@neo4j",
+                        "db_hits": 5250,
+                        "rows": 5249,
+                        "arguments": {
+                          "Details": "UNIQUE d:ReviewDay(day) WHERE day >= $date_from AND day < $date_to, cache[d.day]",
+                          "Id": 3,
+                          "PageCacheMisses": 0,
+                          "EstimatedRows": 79.705,
+                          "DbHits": 5250,
+                          "Rows": 5249,
+                          "PageCacheHits": 0
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "finished_at": "2026-12-27T06:52:46.087627+00:00"
+}

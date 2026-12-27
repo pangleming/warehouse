@@ -109,18 +109,28 @@ def compile_query(qid,p,variant='baseline'):
         table='opt_a_v2.review_partitioned' if opt else ('opt_a_v2.review_unindexed' if variant=='unindexed' else 'dw_a_v2.fact_review')
         key='partition_date_key' if opt else 'date_key'
         args.extend([int(p['date_from'].replace('-','')),int(p['date_to'].replace('-',''))])
-        sql=f"""SELECT {groups[grain]},COUNT(*) AS logical_review_count,
-        COUNT(CASE WHEN f.score_valid THEN 1 END) AS score_count,
-        COALESCE(SUM(CASE WHEN f.score_valid THEN f.score END),0) AS score_sum
-        FROM {table} f JOIN dw_a_v2.dim_date d ON d.date_key=f.date_key
-        WHERE f.movie_id IS NOT NULL AND f.{key}>=%s AND f.{key}<%s
-        GROUP BY {groups[grain]} ORDER BY {groups[grain]} LIMIT %s"""
+        if opt:
+            sql=f"""SELECT {groups[grain]},CAST(SUM(f.logical_review_count) AS BIGINT) AS logical_review_count,
+            CAST(SUM(f.score_count) AS BIGINT) AS score_count,SUM(f.score_sum) AS score_sum
+            FROM opt_a_v2.review_daily f JOIN dw_a_v2.dim_date d ON d.date_key=f.date_key
+            WHERE f.date_key>=%s AND f.date_key<%s
+            GROUP BY {groups[grain]} ORDER BY {groups[grain]} LIMIT %s"""
+        else:
+            sql=f"""SELECT {groups[grain]},COUNT(*) AS logical_review_count,
+            COUNT(CASE WHEN f.score_valid THEN 1 END) AS score_count,
+            COALESCE(SUM(CASE WHEN f.score_valid THEN f.score END),0) AS score_sum
+            FROM {table} f JOIN dw_a_v2.dim_date d ON d.date_key=f.date_key
+            WHERE f.movie_id IS NOT NULL AND f.{key}>=%s AND f.{key}<%s
+            GROUP BY {groups[grain]} ORDER BY {groups[grain]} LIMIT %s"""
     elif qid=='classification_scope':
-        sql="""WITH product_types AS (SELECT b.product_id,COUNT(DISTINCT m.title_type) AS type_count,
-        MIN(m.title_type) AS title_type FROM dw_a_v2.bridge_movie_product b JOIN dw_a_v2.dim_movie m ON m.movie_id=b.movie_id GROUP BY b.product_id)
-        SELECT CASE WHEN t.product_id IS NULL THEN 'unmapped' WHEN t.type_count>1 THEN 'mixed' ELSE t.title_type END AS mapping_scope,
-        COUNT(*) AS logical_review_count FROM dw_a_v2.fact_review f LEFT JOIN product_types t ON t.product_id=f.product_id
-        GROUP BY CASE WHEN t.product_id IS NULL THEN 'unmapped' WHEN t.type_count>1 THEN 'mixed' ELSE t.title_type END ORDER BY mapping_scope LIMIT %s"""
+        if opt:
+            sql="SELECT * FROM opt_a_v2.classification_scope ORDER BY mapping_scope LIMIT %s"
+        else:
+            sql="""WITH product_types AS (SELECT b.product_id,COUNT(DISTINCT m.title_type) AS type_count,
+            MIN(m.title_type) AS title_type FROM dw_a_v2.bridge_movie_product b JOIN dw_a_v2.dim_movie m ON m.movie_id=b.movie_id GROUP BY b.product_id)
+            SELECT CASE WHEN t.product_id IS NULL THEN 'unmapped' WHEN t.type_count>1 THEN 'mixed' ELSE t.title_type END AS mapping_scope,
+            COUNT(*) AS logical_review_count FROM dw_a_v2.fact_review f LEFT JOIN product_types t ON t.product_id=f.product_id
+            GROUP BY CASE WHEN t.product_id IS NULL THEN 'unmapped' WHEN t.type_count>1 THEN 'mixed' ELSE t.title_type END ORDER BY mapping_scope LIMIT %s"""
     elif qid=='director_genre_movies':
         args.extend([p['director_id'],p['genre']])
         sql="""SELECT m.movie_id,m.canonical_title,m.release_year,m.imdb_rating

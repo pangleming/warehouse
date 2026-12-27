@@ -81,12 +81,19 @@ def main():
                     report['cases'].append(dict(name=name,query_id=qid,params=params,rows=len(rows),
                         result_sha256=reference,equal_results=True,variants=summary,
                         speedup_baseline_over_optimized=summary['baseline']['median_ms']/summary['optimized']['median_ms']))
+                    report['status']='running'
+                    write_json(ROOT/'output/benchmark-progress.json',report)
         report['status']='passed'
-        report['warning']='Only 22152 source reviews and 236 reviewed eligible films. Gains/losses are specific to this snapshot and warm local run.'
+        write_json(ROOT/'output/benchmark-progress.json',report)
+        report['warning']='Measurements apply to the recorded snapshot and warm local run; compare only identical query semantics and dataset scope.'
         write_json(ROOT/'output/benchmark.json',report)
         with (ROOT/'output/benchmark-runs.csv').open('w',encoding='utf-8',newline='') as handle:
             writer=csv.DictWriter(handle,fieldnames=list(raw[0]));writer.writeheader();writer.writerows(raw)
         print(json.dumps([{k:v for k,v in case.items() if k in ('name','rows','speedup_baseline_over_optimized')} for case in report['cases']],indent=2))
+    except BaseException as error:
+        report.update(status='failed',error_type=type(error).__name__)
+        write_json(ROOT/'output/benchmark-progress.json',report)
+        raise
     finally:
         conn.close()
 

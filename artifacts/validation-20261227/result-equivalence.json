@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "dataset_version": "baseline-plus-p4-20261227",
+  "checked_at": "2026-12-27T13:38:29.443522+08:00",
+  "comparable": [
+    {
+      "query": "compare_years",
+      "row_count": 120,
+      "equal": true
+    },
+    {
+      "query": "compare_year_count",
+      "row_count": 1,
+      "equal": true
+    },
+    {
+      "query": "compare_genres",
+      "row_count": 26,
+      "equal": true
+    },
+    {
+      "query": "compare_genre_count",
+      "row_count": 1,
+      "equal": true
+    }
+  ],
+  "classification": [
+    {
+      "decision": "movie",
+      "pages": 152742
+    },
+    {
+      "decision": "non_movie",
+      "pages": 45358
+    },
+    {
+      "decision": "review",
+      "pages": 9620
+    }
+  ],
+  "note": "Other query scopes remain engine-specific; equality does not imply a cross-engine speed ranking."
+}

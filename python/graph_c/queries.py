@@ -248,7 +248,17 @@ QUERIES = {
 }
 
 # 可选参数默认值：缺失时用这里的值，而不是直接报错。
+# COMMON_COMPARISON_V1
+QUERIES.update({'compare_years':("MATCH (m:Movie) WHERE m.title_type='movie' AND m.start_year IS NOT NULL RETURN m.start_year AS year,count(m) AS movies ORDER BY year LIMIT $limit",{}),'compare_year_count':("MATCH (m:Movie) WHERE m.title_type='movie' AND m.start_year=$year RETURN min(m.start_year) AS year,count(m) AS movies",{'year':int}),'compare_genres':("MATCH (m:Movie)-[:IN_GENRE]->(g:Genre) WHERE m.title_type='movie' RETURN g.name AS genre,count(*) AS movies ORDER BY movies DESC,genre LIMIT $limit",{}),'compare_genre_count':("MATCH (m:Movie)-[:IN_GENRE]->(g:Genre) WHERE m.title_type='movie' AND g.name=$genre RETURN min(g.name) AS genre,count(*) AS movies",{'genre':str})})
+QUERIES['review_trend']=(QUERIES['review_trend'][0].replace('RETURN d.year', 'WHERE d >= date($date_from) AND d < date($date_to) RETURN d.year'),{'date_from':str,'date_to':str})
+
+
+for _key in ('compare_genres','compare_genre_count'):
+    _sql,_params=QUERIES[_key]
+    QUERIES[_key]=(_sql.replace("WHERE m.title_type='movie'", "WHERE m.title_type='movie' AND g.name =~ '[A-Za-z].*'"),_params)
+
 DEFAULTS = {
+    'review_trend': {'date_from':'1900-01-01','date_to':'2200-01-01'},
     'movies_by_review_score': {'genre': ''},
     'movie_filters': {'genre': '', 'min_score': 1.0, 'min_reviews': 1},
 }

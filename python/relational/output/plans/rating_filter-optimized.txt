@@ -1,15 +1,20 @@
-Limit  (cost=1117.05..1117.05 rows=1 width=73) (actual time=7.390..7.433 rows=213 loops=1)
-  ->  Sort  (cost=1117.05..1117.05 rows=1 width=73) (actual time=7.388..7.398 rows=213 loops=1)
+Limit  (cost=5472.51..5475.01 rows=1000 width=73) (actual time=78.130..78.334 rows=1000 loops=1)
+  ->  Sort  (cost=5472.51..5562.39 rows=35950 width=73) (actual time=78.127..78.209 rows=1000 loops=1)
         Sort Key: movie_rating.logical_review_count DESC, m.movie_id
-        Sort Method: quicksort  Memory: 58kB
-        (Buffers: shared hit=1065)
-        ->  Nested Loop  (cost=0.00..1117.04 rows=1 width=73) (actual time=0.070..7.217 rows=213 loops=1)
-              ->  Seq Scan on movie_rating  (cost=0.00..1108.76 rows=1 width=50) (actual time=0.048..5.846 rows=213 loops=1)
-                    Filter: ((average_score >= 3::double precision) AND (logical_review_count >= 1))
-                    Rows Removed by Filter: 45304
-                    (Buffers: shared hit=426)
-              ->  Index Scan using dim_movie_pkey on dim_movie m  (cost=0.00..8.27 rows=1 width=33) (actual time=1.120..1.184 rows=213 loops=213)
-                    Index Cond: (movie_id = movie_rating.movie_id)
+        Sort Method: top-N heapsort  Memory: 292kB
+        (Buffers: shared hit=1431)
+        ->  Hash Join  (cost=1654.56..3501.41 rows=35950 width=73) (actual time=33.179..64.662 rows=33200 loops=1)
+              Hash Cond: (m.movie_id = movie_rating.movie_id)
+              (Buffers: shared hit=1431)
+              ->  Seq Scan on dim_movie m  (cost=0.00..1344.29 rows=38150 width=33) (actual time=0.012..12.178 rows=38016 loops=1)
                     Filter: is_movie_eligible
-                    (Buffers: shared hit=639)
-Total runtime: 7.655 ms
+                    Rows Removed by Filter: 12113
+                    (Buffers: shared hit=843)
+              ->  Hash  (cost=1339.93..1339.93 rows=25170 width=50) (actual time=32.673..32.673 rows=33200 loops=1)
+                     Buckets: 65536  Batches: 1  Memory Usage: 3172kB
+                    (Buffers: shared hit=588)
+                    ->  Seq Scan on movie_rating  (cost=0.00..1339.93 rows=25170 width=50) (actual time=0.020..16.565 rows=33200 loops=1)
+                          Filter: ((average_score >= 3::double precision) AND (logical_review_count >= 1))
+                          Rows Removed by Filter: 16929
+                          (Buffers: shared hit=588)
+Total runtime: 78.622 ms

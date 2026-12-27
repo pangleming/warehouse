@@ -63,6 +63,9 @@ def get_spark(app="movies-spark"):
         .config("spark.ui.enabled", "false")
         .config("spark.ui.showConsoleProgress", "false")
         .config("spark.sql.shuffle.partitions", os.environ.get("SHUFFLE_PARTITIONS", "64"))
+        .config("spark.sql.parquet.columnarReaderBatchSize", "512")
+        .config("spark.sql.inMemoryColumnarStorage.batchSize", "512")
+        .config("spark.sql.execution.arrow.maxRecordsPerBatch", "512")
         .config("spark.sql.ansi.enabled", "false")      # invalid dates/numbers become NULL
         .config("spark.sql.session.timeZone", "UTC")
         .getOrCreate()

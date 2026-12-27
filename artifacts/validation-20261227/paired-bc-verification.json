@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-27T15:40:01.196798+08:00",
+  "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+  "spark_cases": 5,
+  "neo4j_cases": 3,
+  "repetitions": 3,
+  "all_results_equal": true,
+  "scope": "Completed paired cases only",
+  "excluded_cases": {
+    "spark": [],
+    "neo4j": []
+  },
+  "raw_reports": {
+    "spark": "7fe87e5bea0995ff275caa3c28e7d77b09a3ae1c1276f67e5638143f69f4b22d",
+    "neo4j": "e695bd6c731bab806318313bc02717191fc6ecd81509b3d5c363c6d8d1ae9fac"
+  }
+}

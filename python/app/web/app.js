@@ -147,12 +147,9 @@ function selectQuery(id) {
   });
 
   const note = $("#q-note");
-  if (q.note) {
-    note.hidden = false;
-    note.textContent = "口径说明：" + q.note;
-  } else {
-    note.hidden = true;
-  }
+  note.hidden = true;
+  note.open = false;
+  $("#q-note-text").textContent = q.note || "";
 
   $("#result-area").innerHTML = "";
 }
@@ -176,6 +173,7 @@ async function runQuery() {
   btn.disabled = true;
   btn.textContent = "查询中…";
   $("#result-area").innerHTML = "";
+  $("#q-note").hidden = true;
   $("#run-hint").textContent = "正在向三端并发取数…";
 
   try {
@@ -204,7 +202,7 @@ async function runQuery() {
 
 /* ------------------------------ 图表（纯 SVG，不依赖第三方库） ------------------------------ */
 const SVG_NS = "http://www.w3.org/2000/svg";
-const SERIES_COLOR = { A: "#2f6bff", B: "#e8873a", C: "#12805c" };
+const SERIES_COLOR = { A: "#a5c1e6", B: "#f6c4cf", C: "#9ed4ba" };
 
 function svgNode(tag, attrs, text) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -230,7 +228,9 @@ function legend(keys) {
 function timingChart(results) {
   const card = el("div", "chart-card");
   card.appendChild(el("h3", null, "本次查询执行时间"));
-  card.appendChild(el("p", "chart-sub", "三种存储模型的客户端往返耗时（数值已标在条形右侧）"));
+  card.appendChild(el("p", "chart-sub", state.current?.comparable
+    ? "三端客户端往返耗时；本项查询已统一统计规则。"
+    : "三端客户端往返耗时；统计规则存在差异，耗时仅供观察。"));
 
   const keys = ENGINE_ORDER.filter((k) => results[k] && results[k].status === "ok"
     && results[k].wall_ms !== undefined && results[k].wall_ms !== null);
@@ -239,7 +239,7 @@ function timingChart(results) {
     return card;
   }
 
-  const width = 900, labelW = 46, valueW = 84, barH = 20, gap = 10;
+  const width = 900, labelW = 46, valueW = 84, barH = 12, gap = 18;
   const height = keys.length * (barH + gap) + 4;
   const plotW = width - labelW - valueW;
   const max = Math.max(...keys.map((k) => Number(results[k].wall_ms))) || 1;
@@ -248,14 +248,14 @@ function timingChart(results) {
   keys.forEach((k, i) => {
     const ms = Number(results[k].wall_ms);
     const y = i * (barH + gap);
-    svg.appendChild(svgNode("text", { x: 0, y: y + barH * 0.72, "font-size": 12, fill: "#475467" }, k));
+    svg.appendChild(svgNode("text", { x: 0, y: y + barH / 2, "dominant-baseline": "middle", "font-size": 12, fill: "#475467" }, k));
     const w = Math.max(2, (plotW * ms) / max);
     const rect = svgNode("rect", { x: labelW, y, width: w, height: barH, rx: 3,
       fill: SERIES_COLOR[k], opacity: 0.9 });
     rect.appendChild(svgNode("title", {}, `${ENGINE_LABEL[k]} · ${ms.toFixed(1)} ms`));
     svg.appendChild(rect);
-    svg.appendChild(svgNode("text", { x: labelW + w + 8, y: y + barH * 0.72,
-      "font-size": 12, fill: "#1a1d23" }, `${ms.toFixed(1)} ms`));
+    svg.appendChild(svgNode("text", { x: labelW + w + 8, y: y + barH / 2,
+      "dominant-baseline": "middle", "font-size": 12, fill: "#1a1d23" }, `${ms.toFixed(1)} ms`));
   });
 
   card.appendChild(svg);
@@ -266,7 +266,7 @@ function timingChart(results) {
 /* 55 条查询 × 三端：纵向分组柱状图，纵轴对数刻度（1ms 起），便于同时看 10ms 与 27s */
 function perfChart(queries) {
   const keys = ENGINE_ORDER;
-  const groupW = 19, barW = 4, plotH = 200, top = 22, left = 48, bottom = 56;
+  const groupW = 19, barW = 3, plotH = 200, top = 22, left = 48, bottom = 56;
   const plotW = queries.length * groupW;
   const width = left + plotW + 12;
   const height = top + plotH + bottom;
@@ -312,6 +312,7 @@ function perfChart(queries) {
 function renderResults(data) {
   const area = $("#result-area");
   area.innerHTML = "";
+  $("#q-note").hidden = !state.current?.note;
 
   // 三端卡片
   const row = el("div", "engine-row");
@@ -435,6 +436,7 @@ function renderEvidence(data) {
       } else if (entry.error) {
         block.appendChild(el("div", "reason", entry.error));
       } else {
+        if (entry.data?.note) block.appendChild(el("p", "chart-sub", entry.data.note));
         const table = findTableLike(entry.data);
         if (table && table.length && table.length <= 200) {
           const cols = [];
@@ -524,14 +526,14 @@ async function renderPerformance() {
   }
 
   $("#perf-desc").textContent =
-    `同一份 parquet 快照、同一批 ${data.queries.length} 条查询，在 openGauss / Spark / Neo4j 三端的实测耗时` +
+    `基于同一版本快照的 ${data.queries.length} 项原生查询（各端部分统计范围与去重方式不同），在 openGauss / Spark / Neo4j 三端的实测耗时` +
     `（数据源 ${data.source}，记录于 ${data.generated_at}）。`;
 
   const cards = el("div", "stat-row");
   ENGINE_ORDER.forEach((k) => {
     const s = data.summary[k];
     const card = el("div", "stat");
-    card.appendChild(el("div", "k", `${ENGINE_LABEL[k]} · 中位耗时`));
+    card.appendChild(el("div", "k", `${ENGINE_LABEL[k]} · 本端调用中位耗时`));
     card.appendChild(el("div", "v", s ? `${Number(s.median).toLocaleString()} ms` : "—"));
     card.appendChild(el("div", "k", s
       ? `可用 ${s.ok}/${data.queries.length} 条 · 最快 ${s.min} ms · 最慢 ${s.max} ms`
@@ -542,7 +544,7 @@ async function renderPerformance() {
 
   const chart = el("div", "chart-card");
   chart.appendChild(el("h3", null, "逐条查询三端执行时间"));
-  chart.appendChild(el("p", "chart-sub", "纵轴为对数刻度（1ms 起），悬停柱体可见精确毫秒；某端缺柱表示该端没有语义等价的查询。"));
+  chart.appendChild(el("p", "chart-sub", "纵轴为对数刻度（1ms 起）。仅 T01/T02/G01/G02 已统一口径；其余耗时用于各端观察，不作公平排名。"));
   chart.appendChild(perfChart(data.queries));
   chart.appendChild(legend(ENGINE_ORDER));
   area.appendChild(chart);

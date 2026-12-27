@@ -1,4 +1,4 @@
-"""统一查询目录：queries.md 里 55 条查询，逐条映射到 A/B/C 三端的原生查询。
+"""统一查询目录：queries.md 里 54 条查询，逐条映射到 A/B/C 三端的原生查询。
 
 约束
 ----
@@ -26,7 +26,7 @@ CATEGORIES = [
     ("lineage", "溯源查询", "非电影识别、哈利波特系列、字段与评论血缘"),
 ]
 
-SCOPE_ALL = "全量 45,517 部（movie 34,714 / tvMovie 5,093 / video 5,710）"
+SCOPE_ALL = "本次数据包全部影视条目（含 movie / tvMovie / video；数量以数据清单为准）"
 
 DEFAULT_TITLE = "Harry Potter and the Sorcerer's Stone"
 DEFAULT_MOVIE_ID = "tt0241527"
@@ -93,7 +93,7 @@ QUERIES = [
             "B": {"query": "movies_by_year_all"},
             "C": {"query": "movie_count_by_year_all"},
         },
-        "note": "年份取 IMDb start_year，三端口径一致；A 只计 title_type='movie'（34,714 部），B/C 计全部 45,517 部。",
+        "note": "年份取 IMDb start_year；A 默认仅计 movie，B/C 当前包含全部影视条目，比较时需核对统计范围。",
     },
     {
         "id": "T02", "category": "time", "title": "指定年份的电影数量",
@@ -236,10 +236,10 @@ QUERIES = [
         ],
         "engines": {
             "A": {"query": "movie_lineage", "params": {"movie_id": "movie_id"}},
-            "B": None,
+            "B": {"query":"field_lineage","params":{"movie_id":"movie_id","field":"field"}},
             "C": {"query": "field_lineage", "params": {"movie_id": "movie_id", "field": "field"}},
         },
-        "note": "lineage_status=missing_source_record 表示有候选值但未登记原始网页快照；B 端无字段血缘查询。",
+        "note": "lineage_status=missing_source_record 表示有候选值但未登记原始网页快照；B 端返回该字段候选值及来源。",
     },
 
     # ======================= 三、按导演（D01-D05）=======================
@@ -511,7 +511,7 @@ QUERIES = [
             "B": {"query": "genre_distribution"},
             "C": {"query": "genre_counts"},
         },
-        "note": "A 只计 title_type='movie'，所以各类型计数低于 B/C（B/C 计全部 45,517 部）；各类型之和均大于电影总数。",
+        "note": "A 默认仅计 movie，B/C 当前包含全部影视条目；比较时需统一范围，且一部作品可属于多个类型。",
     },
     {
         "id": "G02", "category": "genre", "title": "某类型的电影数量",
@@ -736,11 +736,11 @@ QUERIES = [
         "desc": "Amazon 页面按 accept / ambiguous / reject 分布，以及评论按作品类型的分组。",
         "params": [],
         "engines": {
-            "A": {"query": "classification_scope"},
-            "B": {"query": "page_decisions"},
+            "A": {"query": "classification_counts"},
+            "B": {"query": "non_movie_classified"},
             "C": {"query": "classification_counts"},
         },
-        "note": "reject 判定的页面即被识别为「非电影」，不进入电影维度。",
+        "note": "三端均使用同一份页面分类事实：movie / non_movie / review；匹配失败不等于非电影。",
     },
     {
         "id": "L03", "category": "lineage", "title": "评论属于非电影或未爬取商品的数量",
@@ -786,10 +786,10 @@ QUERIES = [
         ],
         "engines": {
             "A": {"query": "movie_lineage", "params": {"movie_id": "movie_id"}},
-            "B": None,
+            "B": {"query":"field_lineage","params":{"movie_id":"movie_id","field":"field"}},
             "C": {"query": "field_lineage", "params": {"movie_id": "movie_id", "field": "field"}},
         },
-        "note": "B 端的字段血缘按系列前缀聚合，参数语义与单电影查询不同，故不映射。",
+        "note": "三端均支持单电影字段血缘；A 返回全部字段，B/C 按 field 过滤。",
     },
     {
         "id": "L07", "category": "lineage", "title": "一条评论的溯源",
@@ -797,13 +797,36 @@ QUERIES = [
         "params": [{"name": "review_id", "label": "评论 ID", "type": "str", "default": DEFAULT_REVIEW_ID, "required": True}],
         "engines": {
             "A": {"query": "review_origin", "params": {"review_id": "review_id"}},
-            "B": None,
+            "B": {"query":"review_origin","params":{"review_id":"review_id"}},
             "C": {"query": "review_lineage", "params": {"review_id": "review_id"}},
         },
-        "note": "review_mapping 是唯一能把逻辑评论回溯到原始文本块的结构；B 端 Spark 视图未暴露该表。",
+        "note": "review_mapping 是唯一能把逻辑评论回溯到原始文本块的结构；B 端从 review_mapping 回溯原始记录。",
     },
 ]
 
+
+# COMMON_COMPARISON_V1
+
+for _q in QUERIES:
+    _common={'T01':('compare_years',{}),'T02':('compare_year_count',{'year':'year'}),
+             'G01':('compare_genres',{}),'G02':('compare_genre_count',{'genre':'genre'})}.get(_q['id'])
+    _q['comparable']=bool(_common)
+    if _common:
+        _q['engines']={e:{'query':_common[0],'params':_common[1]} for e in ('A','B','C')}
+        _q['note']='三端统一口径：仅 IMDb title_type=movie；同一电影主键；相同筛选、分组、排序与返回列。可在结果一致时比较执行时间。'
+    else:
+        _q['note']='三端仍有范围、去重或返回结构差异；本项耗时仅供各端观察，不作公平排名。'+_q.get('note','')
+
+
+for _item in QUERIES:
+    if _item['id'] in ('T05','V06'):
+        for _engine in ('B','C'):
+            _item['engines'][_engine]['params']={'date_from':'date_from','date_to':'date_to'}
+        _item['note']='三端均使用 UTC 的 [date_from,date_to) 区间；评论范围和去重规则仍有差异，不作公平排名。'
+    if _item['id']=='V01':
+        _item['engines']['B']={'query':'rating_filters','params':{'min_score':'min_score','min_reviews':'min_reviews'}}
+        _item['engines']['C']={'query':'movie_filters','params':{'min_score':'min_score','min_reviews':'min_reviews'}}
+        _item['note']='三端均按电影平均分与最少评论数筛选并返回明细；范围与去重规则仍有差异，不作公平排名。'
 
 def by_id() -> dict:
     """query_id -> 查询定义。"""
@@ -824,6 +847,7 @@ def public_catalog() -> dict:
                 "desc": q["desc"],
                 "params": q["params"],
                 "note": q.get("note", ""),
+                "comparable": q.get("comparable",False),
                 "engines": {k: (v["query"] if v else None) for k, v in q["engines"].items()},
             }
             for q in QUERIES

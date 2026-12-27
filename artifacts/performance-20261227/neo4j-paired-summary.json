@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "engine": "neo4j",
+  "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+  "checked_at": "2026-12-27T15:39:59.496271+08:00",
+  "runs_per_variant": 3,
+  "method": "One warm-up per variant, alternating timed order, same session and parameters; no index removal or cache eviction. Every measured result checked as a multiset.",
+  "timing": "Client execute plus collect/fetch; plans collected separately; local shared host, no cross-engine ranking.",
+  "cost_note": "Optimized structures require preprocessing and extra storage; their build cost is excluded from query timing.",
+  "scope": "Completed paired cases only",
+  "source_status": "passed",
+  "excluded_cases": [],
+  "note": "已完成 3 项，每种写法各测三轮；优化前后结果一致。",
+  "resource_note": null,
+  "rows": [
+    {
+      "查询": "genre_relationship",
+      "基础中位数_ms": 524.166,
+      "优化中位数_ms": 67.483,
+      "基础除以优化": 7.767,
+      "结果一致": true,
+      "返回行数": 100,
+      "基础DB_hits": 114903,
+      "优化DB_hits": 29292
+    },
+    {
+      "查询": "movie_rating",
+      "基础中位数_ms": 63.576,
+      "优化中位数_ms": 4.269,
+      "基础除以优化": 14.892,
+      "结果一致": true,
+      "返回行数": 1,
+      "基础DB_hits": 37205,
+      "优化DB_hits": 5
+    },
+    {
+      "查询": "review_trend",
+      "基础中位数_ms": 22359.467,
+      "优化中位数_ms": 79.721,
+      "基础除以优化": 280.471,
+      "结果一致": true,
+      "返回行数": 16,
+      "基础DB_hits": 26137717,
+      "优化DB_hits": 10499
+    }
+  ]
+}

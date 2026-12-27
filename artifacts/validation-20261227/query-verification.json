@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-27T13:47:22.920797+08:00",
+  "dataset_version": "baseline-plus-p4-20261227",
+  "catalogue": 54,
+  "calls": {
+    "ok": 158,
+    "unsupported": 4
+  },
+  "failures": []
+}

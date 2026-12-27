@@ -128,8 +128,23 @@ REGISTRY = {
 }
 
 
-def execute(cursor,qid,params):
+# COMMON_COMPARISON_V1
+REGISTRY.update({'compare_years': ('none', "SELECT release_year AS year,COUNT(*) AS movies FROM dw_a_v2.dim_movie WHERE title_type='movie' AND release_year IS NOT NULL GROUP BY 1 ORDER BY 1 LIMIT %s"), 'compare_year_count': ('year', "SELECT MIN(release_year) AS year,COUNT(*) AS movies FROM dw_a_v2.dim_movie WHERE title_type='movie' AND release_year=%s LIMIT %s"), 'compare_genres': ('none', "SELECT g.genre,COUNT(*) AS movies FROM dw_a_v2.bridge_movie_genre g JOIN dw_a_v2.dim_movie m ON m.movie_id=g.movie_id WHERE m.title_type='movie' GROUP BY g.genre ORDER BY movies DESC,g.genre LIMIT %s"), 'compare_genre_count': ('genre', "SELECT MIN(g.genre) AS genre,COUNT(*) AS movies FROM dw_a_v2.bridge_movie_genre g JOIN dw_a_v2.dim_movie m ON m.movie_id=g.movie_id WHERE m.title_type='movie' AND g.genre=%s LIMIT %s")})
+REGISTRY['classification_counts']=('none','SELECT decision,pages FROM opt_a_v2.classification_counts ORDER BY decision LIMIT %s')
+
+OPTIMIZED = {
+ 'genre_top_movies': """SELECT m.movie_id,m.canonical_title,m.release_year,
+ r.logical_review_count,r.average_score FROM dw_a_v2.dim_movie m
+ JOIN dw_a_v2.bridge_movie_genre g ON g.movie_id=m.movie_id
+ JOIN opt_a_v2.movie_rating r ON r.movie_id=m.movie_id
+ WHERE m.is_movie_eligible AND g.genre=%s
+ ORDER BY logical_review_count DESC,m.movie_id LIMIT %s""",
+ 'reviews_without_movie': "SELECT * FROM opt_a_v2.review_scope ORDER BY review_scope LIMIT %s"
+}
+
+def execute(cursor,qid,params,variant="baseline"):
     required,sql = REGISTRY[qid]
+    if variant=="optimized": sql=OPTIMIZED.get(qid,sql)
     value = params.get(required)
     if required != 'none' and not value:
         raise ValueError(f'{required} is required')

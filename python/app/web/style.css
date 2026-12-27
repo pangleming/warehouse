@@ -116,10 +116,10 @@ body {
 .primary:disabled { background: #b2c7ff; cursor: progress; }
 .hint { font-size: 12px; color: #98a2b3; }
 
-.note-banner {
-  background: var(--warn-soft); border: 1px solid #f5d9ad; color: #7a4a06;
-  padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px;
-}
+.query-rules { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.query-rules summary { width: fit-content; cursor: pointer; padding: 4px 0; }
+.query-rules summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 3px; }
+.query-rules p { margin: 10px 0 0; line-height: 1.8; max-width: 85ch; }
 
 /* ---------------- 结果区 ---------------- */
 .engine-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }

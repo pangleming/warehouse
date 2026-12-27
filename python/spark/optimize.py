@@ -40,7 +40,7 @@ from datetime import datetime
 import queries
 from common import OPTIMIZED, ROOT, WAREHOUSE, get_spark
 
-REPORT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "benchmark_results")
+REPORT_DIR = os.environ.get("BENCHMARK_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "benchmark_results")
 CTE = queries.CTE
 
 
@@ -164,7 +164,9 @@ def main():
         sys.exit(f"Unknown tables: {bad}. Valid: {list(specs)}")
 
     spark = get_spark("optimize")
-    queries.setup(spark, "baseline")
+    # Builders read the original CTEs directly. Eagerly caching every long-text
+    # review first duplicates the work and can exhaust a small local JVM heap.
+    queries.setup(spark, "baseline", warm=False)
     spark.conf.set("spark.sql.sources.partitionColumnTypeInference.enabled", "false")
     os.makedirs(args.out, exist_ok=True)
     for t in specs:                       # make already-built tables visible when using --only

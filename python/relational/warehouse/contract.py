@@ -81,6 +81,15 @@ def catalog():
             entry['row_schema_by_time_grain']={g:row_schema(qid,{'time_grain':g}) for g in ('year','month','quarter','weekday')}
         else:entry['row_schema']=row_schema(qid)
         result[qid]=entry
+    # The unified Web catalogue also uses the additional registered native queries.
+    for qid in sorted((set(REGISTRY)|set(NAMES))-set(result)):
+        advanced=qid in NAMES
+        required=[] if advanced or REGISTRY[qid][0]=='none' else [REGISTRY[qid][0]]
+        parameters=sorted(ALLOWED[qid]) if advanced else required.copy()
+        optimized=advanced or qid in ('genre_top_movies','reviews_without_movie')
+        result[qid]=dict(required_parameters=required,parameters=parameters,maximum_rows=1000,
+            defaults=dict(limit=100),variants=['baseline','optimized'] if optimized else ['baseline'],
+            row_schema={'type':'object','additionalProperties':True})
     return result
 
 

@@ -92,11 +92,17 @@ def batches(path, size):
 
 def write(session, path, statement, size, key=None):
     given = written = 0
+    print(f'BEGIN {path.stem} key={key or "relationship"}', flush=True)
+    next_progress = 50000
     for rows in batches(path, size):
         if key and any(not row.get(key) for row in rows):
             raise ValueError(f'{path.name} has a missing key in {key}')
         given += len(rows)
         written += session.execute_write(lambda tx: tx.run(statement, rows=rows).single(strict=True)['n'])
+        if given >= next_progress:
+            print(f'PROGRESS {path.stem} input={given:,} matched={written:,}', flush=True)
+            next_progress = given + 50000
+    print(f'END {path.stem} input={given:,} matched={written:,}', flush=True)
     return {'input': given, 'matched': written, 'missing_endpoints': given - written}
 
 

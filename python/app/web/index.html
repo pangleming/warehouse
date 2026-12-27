@@ -47,9 +47,11 @@
         <span class="hint" id="run-hint">Ctrl / ⌘ + Enter 快速执行</span>
       </div>
 
-      <div class="note-banner" id="q-note" hidden></div>
-
       <div id="result-area"></div>
+      <details class="query-rules" id="q-note" hidden>
+        <summary>统计规则</summary>
+        <p id="q-note-text"></p>
+      </details>
     </div>
   </section>
 
@@ -65,9 +67,9 @@
   <!-- ============ 三端性能证据 ============ -->
   <section class="view" id="view-evidence">
     <div class="content wide">
-      <h2>三端已落盘的基准证据</h2>
+      <h2>三端查询与验证报告</h2>
       <p class="desc">
-        下面是 A / B / C 三端在各自分支上跑出的基准文件，由后端直接读取后展示。
+        展示当前完整数据集的三端查询实测、存储构建与统计校验报告。
         在线状态下切到「查询台」可以发起真实查询并对比本次耗时。
       </p>
       <div id="evidence-area"></div>

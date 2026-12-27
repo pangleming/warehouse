@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "engine": "spark",
+  "manifest_sha256": "f23eaba919fe5cfa102a3e56a89c41ca1d776ef42ce708ef62bbb95043831436",
+  "checked_at": "2026-12-27T15:39:59.490270+08:00",
+  "runs_per_variant": 3,
+  "method": "One warm-up per variant, alternating timed order, same session and parameters; no index removal or cache eviction. Every measured result checked as a multiset.",
+  "timing": "Client execute plus collect/fetch; plans collected separately; local shared host, no cross-engine ranking.",
+  "cost_note": "Optimized structures require preprocessing and extra storage; their build cost is excluded from query timing.",
+  "scope": "Completed paired cases only",
+  "source_status": "passed",
+  "excluded_cases": [],
+  "note": "已完成 5 项，每种写法各测三轮；优化前后结果一致。",
+  "resource_note": "First four cases used 2g driver/16 shuffle partitions and Windows-shared temporary storage; movie_rating used a separate 4g driver/64-partition session with container-local shuffle storage. Each baseline/optimized pair used the same resources and parameters. Interrupted attempts retained separately.",
+  "rows": [
+    {
+      "查询": "movies_by_year",
+      "基础中位数_ms": 406.651,
+      "优化中位数_ms": 432.417,
+      "基础除以优化": 0.94,
+      "结果一致": true,
+      "返回行数": 1
+    },
+    {
+      "查询": "movies_by_genre",
+      "基础中位数_ms": 410.205,
+      "优化中位数_ms": 500.174,
+      "基础除以优化": 0.82,
+      "结果一致": true,
+      "返回行数": 1
+    },
+    {
+      "查询": "versions_by_title",
+      "基础中位数_ms": 2273.154,
+      "优化中位数_ms": 948.856,
+      "基础除以优化": 2.396,
+      "结果一致": true,
+      "返回行数": 11
+    },
+    {
+      "查询": "movies_by_director",
+      "基础中位数_ms": 1486.007,
+      "优化中位数_ms": 488.555,
+      "基础除以优化": 3.042,
+      "结果一致": true,
+      "返回行数": 1
+    },
+    {
+      "查询": "movie_rating",
+      "基础中位数_ms": 167606.381,
+      "优化中位数_ms": 1308.68,
+      "基础除以优化": 128.073,
+      "结果一致": true,
+      "返回行数": 1
+    }
+  ]
+}

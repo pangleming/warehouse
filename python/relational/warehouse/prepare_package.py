@@ -172,7 +172,7 @@ def prepare(package=None):
     references = [dict(movie_id=m,logical_review_count=ratings[m][0],score_count=ratings[m][1],
                        score_sum=ratings[m][2],version_count=sum(r['movie_id']==m for r in data['product_movie']))
                   for m in selected]
-    metadata = dict(dataset_version='warehouse-20261223',scope='all_rows_in_provided_package',
+    metadata = dict(dataset_version=manifest['dataset_version'],scope='all_rows_in_provided_package',
         generated_at=manifest['generated_at'],source_params=manifest['params'],
         review_coverage='Full SNAP corpus parsed; only reviews whose product page exists are loaded.',
         movie_policy="title_type='movie'; tvMovie and video retained but excluded from default film analysis",
